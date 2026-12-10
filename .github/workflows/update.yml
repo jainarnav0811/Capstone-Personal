@@ -24,6 +24,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: One-time move of data files into data/
+        run: |
+          if [ -f prices.json ] && [ ! -f data/prices.json ]; then
+            mkdir -p data
+            git mv prices.json universe.json fundamentals.json source.txt data/
+          fi
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
