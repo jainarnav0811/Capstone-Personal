@@ -1,1 +1,60 @@
+name: Update SmartInvest
 
+on:
+  schedule:
+    - cron: "30 11 * * 1-5"      # 17:00 IST, Monday to Friday (after the NSE close)
+  workflow_dispatch: {}           # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install yfinance
+        run: python -m pip install yfinance
+
+      - name: Fetch latest prices
+        run: python sync_yf.py
+
+      - name: Build the page
+        run: |
+          python build_html.py
+          mkdir site
+          cp SmartInvest.html site/index.html
+
+      - name: Save the data (Fridays and manual runs)
+        run: |
+          if [ "$(date -u +%u)" = "5" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            git config user.name "smartinvest-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add data
+            git commit -m "Update price data" || echo "No data changes"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
