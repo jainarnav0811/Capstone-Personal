@@ -30,6 +30,19 @@ html{scroll-behavior:smooth;scroll-padding-top:110px;background:#050307;color-sc
 .text-outline{color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.16)}
 .si-range{accent-color:#a855f7;width:100%}option{background:#120a1c;color:#f5f3f8}input::placeholder,textarea::placeholder{color:#ffffff59}
 .si-scroll::-webkit-scrollbar{width:6px;height:6px}.si-scroll::-webkit-scrollbar-thumb{background:#ffffff26;border-radius:9px}
+.si-stock-picker{position:relative;flex:0 1 21rem;width:100%;min-width:0;max-width:21rem}
+.si-stock-picker[data-open="true"]{z-index:35}
+.si-stock-label{display:flex;justify-content:space-between;gap:8px;min-height:18px;margin:0 4px 6px;color:#cbbfd4;font-size:12px;line-height:18px}
+.si-stock-label strong{color:#f5f3f8;font-weight:700}
+.si-stock-input{display:block;width:100%;box-sizing:border-box;padding:10px 15px;border:1px solid #ffffff29;border-radius:999px;background:#ffffff0d;color:#f5f3f8;font:inherit;font-size:14px;line-height:22px;outline:none;transition:border-color .12s,box-shadow .12s}
+.si-stock-input:focus{border-color:#a78bfa;box-shadow:0 0 0 2px #a78bfa30}
+.si-stock-menu{position:absolute;top:calc(100% + 6px);inset-inline:0;margin:0;padding:4px;max-height:var(--si-stock-menu-height,256px);overflow:auto;overscroll-behavior:contain;border:1px solid #493455;border-radius:14px;background:#1a1024;color:#f5f3f8;box-shadow:0 14px 36px #0009;box-sizing:border-box;scrollbar-gutter:stable}
+.si-stock-picker[data-above="true"] .si-stock-menu{top:auto;bottom:calc(100% + 6px)}
+.si-stock-option{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;font:inherit;font-size:13px;line-height:18px;cursor:pointer}
+.si-stock-option:hover,.si-stock-option[aria-selected="true"]{background:#372348}
+.si-stock-symbol{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f5f3f8;font-weight:700}
+.si-stock-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbbfd4}
+.si-stock-empty{padding:10px 12px;margin:0;color:#cbbfd4;font-size:13px;line-height:20px}
 .si-bg{background:radial-gradient(55% 45% at 78% 22%,#6d28d94d,transparent 70%),radial-gradient(45% 40% at 10% 85%,#c026d32e,transparent 70%),#050307}
 .si-grid{background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:56px 56px}
 .si-glass{background:linear-gradient(180deg,#ffffff0d,#ffffff05);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -107,31 +120,133 @@ function stockMessage(message) {
   return l.default.createElement(ne,{className:"p-6 mb-5 text-white/65",role:"status"},message);
 }
 
+const nseSearchIndex = nseCatalogue ? nseSymbols.filter(symbol => nseCatalogue[symbol].available).map(symbol => ({
+  symbol, ticker: symbol.toLowerCase(), company: nseCatalogue[symbol].name.toLowerCase()
+})) : [];
+
+function findNseStocks(needle) {
+  if (!needle) return [];
+  const exact = [], tickers = [], names = [], partial = [];
+  for (const {symbol,ticker,company} of nseSearchIndex) {
+    if (ticker === needle) exact.push(symbol);
+    else if (ticker.startsWith(needle)) tickers.push(symbol);
+    else if (company.startsWith(needle)) names.push(symbol);
+    else if (needle.length > 1 && (ticker.includes(needle) || company.includes(needle))) partial.push(symbol);
+  }
+  return exact.concat(tickers,names,partial).slice(0,12);
+}
+
 function NseStockPicker({sym, setSym}) {
-  const [query, setQuery] = l.useState("");
-  const [busy, setBusy] = l.useState(false);
-  const matches = query.trim() ? nseSymbols.filter(symbol => nseCatalogue[symbol].available &&
-    (symbol + " " + nseCatalogue[symbol].name).toLowerCase().includes(query.trim().toLowerCase())).slice(0, 12) : [];
+  const [query,setQuery] = l.useState("");
+  const [open,setOpen] = l.useState(false);
+  const [active,setActive] = l.useState(-1);
+  const [busy,setBusy] = l.useState("");
+  const [placement,setPlacement] = l.useState({above:false,height:256});
+  const root = l.useRef(null);
+  const menu = l.useRef(null);
+  const pending = l.useRef(false);
+  const inputId = l.useId();
+  const menuId = inputId + "-choices";
+  const needle = query.trim().toLowerCase();
+  const matches = l.useMemo(()=>findNseStocks(needle),[needle]);
+  const expanded = open && !!needle && !busy;
+  const optionId = index => menuId + "-" + index;
+
+  l.useLayoutEffect(()=>{
+    if (!expanded || !root.current) return;
+    const update = ()=>{
+      const rect = root.current.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const top = viewport?.offsetTop || 0;
+      const bottom = top + (viewport?.height || window.innerHeight);
+      const below = bottom - rect.bottom - 14;
+      const above = rect.top - top - 14;
+      const needed = Math.min(264,Math.max(42,matches.length*42+10));
+      const up = below < needed && above > below;
+      const height = Math.max(0,Math.min(264,Math.floor(up ? above : below)));
+      setPlacement(current=>current.above===up&&current.height===height ? current : {above:up,height});
+    };
+    update();
+    window.addEventListener("resize",update);
+    window.addEventListener("scroll",update,{passive:true});
+    window.visualViewport?.addEventListener("resize",update);
+    window.visualViewport?.addEventListener("scroll",update);
+    return ()=>{
+      window.removeEventListener("resize",update);
+      window.removeEventListener("scroll",update);
+      window.visualViewport?.removeEventListener("resize",update);
+      window.visualViewport?.removeEventListener("scroll",update);
+    };
+  },[expanded,matches.length]);
+
+  l.useEffect(()=>{
+    if (!expanded) return;
+    const closeOutside = event=>{if(!root.current?.contains(event.target))setOpen(false)};
+    document.addEventListener("pointerdown",closeOutside);
+    return ()=>document.removeEventListener("pointerdown",closeOutside);
+  },[expanded]);
+
+  l.useLayoutEffect(()=>{
+    const list = menu.current;
+    const option = list?.children[active];
+    if (!option) return;
+    const row = option.getBoundingClientRect();
+    const bounds = list.getBoundingClientRect();
+    if (row.top < bounds.top) list.scrollTop -= bounds.top-row.top;
+    else if (row.bottom > bounds.bottom) list.scrollTop += row.bottom-bounds.bottom;
+  },[active,expanded]);
 
   async function choose(symbol) {
-    setBusy(true);
+    if (!symbol || pending.current) return;
+    pending.current = true;
+    setOpen(false);
+    setActive(-1);
+    setBusy(symbol);
     try {
       if (await setSym(symbol)) setQuery("");
     } finally {
-      setBusy(false);
+      pending.current = false;
+      setBusy("");
     }
   }
 
-  return l.default.createElement("div",{className:"relative w-full min-w-56 max-w-sm"},
-    l.default.createElement("label",{className:"block text-xs text-white/60 mb-1"},
-      "Selected: ",sym,
-      l.default.createElement("input",{value:query,onChange:event=>setQuery(event.target.value),disabled:busy,
-        placeholder:"Search symbol or company",className:"block mt-1 w-full rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm"})),
-    busy && l.default.createElement("div",{role:"status",className:"text-xs text-white/60"},"Loading history…"),
-    query.trim() && !busy && l.default.createElement("div",{className:"absolute z-20 top-full w-full max-h-64 overflow-auto rounded-xl border border-white/15 bg-[#1a0b2e] shadow-xl"},
-      matches.length ? matches.map(symbol=>l.default.createElement("button",{key:symbol,type:"button",onClick:()=>choose(symbol),
-        className:"block w-full px-4 py-2 text-left text-sm hover:bg-white/10"},symbol," · ",nseCatalogue[symbol].name))
-        : l.default.createElement("p",{className:"px-4 py-2 text-sm text-white/60"},"No matching stock with history.")));
+  function handleKey(event) {
+    if (event.key === "Tab" || event.key === "Escape") {
+      if (expanded && event.key === "Escape") event.preventDefault();
+      setOpen(false);
+      setActive(-1);
+      return;
+    }
+    if (event.nativeEvent.isComposing || busy || !matches.length) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setOpen(true);
+      setActive(current=>event.key==="ArrowDown" ? Math.min(matches.length-1,current+1) :
+        current<0 ? matches.length-1 : Math.max(0,current-1));
+    } else if (expanded && event.key === "Enter") {
+      event.preventDefault();
+      void choose(matches[active<0 ? 0 : active]);
+    }
+  }
+
+  return l.default.createElement("div",{ref:root,className:"si-stock-picker","data-open":expanded,"data-above":placement.above,
+    style:{"--si-stock-menu-height":placement.height+"px"},
+    onBlur:event=>{if(event.relatedTarget&&!event.currentTarget.contains(event.relatedTarget))setOpen(false)}},
+    l.default.createElement("label",{htmlFor:inputId,className:"si-stock-label"},
+      l.default.createElement("span",null,"Selected: ",l.default.createElement("strong",null,sym)),
+      l.default.createElement("span",{role:"status"},busy ? "Loading "+busy+"…" : "")),
+    l.default.createElement("input",{id:inputId,value:query,readOnly:!!busy,role:"combobox",autoComplete:"off",spellCheck:false,
+      "aria-label":"Search stocks","aria-autocomplete":"list","aria-expanded":expanded,"aria-controls":expanded&&matches.length ? menuId : undefined,
+      "aria-activedescendant":expanded&&matches[active] ? optionId(active) : undefined,
+      placeholder:"Search symbol or company",className:"si-stock-input",onKeyDown:handleKey,
+      onFocus:()=>setOpen(true),onClick:()=>setOpen(true),
+      onChange:event=>{setQuery(event.target.value);setActive(-1);setOpen(true)}}),
+    expanded && (matches.length ? l.default.createElement("div",{ref:menu,id:menuId,role:"listbox","aria-label":"Matching stocks",className:"si-stock-menu si-scroll"},
+      matches.map((symbol,index)=>l.default.createElement("button",{key:symbol,id:optionId(index),type:"button",role:"option",tabIndex:-1,
+        "aria-selected":active===index,className:"si-stock-option",onMouseDown:event=>event.preventDefault(),onClick:()=>void choose(symbol)},
+        l.default.createElement("span",{className:"si-stock-symbol"},symbol),
+        l.default.createElement("span",{className:"si-stock-name"},nseCatalogue[symbol].name))))
+      : l.default.createElement("div",{className:"si-stock-menu",role:"status"},l.default.createElement("p",{className:"si-stock-empty"},"No matching stock with history."))));
 }
 
 function Eh(props) {
