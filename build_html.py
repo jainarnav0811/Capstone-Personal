@@ -1,28 +1,52 @@
 #!/usr/bin/env python3
 """Bake data/*.json into SmartInvest.template.html -> SmartInvest.html"""
-import json, sys, math, colorsys, datetime as dt
+import json, sys, math, colorsys, os, bisect, datetime as dt
 MIN_BARS = 300   # stocks with at least this many sessions are included, even if listed recently
-prices = json.load(open("data/prices.json")); uni = json.load(open("data/universe.json"))
-fj = json.load(open("data/fundamentals.json")) if __import__("os").path.exists("data/fundamentals.json") else {"as_of": None, "data": {}}
-elig = {s: v for s, v in prices.items() if len(v) >= MIN_BARS}
+def jl(p, d): return json.load(open(p)) if os.path.exists(p) else d
+prices = jl("data/prices.json", {}); uni = jl("data/universe.json", {}); fj = jl("data/fundamentals.json", {"as_of": None, "data": {}})
+adj = jl("data/adjustments.json", {})
+elig = {s: [dict(b) for b in v] for s, v in prices.items() if len(v) >= MIN_BARS}
 print("left out (almost no history):", sorted(set(prices) - set(elig)) or "none")
-union = sorted(set().union(*[{b["date"] for b in v} for v in elig.values()]))
-for s in list(elig):                                            # drop stocks with many missing days
-    ds = {b["date"] for b in elig[s]}; a, z = min(ds), max(ds)
-    miss = sum(1 for d in union if a <= d <= z and d not in ds)
-    if miss > 10: print(f"left out (missing {miss} days):", s); del elig[s]
-firstd = {s: min(x["date"] for x in v) for s, v in elig.items()}
-sets = {s: {x["date"] for x in v} for s, v in elig.items()}
-dates = [d for d in union if all(d in sets[s] for s in elig if firstd[s] <= d)]   # a day counts if every already-listed stock traded
+for v in elig.values():                                          # repair impossible candles (high/low must contain open and close)
+    for b in v: b["h"] = max(b["h"], b["o"], b["c"]); b["l"] = min(b["l"], b["o"], b["c"])
+for s, items in adj.items():                                     # known corporate-action fixes (see data/adjustments.json)
+    if s not in elig: continue
+    for it in items:
+        v = elig[s]; i = bisect.bisect_left([b["date"] for b in v], it["before"]); f = it["factor"]
+        if 0 < i < len(v) and abs(v[i - 1]["c"] / v[i]["o"] * f - 1) < 0.05:
+            for b in v[:i]:
+                for k in "ohlc": b[k] = round(b[k] * f, 2)
+                b["v"] = int(b["v"] / f)
+            print(f"applied adjustment: {s} before {it['before']} x{f}")
+        else: print(f"skipped adjustment (prices already look continuous): {s} {it['before']}")
+firstd = {s: v[0]["date"] for s, v in elig.items()}
+sets = {s: {b["date"]: b for b in v} for s, v in elig.items()}
+dates, ghost = [], []
+for d in sorted(set().union(*[set(m) for m in sets.values()])):
+    listed = [s for s in elig if firstd[s] <= d]; have = [s for s in listed if d in sets[s]]
+    if len(have) < 0.7 * len(listed): continue                   # not a real session (most stocks have no bar)
+    if sum(1 for s in have if sets[s][d]["v"] == 0) >= 0.8 * len(have): ghost.append(d); continue   # placeholder day, nothing traded
+    dates.append(d)
+if ghost: print("days dropped (no real trading):", ghost)
+fills = {}
+for s in list(elig):                                             # stocks missing too many calendar days are left out
+    f0 = bisect.bisect_left(dates, firstd[s]); fills[s] = sum(1 for d in dates[f0:] if d not in sets[s])
+    if fills[s] > 10: print(f"left out (missing {fills[s]} days):", s); del elig[s]
 for need in ("RELIANCE", "TCS", "ITC"):
     if need not in elig: sys.exit(f"{need} is missing - the app needs it. Re-run sync_yf.py.")
 if len(dates) < 250: sys.exit(f"Only {len(dates)} sessions. Re-run sync_yf.py.")
-import bisect
+filled = {s: n for s, n in fills.items() if n and s in elig}
+if filled: print("missing days filled with the previous close (no volume), will be replaced by real data when available:", filled)
 order = ["RELIANCE"] + sorted(s for s in elig if s != "RELIANCE")
-P = {"d": dates, "s": {}}; U = {}
+P = {"d": dates, "s": {}}; U = {}; jumps = []
 for i, s in enumerate(order):
-    m = {b["date"]: b for b in elig[s]}; first = bisect.bisect_left(dates, firstd[s]); fb = m[dates[first]]
-    rows = [[fb["o"]] * 4 + [0]] * first + [[m[d]["o"], m[d]["h"], m[d]["l"], m[d]["c"], m[d]["v"]] for d in dates[first:]]   # days before listing: flat placeholder, never shown
+    m = sets[s]; first = bisect.bisect_left(dates, firstd[s]); rows = [[m[dates[first]]["o"]] * 4 + [0]] * first; prev = None
+    for d in dates[first:]:
+        b = m.get(d)
+        if b: r = [b["o"], b["h"], b["l"], b["c"], b["v"]]
+        else: r = [prev] * 4 + [0]
+        if prev and b and abs(b["c"] / prev - 1) > 0.30: jumps.append((s, d, round((b["c"] / prev - 1) * 100)))
+        prev = r[3]; rows.append(r)
     P["s"][s] = rows
     c = [r_[3] for r_ in rows][-251:]; r = [math.log(c[k] / c[k - 1]) for k in range(1, len(c))]
     mu = sum(r) / len(r); vol = round(math.sqrt(sum((x - mu) ** 2 for x in r) / len(r)), 4)
@@ -30,11 +54,12 @@ for i, s in enumerate(order):
     h = (i * 137.5) % 360; rgb = colorsys.hls_to_rgb(h / 360, .62, .65)
     U[s] = {"name": uni.get(s, {}).get("name", s), "sector": ind, "cat": ind, "vol": vol, "pe": f.get("pe"), "roe": f.get("roe"),
             "de": None if ind == "Financial Services" else f.get("de"), "first": first, "color": "#%02x%02x%02x" % tuple(int(x * 255) for x in rgb)}
+if jumps: print("CHECK - one-day moves over 30% (real crash, or an unadjusted split/demerger?):", jumps)
+newer = {s: U[s]["first"] for s in order if U[s]["first"]}
+print("newer listings (data starts later):", {s: dates[i] for s, i in newer.items()} or "none")
 asof = fj.get("as_of"); label = "Yahoo Finance trailing figures" + (f" \u00b7 Snapshot {dt.date.fromisoformat(asof).strftime('%d %b %Y')}" if asof else "")
 t = open("SmartInvest.template.html").read()
 dump = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=True)
 t = t.replace("window.SI_PRICES=null;", "window.SI_PRICES=" + dump(P) + ";window.SI_UNIVERSE=" + dump(U) + ";window.SI_META=" + dump({"fundLabel": label}) + ";", 1)
 open("SmartInvest.html", "w").write(t)
-newer = {s: U[s]["first"] for s in order if U[s]["first"]}
-print("newer listings (data starts later):", {s: dates[i] for s, i in newer.items()} or "none")
 print(f"built: {len(order)} stocks x {len(dates)} sessions, {dates[0]} -> {dates[-1]}, {len(t)/1e6:.1f} MB")

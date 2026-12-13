@@ -51,9 +51,15 @@ if os.path.exists("data/prices.json") and (not os.path.exists("data/source.txt")
     sys.exit("Old data from a different source found. Delete the 'data' folder, then run this again.")
 os.makedirs("data", exist_ok=True)
 uni = jload("data/universe.json", {})
-for k, v in load_nifty().items(): uni.setdefault(k, v)      # symbols are never removed once added
+try:
+    fresh = load_nifty()
+except SystemExit as e:
+    if not uni: raise
+    print("Could not refresh the Nifty list, using the saved one.", str(e)[:60]); fresh = {}
+for k, v in fresh.items(): uni.setdefault(k, v)      # symbols are never removed once added
 json.dump(uni, open("data/universe.json", "w"), indent=0)
-old, fundo = jload("data/prices.json", {}), jload("data/fundamentals.json", {})
+old = jload("data/prices.json", {})
+fundo = {k: v for k, v in jload("data/fundamentals.json", {}).get("data", {}).items() if isinstance(v, dict) and "pe" in v}   # keep only real stock entries
 out, short = {}, []
 for n, (sym, meta) in enumerate(uni.items(), 1):
     tk = sym + ".NS"; best = get(tk)
