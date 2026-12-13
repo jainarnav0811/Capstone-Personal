@@ -1,0 +1,6 @@
+{
+  "TRENT": [
+    {"before": "2026-01-01", "factor": 0.666667,
+     "note": "1:2 bonus issue (ex-date 4 Jun 2026). Yahoo adjusted prices only from 1 Jan 2026, leaving earlier prices 1.5x too high."}
+  ]
+}
