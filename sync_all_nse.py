@@ -4,7 +4,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
-from datetime import date, datetime, time as clock_time, timedelta
+from datetime import date, datetime, timedelta
 import gzip
 import io
 from itertools import islice
@@ -16,6 +16,7 @@ import re
 import time
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
+from nse_final import refresh_final_snapshot
 
 CACHE = Path(".nse-cache")
 HISTORY = CACHE / "history"
@@ -178,11 +179,9 @@ def main():
         if symbol not in catalogue:
             parser.error(f"{symbol} does not appear in the current NSE list")
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
-    target = now.date() if now.time() >= clock_time(17) else now.date() - timedelta(days=1)
-    while target.weekday() >= 5:
-        target -= timedelta(days=1)
-    through = target.isoformat()
-    end = (target + timedelta(days=1)).isoformat()
+    final = refresh_final_snapshot(now)
+    through = final["date"]
+    end = (date.fromisoformat(through) + timedelta(days=1)).isoformat()
     if not args.symbols:
         def last_check(symbol):
             path = HISTORY / f"{symbol}.json.gz"
@@ -207,7 +206,7 @@ def main():
 
     def download(job):
         symbol, listed, backfill, bars = job
-        old = {bar[0]: bar for bar in bars if bar[0] >= listed}
+        old = {bar[0]: bar for bar in bars if listed <= bar[0] < through}
         start = listed
         if old and not backfill:
             start = max(listed, (date.fromisoformat(max(old)) - timedelta(days=7)).isoformat())
@@ -221,7 +220,9 @@ def main():
             fresh = []
         except Exception as error:
             return symbol, listed, None, False, error
-        old.update((bar[0], bar) for bar in fresh if listed <= bar[0] <= through)
+        old.update((bar[0], bar) for bar in fresh if listed <= bar[0] < through)
+        if bar := final["bars"].get(symbol):
+            old[through] = [through, *bar]
         return symbol, listed, sorted(old.values()), bool(fresh), None
 
     jobs = islice(pending(), args.limit)

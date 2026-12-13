@@ -6,7 +6,8 @@ from pathlib import Path
 from sync_all_nse import CACHE, HISTORY, SYMBOL, load_history
 
 
-def export_history(site, original_prices, original_universe):
+def export_history(site, original_prices, original_universe, final):
+    final_date = final["date"]
     listing_path = CACHE / "catalogue.json"
     if not listing_path.is_file():
         raise SystemExit("The NSE sync cache is missing. Keep the last deployed site until data is available.")
@@ -33,9 +34,11 @@ def export_history(site, original_prices, original_universe):
         stock["listed"] = listing or None
         old = {
             row["date"]: [row[key] for key in ("date", "o", "h", "l", "c", "v")]
-            for row in original_prices.get(symbol, []) if row["date"] >= listing
+            for row in original_prices.get(symbol, []) if listing <= row["date"] < final_date
         }
-        old.update((bar[0], bar) for bar in cached["bars"] if bar[0] >= listing)
+        old.update((bar[0], bar) for bar in cached["bars"] if listing <= bar[0] < final_date)
+        if final_date >= listing and (bar := final["bars"].get(symbol)):
+            old[final_date] = [final_date, *bar]
         rows = [old[session] for session in sorted(old)]
         stock["checked"] = bool(cached["checked"])
         stock["listingQueried"] = bool(listing and cached.get("listed") == listing)

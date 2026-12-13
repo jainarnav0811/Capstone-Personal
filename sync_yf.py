@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Nifty 50 sync: official constituent list + NSE daily prices (from a FIXED start, append-only) + fundamentals.
+"""Nifty 50 sync with Yahoo Finance history and the confirmed NSE daily close.
 Setup once:  python -m pip install yfinance      Run (any time):  python sync_yf.py"""
 import csv, io, json, os, sys, time, urllib.request, datetime as dt
+from nse_final import refresh_final_snapshot
 try:
     import yfinance as yf
 except ImportError:
@@ -27,10 +28,10 @@ def load_nifty():
         if r.get("Symbol"): out[r["Symbol"]] = {"name": r["Company Name"], "industry": r["Industry"]}
     if len(out) < 45: sys.exit(f"Only {len(out)} stocks found in the list - something is wrong with the file.")
     return out
-def get(tk):
+def get(tk, end):
     for _ in range(3):
         try:
-            df = yf.Ticker(tk).history(start=FIXED_START, interval="1d", auto_adjust=False)
+            df = yf.Ticker(tk).history(start=FIXED_START, end=end, interval="1d", auto_adjust=False)
             bars = []
             for ts, r in df.iterrows():
                 if any(x != x for x in (r["Open"], r["High"], r["Low"], r["Close"])): continue
@@ -59,13 +60,21 @@ except SystemExit as e:
 for k, v in fresh.items(): uni.setdefault(k, v)      # symbols are never removed once added
 json.dump(uni, open("data/universe.json", "w"), indent=0)
 old = jload("data/prices.json", {})
+final = refresh_final_snapshot()
+final_date = final["date"]
+confirmed_day = dt.date.fromisoformat(final_date)
+recent_start = (confirmed_day - dt.timedelta(days=14)).isoformat()
 fundo = {k: v for k, v in jload("data/fundamentals.json", {}).get("data", {}).items() if isinstance(v, dict) and "pe" in v}   # keep only real stock entries
 out, short = {}, []
 for n, (sym, meta) in enumerate(uni.items(), 1):
-    tk = sym + ".NS"; best = get(tk)
-    kept = {b["date"]: b for b in old.get(sym, [])}          # existing bars are never changed or removed
-    added = sum(1 for b in best if b["date"] not in kept)
-    for b in best: kept.setdefault(b["date"], b)
+    tk = sym + ".NS"; best = get(tk, final_date)
+    kept = {b["date"]: b for b in old.get(sym, []) if b["date"] < final_date}
+    for b in best:
+        if b["date"] < final_date and (b["date"] >= recent_start or b["date"] not in kept):
+            kept[b["date"]] = b
+    if bar := final["bars"].get(sym):
+        kept[final_date] = dict(zip(("date", "o", "h", "l", "c", "v"), (final_date, *bar)))
+    added = len(kept.keys() - {bar["date"] for bar in old.get(sym, [])})
     out[sym] = [kept[d] for d in sorted(kept)]
     f = fund(tk)
     if f: fundo[sym] = f

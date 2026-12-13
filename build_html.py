@@ -2,6 +2,7 @@
 """Bake data/*.json into SmartInvest.template.html -> SmartInvest.html"""
 import argparse, json, sys, math, colorsys, os, bisect, datetime as dt
 from pathlib import Path
+from nse_final import load_snapshot, reconcile_bar_history
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--all-nse", action="store_true", help="Build the Pages site from the expanded price cache")
@@ -9,6 +10,11 @@ args = parser.parse_args()
 MIN_BARS = 300   # stocks with at least this many sessions are included, even if listed recently
 def jl(p, d): return json.load(open(p)) if os.path.exists(p) else d
 prices = jl("data/prices.json", {}); uni = jl("data/universe.json", {}); fj = jl("data/fundamentals.json", {"as_of": None, "data": {}})
+final = load_snapshot()
+if args.all_nse and not final:
+    sys.exit("The expanded site requires a confirmed NSE closing file. Run sync_yf.py first.")
+if final:
+    prices = reconcile_bar_history(prices, final)
 adj = jl("data/adjustments.json", {})
 elig = {s: [dict(b) for b in v] for s, v in prices.items() if len(v) >= MIN_BARS}
 print("left out (almost no history):", sorted(set(prices) - set(elig)) or "none")
@@ -71,7 +77,7 @@ if args.all_nse:
     from export_nse_site import export_history
 
     output = Path("site/index.html")
-    catalogue = export_history(output.parent, prices, U)
+    catalogue = export_history(output.parent, prices, U, final)
     data_script += "window.SI_CATALOGUE=" + dump(catalogue) + ";"
 t = t.replace("window.SI_PRICES=null;", data_script, 1)
 output.write_text(t, encoding="utf-8")
