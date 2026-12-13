@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download NSE's stocks and cache Yahoo Finance daily bars one symbol at a time."""
+"""Cache Yahoo Finance daily prices from each stock's NSE listing date."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -30,7 +30,6 @@ LISTINGS = (
     )),
 )
 SYMBOL = re.compile(r"[A-Z0-9][A-Z0-9&_.-]*")
-FIRST_DATE = "2016-04-01"
 SEED_LISTINGS = Path(__file__).resolve().parent / "data" / "nse-listings"
 
 
@@ -39,14 +38,20 @@ def read_listing(text, board, allowed_series):
     fields = {field.strip().upper().replace("_", " "): field for field in (reader.fieldnames or [])}
     series_column = fields.get("SERIES") or fields.get("SECURITY SERIES")
     name_column = fields.get("NAME OF COMPANY") or fields.get("COMPANY NAME") or fields.get("NAME OF THE COMPANY")
-    if not (series_column and name_column and "SYMBOL" in fields):
+    date_column = fields.get("DATE OF LISTING")
+    if not (series_column and name_column and date_column and "SYMBOL" in fields):
         raise ValueError(f"Unexpected {board} CSV headings: {reader.fieldnames}")
     rows = {}
     for row in reader:
         symbol = (row[fields["SYMBOL"]] or "").strip().upper()
         series = (row[series_column] or "").strip().upper()
         if SYMBOL.fullmatch(symbol) and series in allowed_series:
-            rows.setdefault(symbol, {"name": row[name_column].strip(), "board": board, "series": series})
+            raw_date = row[date_column].strip()
+            date_format = "%d-%b-%Y" if len(raw_date.rsplit("-", 1)[-1]) == 4 else "%d-%b-%y"
+            listed = datetime.strptime(raw_date, date_format).date().isoformat()
+            rows.setdefault(symbol, {
+                "name": row[name_column].strip(), "board": board, "series": series, "listed": listed,
+            })
     if len(rows) < (1000 if board == "Mainboard" else 50):
         raise ValueError(f"Only {len(rows)} stocks in the {board} CSV")
     return rows
@@ -115,14 +120,19 @@ def get_bars(ticker, start, end):
 
 
 def report(catalogue, attempted, failures, unavailable, note):
-    available = checked = 0
+    available = checked = backfilled = at_listing = 0
     for symbol in catalogue:
         snapshot = load_history(symbol)
+        listed = catalogue[symbol]["listed"]
         checked += bool(snapshot["checked"])
         available += bool(snapshot["bars"])
+        backfilled += snapshot.get("listed") == listed
+        at_listing += bool(snapshot["bars"] and snapshot["bars"][0][0] == listed)
     lines = [
         f"**{len(catalogue):,}** active NSE listings",
         f"**{available:,}** have daily price history in the cache",
+        f"**{backfilled:,}** have been queried from the NSE listing date",
+        f"**{at_listing:,}** have a price bar dated on their NSE listing day",
         f"**{checked - available:,}** checked but have no price history",
         f"**{len(catalogue) - checked:,}** awaiting their first Yahoo Finance result",
         f"This run made **{attempted:,}** symbol requests, with **{failures:,}** errors and **{unavailable:,}** empty responses",
@@ -182,27 +192,37 @@ def main():
     def pending():
         for symbol in symbols:
             cached = load_history(symbol)
+            listed = catalogue[symbol]["listed"]
+            if listed > through:
+                continue
             bars = cached["bars"]
-            if not args.refresh and cached.get("through") == through and bars and bars[-1][0] >= through:
+            backfill = cached.get("listed") != listed
+            if not backfill and not args.refresh and cached.get("through") == through and bars and bars[-1][0] >= through:
                 continue
             bars = bars or [
                 [bar[key] for key in ("date", "o", "h", "l", "c", "v")]
                 for bar in core.get(symbol, [])
             ]
-            yield symbol, bars
+            yield symbol, listed, backfill, bars
 
     def download(job):
-        symbol, bars = job
-        old = {bar[0]: bar for bar in bars}
-        start = (date.fromisoformat(max(old)) - timedelta(days=7)).isoformat() if old else FIRST_DATE
+        symbol, listed, backfill, bars = job
+        old = {bar[0]: bar for bar in bars if bar[0] >= listed}
+        start = listed
+        if old and not backfill:
+            start = max(listed, (date.fromisoformat(max(old)) - timedelta(days=7)).isoformat())
         try:
             fresh = get_bars(yf.Ticker(f"{symbol}.NS"), start, end)
-        except (YFPricesMissingError, YFTzMissingError):
+        except YFPricesMissingError:
+            fresh = []
+        except YFTzMissingError:
+            if old:
+                return symbol, listed, None, False, ValueError("Yahoo did not resolve the exchange timezone for this known ticker")
             fresh = []
         except Exception as error:
-            return symbol, None, False, error
-        old.update((bar[0], bar) for bar in fresh)
-        return symbol, sorted(old.values()), bool(fresh), None
+            return symbol, listed, None, False, error
+        old.update((bar[0], bar) for bar in fresh if listed <= bar[0] <= through)
+        return symbol, listed, sorted(old.values()), bool(fresh), None
 
     jobs = islice(pending(), args.limit)
     attempted = 0
@@ -211,7 +231,7 @@ def main():
     rate_limited = False
     with ThreadPoolExecutor(args.workers) as pool:
         while time.monotonic() < deadline and (batch := list(islice(jobs, args.workers))):
-            for symbol, bars, has_fresh, error in pool.map(download, batch):
+            for symbol, listed, bars, has_fresh, error in pool.map(download, batch):
                 attempted += 1
                 if isinstance(error, YFRateLimitError):
                     print(f"{symbol}: Yahoo Finance rate limit")
@@ -221,7 +241,7 @@ def main():
                     print(f"{symbol}: {error!s}")
                 else:
                     unavailable += not has_fresh
-                    snapshot = {"checked": now.isoformat(timespec="seconds"), "through": through, "bars": bars}
+                    snapshot = {"checked": now.isoformat(timespec="seconds"), "through": through, "listed": listed, "bars": bars}
                     atomic_json(HISTORY / f"{symbol}.json.gz", snapshot, compressed=True)
                     if bars:
                         print(f"{symbol}: {len(bars):,} cached daily bars through {bars[-1][0]}")
