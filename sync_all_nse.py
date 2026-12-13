@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Download NSE's stocks and cache Yahoo Finance daily bars one symbol at a time."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import csv
+from datetime import date, datetime, time as clock_time, timedelta
+import gzip
+import io
+from itertools import islice
+import json
+import math
+import os
+from pathlib import Path
+import re
+import time
+from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
+CACHE = Path(".nse-cache")
+HISTORY = CACHE / "history"
+LISTINGS = (
+    ("mainboard.csv", "Mainboard", {"EQ", "BE", "BZ"}, (
+        "https://archives.nseindia.com/content/equities/EQUITY_L.csv",
+        "https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv",
+    )),
+    ("sme.csv", "SME", {"SM", "ST", "SZ"}, (
+        "https://nsearchives.nseindia.com/emerge/corporates/content/SME_EQUITY_L.csv",
+        "https://archives.nseindia.com/emerge/corporates/content/SME_EQUITY_L.csv",
+    )),
+)
+SYMBOL = re.compile(r"[A-Z0-9][A-Z0-9&_.-]*")
+FIRST_DATE = "2016-04-01"
+SEED_LISTINGS = Path(__file__).resolve().parent / "data" / "nse-listings"
+
+
+def read_listing(text, board, allowed_series):
+    reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
+    fields = {field.strip().upper().replace("_", " "): field for field in (reader.fieldnames or [])}
+    series_column = fields.get("SERIES") or fields.get("SECURITY SERIES")
+    name_column = fields.get("NAME OF COMPANY") or fields.get("COMPANY NAME") or fields.get("NAME OF THE COMPANY")
+    if not (series_column and name_column and "SYMBOL" in fields):
+        raise ValueError(f"Unexpected {board} CSV headings: {reader.fieldnames}")
+    rows = {}
+    for row in reader:
+        symbol = (row[fields["SYMBOL"]] or "").strip().upper()
+        series = (row[series_column] or "").strip().upper()
+        if SYMBOL.fullmatch(symbol) and series in allowed_series:
+            rows.setdefault(symbol, {"name": row[name_column].strip(), "board": board, "series": series})
+    if len(rows) < (1000 if board == "Mainboard" else 50):
+        raise ValueError(f"Only {len(rows)} stocks in the {board} CSV")
+    return rows
+
+
+def load_listings(use_saved):
+    catalogue = {}
+    for filename, board, series, urls in reversed(LISTINGS):
+        path = CACHE / filename
+        if not use_saved:
+            failures = []
+            for url in urls:
+                try:
+                    request = Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.nseindia.com/"})
+                    with urlopen(request, timeout=25) as response:
+                        text = response.read().decode("utf-8-sig")
+                    read_listing(text, board, series)
+                except (OSError, ValueError) as error:
+                    failures.append(str(error))
+                else:
+                    path.write_text(text, encoding="utf-8")
+                    break
+            else:
+                fallback = path if path.exists() else SEED_LISTINGS / filename
+                if not fallback.exists():
+                    raise RuntimeError(f"Could not load {board}: {'; '.join(failures)}. Save the official CSV as {path}.")
+                if fallback != path:
+                    path.write_bytes(fallback.read_bytes())
+                print(f"{board}: refresh failed, using {fallback}")
+        records = read_listing(path.read_text(encoding="utf-8-sig"), board, series)
+        catalogue.update(records)
+        print(f"{board}: {len(records):,} listed stocks")
+    return dict(sorted(catalogue.items()))
+
+
+def atomic_json(path, payload, compressed=False):
+    pending = path.with_suffix(path.suffix + ".tmp")
+    opener = gzip.open if compressed else open
+    with opener(pending, "wt", encoding="utf-8") as stream:
+        json.dump(payload, stream, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+    pending.replace(path)
+
+
+def load_history(symbol):
+    path = HISTORY / f"{symbol}.json.gz"
+    if path.exists():
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            return json.load(stream)
+    return {"checked": "", "bars": []}
+
+
+def get_bars(ticker, start, end):
+    result = ticker.history(start=start, end=end, interval="1d", auto_adjust=False, timeout=12)
+    bars = []
+    for session, row in result.iterrows():
+        prices = [float(row[key]) for key in ("Open", "High", "Low", "Close")]
+        if any(not math.isfinite(price) or price <= 0 for price in prices):
+            continue
+        volume = float(row["Volume"])
+        opening, high, low, close = (round(price, 2) for price in prices)
+        if min(opening, low, close) <= 0:
+            continue
+        bars.append([session.strftime("%Y-%m-%d"), opening, max(high, opening, close),
+                     min(low, opening, close), close, int(volume) if math.isfinite(volume) and volume > 0 else 0])
+    return bars
+
+
+def report(catalogue, attempted, failures, unavailable, note):
+    available = checked = 0
+    for symbol in catalogue:
+        snapshot = load_history(symbol)
+        checked += bool(snapshot["checked"])
+        available += bool(snapshot["bars"])
+    lines = [
+        f"**{len(catalogue):,}** active NSE listings",
+        f"**{available:,}** have daily price history in the cache",
+        f"**{checked - available:,}** checked but have no price history",
+        f"**{len(catalogue) - checked:,}** awaiting their first Yahoo Finance result",
+        f"This run made **{attempted:,}** symbol requests, with **{failures:,}** errors and **{unavailable:,}** empty responses",
+    ]
+    print("\n".join(lines).replace("**", ""))
+    print(note)
+    if summary := os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as stream:
+            stream.write("### Expanded NSE data sync\n\n")
+            stream.write("".join(f"- {line}\n" for line in lines))
+            stream.write(f"\n{note}\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--saved-listings", action="store_true", help="Use the downloaded NSE CSV files")
+    parser.add_argument("--catalogue-only", action="store_true", help="Update the list of names without pulling prices")
+    parser.add_argument("--symbols", nargs="+", help="Limit Yahoo requests to specific NSE symbols")
+    parser.add_argument("--limit", type=int, help="Maximum number of Yahoo requests on this run")
+    parser.add_argument("--workers", type=int, choices=range(1, 5), default=4, help="Parallel Yahoo requests, from 1 to 4")
+    parser.add_argument("--max-minutes", type=int, default=25, help="Stop starting download batches after this many minutes")
+    parser.add_argument("--refresh", action="store_true", help="Recheck symbols already attempted today")
+    args = parser.parse_args()
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be positive")
+    if args.max_minutes < 1:
+        parser.error("--max-minutes must be positive")
+    deadline = time.monotonic() + 60 * args.max_minutes
+    HISTORY.mkdir(parents=True, exist_ok=True)
+    catalogue = load_listings(args.saved_listings)
+    atomic_json(CACHE / "catalogue.json", catalogue)
+    print(f"NSE catalogue: {len(catalogue):,} distinct stocks")
+    if args.catalogue_only:
+        return 0
+
+    import yfinance as yf
+    from yfinance.exceptions import YFPricesMissingError, YFRateLimitError, YFTzMissingError
+
+    yf.config.debug.hide_exceptions = False
+    core = json.loads(Path("data/prices.json").read_text(encoding="utf-8"))
+    symbols = list(dict.fromkeys(symbol.upper() for symbol in (args.symbols or catalogue)))
+    for symbol in symbols:
+        if symbol not in catalogue:
+            parser.error(f"{symbol} does not appear in the current NSE list")
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+    target = now.date() if now.time() >= clock_time(17) else now.date() - timedelta(days=1)
+    while target.weekday() >= 5:
+        target -= timedelta(days=1)
+    through = target.isoformat()
+    end = (target + timedelta(days=1)).isoformat()
+    if not args.symbols:
+        def last_check(symbol):
+            path = HISTORY / f"{symbol}.json.gz"
+            return path.stat().st_mtime if path.exists() else 0
+        symbols.sort(key=last_check)
+
+    def pending():
+        for symbol in symbols:
+            cached = load_history(symbol)
+            bars = cached["bars"]
+            if not args.refresh and cached.get("through") == through and bars and bars[-1][0] >= through:
+                continue
+            bars = bars or [
+                [bar[key] for key in ("date", "o", "h", "l", "c", "v")]
+                for bar in core.get(symbol, [])
+            ]
+            yield symbol, bars
+
+    def download(job):
+        symbol, bars = job
+        old = {bar[0]: bar for bar in bars}
+        start = (date.fromisoformat(max(old)) - timedelta(days=7)).isoformat() if old else FIRST_DATE
+        try:
+            fresh = get_bars(yf.Ticker(f"{symbol}.NS"), start, end)
+        except (YFPricesMissingError, YFTzMissingError):
+            fresh = []
+        except Exception as error:
+            return symbol, None, False, error
+        old.update((bar[0], bar) for bar in fresh)
+        return symbol, sorted(old.values()), bool(fresh), None
+
+    jobs = islice(pending(), args.limit)
+    attempted = 0
+    failures = 0
+    unavailable = 0
+    rate_limited = False
+    with ThreadPoolExecutor(args.workers) as pool:
+        while time.monotonic() < deadline and (batch := list(islice(jobs, args.workers))):
+            for symbol, bars, has_fresh, error in pool.map(download, batch):
+                attempted += 1
+                if isinstance(error, YFRateLimitError):
+                    print(f"{symbol}: Yahoo Finance rate limit")
+                    rate_limited = True
+                elif error:
+                    failures += 1
+                    print(f"{symbol}: {error!s}")
+                else:
+                    unavailable += not has_fresh
+                    snapshot = {"checked": now.isoformat(timespec="seconds"), "through": through, "bars": bars}
+                    atomic_json(HISTORY / f"{symbol}.json.gz", snapshot, compressed=True)
+                    if bars:
+                        print(f"{symbol}: {len(bars):,} cached daily bars through {bars[-1][0]}")
+                    else:
+                        print(f"{symbol}: Yahoo returned no history")
+            if rate_limited or failures >= 5:
+                break
+            time.sleep(0.4)
+    if rate_limited:
+        report(catalogue, attempted, failures, unavailable, "Yahoo rate-limited the run. Saved progress will carry into the next scheduled run.")
+        return 2
+    if time.monotonic() >= deadline:
+        note = "The run reached its time budget. The next scheduled run will continue from the cache."
+    elif failures:
+        note = "Some requests failed. Cached prices were preserved and failed requests can be retried on the next run."
+    else:
+        note = f"Refresh target: {through} (IST). Individual tickers can have earlier last-traded dates."
+    report(catalogue, attempted, failures, unavailable, note)
+    return int(bool(failures))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,53 @@
+name: Sync expanded NSE data
+
+on:
+  schedule:
+    - cron: '10 12,15 * * 1-5' # 17:40 and 20:40 IST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-all-nse.yml'
+      - 'sync_all_nse.py'
+      - 'requirements-nse.txt'
+      - 'data/nse-listings/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: expanded-nse-data
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-nse.txt
+
+      - run: python -m pip install -r requirements-nse.txt
+
+      - name: Restore price history and listing snapshots
+        uses: actions/cache/restore@v4
+        with:
+          path: .nse-cache
+          key: nse-data-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            nse-data-v1-
+
+      - name: Update NSE listings and Yahoo Finance daily prices
+        run: python -u sync_all_nse.py --max-minutes 25
+
+      - name: Save resumable data for the next run
+        if: ${{ always() && !cancelled() && hashFiles('.nse-cache/catalogue.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .nse-cache
+          key: nse-data-v1-${{ github.run_id }}-${{ github.run_attempt }}
