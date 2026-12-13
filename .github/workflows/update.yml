@@ -68,6 +68,8 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Build the page
+        env:
+          SMARTINVEST_GOOGLE_AUTH: ${{ vars.SMARTINVEST_GOOGLE_AUTH }}
         run: python build_html.py --all-nse
 
       - name: Save confirmed daily prices

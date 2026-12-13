@@ -71,7 +71,18 @@ print("newer listings (data starts later):", {s: dates[i] for s, i in newer.item
 asof = fj.get("as_of"); label = "Yahoo Finance trailing figures" + (f" \u00b7 Snapshot {dt.date.fromisoformat(asof).strftime('%d %b %Y')}" if asof else "")
 t = Path("SmartInvest.template.html").read_text(encoding="utf-8")
 dump = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=True).replace("<", "\\u003c")
-data_script = "window.SI_PRICES=" + dump(P) + ";window.SI_UNIVERSE=" + dump(U) + ";window.SI_META=" + dump({"fundLabel": label}) + ";"
+meta = {"fundLabel": label}
+if raw_auth := os.environ.get("SMARTINVEST_GOOGLE_AUTH", "").strip():
+    try:
+        config = json.loads(raw_auth)
+        public_fields = ("apiKey", "authDomain", "projectId", "appId")
+        firebase = {field: config[field] for field in public_fields}
+        if not all(isinstance(value, str) and value.strip() for value in firebase.values()):
+            raise ValueError
+    except (ValueError, TypeError, KeyError):
+        sys.exit("SMARTINVEST_GOOGLE_AUTH must contain the Firebase web app settings.")
+    meta["googleAuth"] = firebase
+data_script = "window.SI_PRICES=" + dump(P) + ";window.SI_UNIVERSE=" + dump(U) + ";window.SI_META=" + dump(meta) + ";"
 output = Path("SmartInvest.html")
 if args.all_nse:
     from export_nse_site import export_history
