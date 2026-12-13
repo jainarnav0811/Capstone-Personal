@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Bake data/*.json into SmartInvest.template.html -> SmartInvest.html"""
-import json, sys, math, colorsys, os, bisect, datetime as dt
+import argparse, json, sys, math, colorsys, os, bisect, datetime as dt
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--all-nse", action="store_true", help="Build the Pages site from the expanded price cache")
+args = parser.parse_args()
 MIN_BARS = 300   # stocks with at least this many sessions are included, even if listed recently
 def jl(p, d): return json.load(open(p)) if os.path.exists(p) else d
 prices = jl("data/prices.json", {}); uni = jl("data/universe.json", {}); fj = jl("data/fundamentals.json", {"as_of": None, "data": {}})
@@ -58,8 +63,16 @@ if jumps: print("CHECK - one-day moves over 30% (real crash, or an unadjusted sp
 newer = {s: U[s]["first"] for s in order if U[s]["first"]}
 print("newer listings (data starts later):", {s: dates[i] for s, i in newer.items()} or "none")
 asof = fj.get("as_of"); label = "Yahoo Finance trailing figures" + (f" \u00b7 Snapshot {dt.date.fromisoformat(asof).strftime('%d %b %Y')}" if asof else "")
-t = open("SmartInvest.template.html").read()
-dump = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=True)
-t = t.replace("window.SI_PRICES=null;", "window.SI_PRICES=" + dump(P) + ";window.SI_UNIVERSE=" + dump(U) + ";window.SI_META=" + dump({"fundLabel": label}) + ";", 1)
-open("SmartInvest.html", "w").write(t)
+t = Path("SmartInvest.template.html").read_text(encoding="utf-8")
+dump = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=True).replace("<", "\\u003c")
+data_script = "window.SI_PRICES=" + dump(P) + ";window.SI_UNIVERSE=" + dump(U) + ";window.SI_META=" + dump({"fundLabel": label}) + ";"
+output = Path("SmartInvest.html")
+if args.all_nse:
+    from export_nse_site import export_history
+
+    output = Path("site/index.html")
+    catalogue = export_history(output.parent, prices, U)
+    data_script += "window.SI_CATALOGUE=" + dump(catalogue) + ";"
+t = t.replace("window.SI_PRICES=null;", data_script, 1)
+output.write_text(t, encoding="utf-8")
 print(f"built: {len(order)} stocks x {len(dates)} sessions, {dates[0]} -> {dates[-1]}, {len(t)/1e6:.1f} MB")

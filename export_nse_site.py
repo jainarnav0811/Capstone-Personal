@@ -1,0 +1,63 @@
+"""Export daily price history in small static files for GitHub Pages."""
+
+import json
+from pathlib import Path
+
+from sync_all_nse import CACHE, HISTORY, SYMBOL, load_history
+
+
+def export_history(site, original_prices, original_universe):
+    listing_path = CACHE / "catalogue.json"
+    if not listing_path.is_file():
+        raise SystemExit("The NSE sync cache is missing. Keep the last deployed site until data is available.")
+
+    catalogue = json.loads(listing_path.read_text(encoding="utf-8"))
+    if len(catalogue) < 1000:
+        raise SystemExit("Incomplete NSE catalogue. Keep the last deployed site.")
+
+    active = set(catalogue)
+    for path in HISTORY.glob("*.json.gz"):
+        symbol = path.name.removesuffix(".json.gz")
+        if symbol not in active:
+            catalogue[symbol] = {"name": symbol, "archived": True}
+
+    history_dir = site / "history"
+    history_dir.mkdir(parents=True, exist_ok=True)
+    available = bytes_written = 0
+    files_written = set()
+    for symbol, stock in catalogue.items():
+        if not SYMBOL.fullmatch(symbol):
+            raise SystemExit(f"Unexpected NSE symbol: {symbol!r}")
+        cached = load_history(symbol)
+        listing = stock.get("listed") or cached.get("listed") or ""
+        stock["listed"] = listing or None
+        old = {
+            row["date"]: [row[key] for key in ("date", "o", "h", "l", "c", "v")]
+            for row in original_prices.get(symbol, []) if row["date"] >= listing
+        }
+        old.update((bar[0], bar) for bar in cached["bars"] if bar[0] >= listing)
+        rows = [old[session] for session in sorted(old)]
+        stock["checked"] = bool(cached["checked"])
+        stock["listingQueried"] = bool(listing and cached.get("listed") == listing)
+        stock["sector"] = original_universe.get(symbol, {}).get("sector", stock.get("board", "NSE"))
+        if not rows:
+            continue
+        payload = json.dumps(rows, separators=(",", ":"), ensure_ascii=True)
+        path = history_dir / f"{symbol}.json"
+        path.write_text(payload, encoding="ascii")
+        files_written.add(path)
+        bytes_written += len(payload)
+        first, last = rows[0], rows[-1]
+        stock.update(available=True, firstDate=first[0], date=last[0], sessions=len(rows),
+                     bar=last[1:], previousClose=rows[-2][4] if len(rows) > 1 else None)
+        available += symbol in active
+
+    for path in history_dir.glob("*.json"):
+        if path not in files_written and SYMBOL.fullmatch(path.stem):
+            path.unlink()
+    if available < 50:
+        raise SystemExit("Too few active stocks have prices. Keep the last deployed site.")
+    if bytes_written > 950_000_000:
+        raise SystemExit("Price files exceed the budget for a 1 GB GitHub Pages site.")
+    print(f"NSE: {len(active):,} active stocks, {available:,} with history, {bytes_written / 1e6:.1f} MB of per-stock data")
+    return dict(sorted(catalogue.items()))

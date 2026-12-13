@@ -2,9 +2,9 @@
 
 The expanded NSE data job uses the official mainboard and SME stock lists for symbols and Yahoo Finance for daily OHLCV prices. Its schedule is 5:40 p.m. and 8:40 p.m. IST on weekdays. The second run picks up stocks still missing prices for the target day. GitHub Actions can start a scheduled run later than its nominated time.
 
-The first run collects history in batches. Each completed symbol is saved separately. Later runs check the oldest cached results first, refresh the recent portion of existing histories, and stop on a Yahoo Finance rate limit. The next scheduled run resumes from the saved data. The Actions summary reports the number of stocks with prices, those Yahoo checked without returning any history, and those awaiting a first result. The dates inside a stock's history are its actual dates, which can differ from the refresh target.
+The first run requests daily prices starting on each stock's official NSE listing date. Each completed symbol is saved separately. Later runs check the oldest cached results first, refresh the recent portion of existing histories, and stop on a Yahoo Finance rate limit. The Actions summary shows which listings have been queried and how many have a bar on their listing date. Yahoo Finance sometimes starts later, skips sessions, or provides no history for a symbol. The exporter includes the available dates without inserting price rows for missing sessions.
 
-The expanded job writes to its own cache. The live Pages site still uses the existing Nifty 50 data workflow. Each job can run independently. The committed NSE CSV snapshots are a fallback for the listing request on a new runner.
+After the expanded job, the existing Pages workflow builds the site from the saved NSE cache. Its regular 5 p.m. IST run is also retained. The site exposes the full daily archive under **Market → Daily history**, with per-stock loading and a date picker. The original replay and saved accounts use the existing replay calendar. If no expanded cache is available, the last working deployment stays live. The committed NSE CSV snapshots are a fallback for the listing request on a new runner.
 
 ## Run the same sync from VS Code
 
@@ -16,3 +16,5 @@ python -u sync_all_nse.py
 ```
 
 For a quick check, run `python -u sync_all_nse.py --symbols YESBANK SUZLON`. For just the stock list, run `python sync_all_nse.py --catalogue-only`. The catalogue and downloaded histories are stored in `.nse-cache/`.
+
+To preview the combined site, run `python build_html.py --all-nse` then `python -m http.server --directory site`, and open `http://localhost:8000/`.
