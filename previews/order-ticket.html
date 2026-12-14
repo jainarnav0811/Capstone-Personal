@@ -784,6 +784,7 @@ $("place-order").addEventListener("click",()=>{
   $("review-dialog").close();
   resetTicket(order.side);state.activity="orders";
   $("activity-feedback").textContent="Order #"+id+" is pending.";
+  if (!original && window.parent !== window) window.parent.postMessage("smartinvest:paper_order_placed",location.origin);
   render();
 });
 $("next-price").addEventListener("click",advancePrice);
