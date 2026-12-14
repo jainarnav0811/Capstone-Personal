@@ -118,8 +118,9 @@
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   .embedded body{min-height:0;background:transparent}
   .embedded body::before,.embedded .top,.embedded main>header{display:none}
-  .embedded main{padding:20px 0 0;max-width:none;display:flow-root}
-  .embedded .layout{margin:0}
+  .embedded main{padding:0;max-width:none;display:flow-root}
+  .embedded .layout{margin:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"ticket" "chart" "depth" "activity"}
+  .embedded .chart-panel{min-height:0}
   .chart-panel .price,.stats dd,.depth-table{font-variant-numeric:tabular-nums}
 </style>
 </head>
