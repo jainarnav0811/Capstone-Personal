@@ -260,9 +260,24 @@
 </dialog>
 <script>
 const parameters = new URLSearchParams(location.search);
-const referenceClose = Math.round(Number(parameters.get("close"))*100);
+let referenceClose = Math.round(Number(parameters.get("close"))*100);
+let referenceDate = parameters.get("date") || "";
 const anchored = Boolean(parameters.get("symbol") && Number.isSafeInteger(referenceClose) && referenceClose>0);
 const symbol = anchored ? parameters.get("symbol") : "COBALT";
+const scheduledDesk = anchored && parameters.get("embed")==="1";
+const nseClock = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",
+  month:"2-digit",day:"2-digit",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+// NSE capital-market holiday circular 71775. Special sessions require their own hours.
+const marketHolidays = new Set(["2026-01-26","2026-03-03","2026-03-26","2026-03-31",
+  "2026-04-03","2026-04-14","2026-05-01","2026-05-28","2026-06-26","2026-09-14",
+  "2026-10-02","2026-10-20","2026-11-10","2026-11-24","2026-12-25"]);
+function regularMarket(now = new Date()) {
+  const parts = Object.fromEntries(nseClock.formatToParts(now).map(({type,value})=>[type,value]));
+  const date = parts.year+"-"+parts.month+"-"+parts.day;
+  const minute = Number(parts.hour)*60+Number(parts.minute);
+  return {date,open:parts.weekday!=="Sat" && parts.weekday!=="Sun" && !marketHolidays.has(date) &&
+    minute>=9*60+15 && minute<15*60+30};
+}
 const samplePrices = [128470,128420,128290,128100,128015,127970,127870,127420,127100,127010,126965,127410,
   127930,128210,128740,129040,129310,129480,129540,129680,129280,128840,128460,128550,128720];
 const sampleWarmup = [128920,128780,128865,128635,128800,128620,128495,128600,128418,128504,128579,128463];
@@ -272,18 +287,23 @@ const scaleQuote = (sample,index) => {
   const variation = index===0 ? 0 : ((Math.imul(seed ^ index,0x45d9f3b)>>>0)%31-15)/10000;
   return Math.max(1,Math.round(referenceClose*(sample/samplePrices[0]+variation)));
 };
-const prices = samplePrices.map(scaleQuote);
-// Keep low-priced stocks moving when consecutive samples round to the same paise.
-for (let index=1;index<prices.length;index++) {
-  const previous=prices[index-1];
-  if (prices[index]!==previous) continue;
-  prices[index]=samplePrices[index]<samplePrices[index-1] && previous>1 ? previous-1 : previous+1;
+let prices,chartWarmup,depthStep;
+function buildPricePath() {
+  prices = samplePrices.map(scaleQuote);
+  // Keep low-priced stocks moving when consecutive samples round to the same paise.
+  for (let index=1;index<prices.length;index++) {
+    const previous=prices[index-1];
+    if (prices[index]!==previous) continue;
+    prices[index]=samplePrices[index]<samplePrices[index-1] && previous>1 ? previous-1 : previous+1;
+  }
+  chartWarmup = sampleWarmup.map((value,index)=>scaleQuote(value,index-sampleWarmup.length));
+  depthStep = Math.max(1,Math.round(prices[0]*5/samplePrices[0]));
 }
-const chartWarmup = sampleWarmup.map((value,index)=>scaleQuote(value,index-sampleWarmup.length));
-const depthStep = Math.max(1,Math.round(prices[0]*5/samplePrices[0]));
+buildPricePath();
+let market = scheduledDesk ? regularMarket() : null;
 const state = {
   cash:100000000, shares:0, cost:0, realized:0, orders:[], side:"buy", tick:0, session:1,
-  serial:0, orderNumber:0, closed:false, activity:"orders", editing:null
+  serial:0, orderNumber:0, closed:market?.open===false, activity:"orders", editing:null
 };
 const $ = id => document.getElementById(id);
 const rupees = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
@@ -295,7 +315,7 @@ function priceAt(tick) {
   const step = tick%(turn*2);
   return prices[step<=turn?step:turn*2-step]+sessionOffset();
 }
-const quote = () => priceAt(state.tick);
+const quote = () => scheduledDesk && state.closed ? referenceClose : priceAt(state.tick);
 const bid = () => depthSnapshot?.bid.find(level=>level.quantity>0)?.price;
 const ask = () => depthSnapshot?.ask.find(level=>level.quantity>0)?.price;
 const fee = (side,value) => Math.round(value*(side==="buy"?12:312)/10000);
@@ -315,6 +335,7 @@ const shareCount=new Intl.NumberFormat("en-IN");
 
 function makeDepth() {
   return Object.fromEntries(["bid","ask"].map((side,offset)=>[side,Array.from({length:20},(_,index)=>{
+    if (scheduledDesk && state.closed) return {price:null,quantity:0,orders:0};
     let seed=Math.imul(state.serial+3,73856093)^Math.imul(index+1,19349663)^Math.imul(offset+2,83492791);
     seed=Math.imul(seed^(seed>>>16),0x45d9f3b);
     const size=(seed>>>0)%800+170+index*28;
@@ -350,7 +371,7 @@ function renderDepth() {
     if(row.hidden)continue;
     const buy=visibleBids[index],sell=visibleAsks[index];
     const values=[buy.price===null?"—":currency(buy.price).slice(1),shareCount.format(buy.orders),shareCount.format(buy.quantity),
-      currency(sell.price).slice(1),shareCount.format(sell.orders),shareCount.format(sell.quantity)];
+      sell.price===null?"—":currency(sell.price).slice(1),shareCount.format(sell.orders),shareCount.format(sell.quantity)];
     cells.forEach((cell,column)=>{if(cell.textContent!==values[column])cell.textContent=values[column]});
     cells[2].style.setProperty("--depth",buy.quantity/largest);
     cells[5].style.setProperty("--depth",sell.quantity/largest);
@@ -400,7 +421,7 @@ function draft() {
 }
 
 function check(order,except) {
-  if (state.closed) return "Start the next practice session before placing an order.";
+  if (state.closed || (scheduledDesk && !regularMarket().open)) return scheduledDesk ? "Paper orders reopen with the regular NSE session." : "Start the next practice session before placing an order.";
   if (!Number.isSafeInteger(order.qty)||order.qty<1||order.qty>100000) return "Enter a whole quantity from 1 to 100,000.";
   if (order.type==="market"&&order.reference==null) return "No simulated bids are available for a market sell.";
   if (!Number.isSafeInteger(order.reference)||order.reference<1||order.reference>100000000)
@@ -488,7 +509,7 @@ function fill(order,execution) {
 }
 
 function advancePrice() {
-  if (state.closed) return;
+  if (state.closed || (scheduledDesk && !regularMarket().open)) return;
   state.tick++;state.serial++;
   depthSnapshot=makeDepth();
   for (const order of openOrders()) {
@@ -502,13 +523,14 @@ function advancePrice() {
 function endSession() {
   state.closed=true;
   stopPlayback();
+  if (scheduledDesk) depthSnapshot=makeDepth();
   for (const order of openOrders()) {
     if (order.validity==="DAY") {
       order.status="Expired";
       order.note="The practice session ended.";
     }
   }
-  $("activity-feedback").textContent="Session closed. Day orders expired.";
+  $("activity-feedback").textContent=scheduledDesk ? "Market closed. Day orders expired." : "Session closed. Day orders expired.";
   render();
 }
 
@@ -518,10 +540,46 @@ function stopPlayback() {
 }
 
 function startPlayback() {
-  if (playback) return;
+  if (playback || state.closed) return;
   playback=setInterval(()=>{
     if (!document.hidden) advancePrice();
   },1000);
+}
+
+function checkMarketClock() {
+  const current = regularMarket();
+  if (current.date===market.date && current.open===market.open) return;
+  if (market.open && (current.date!==market.date || !current.open)) endSession();
+  market = current;
+  if (!market.open) return;
+  state.closed=false;
+  state.session++;
+  state.tick=0;
+  depthSnapshot=makeDepth();
+  $("activity-feedback").textContent="Regular NSE session open. Quotes are simulated.";
+  startPlayback();
+  render();
+}
+
+let pendingClose;
+function refreshClose() {
+  if (document.hidden || pendingClose) return;
+  pendingClose = fetch("../latest-close.json",{cache:"no-cache",signal:AbortSignal.timeout(8000)})
+    .then(response=>{
+      if (!response.ok) throw Error("Latest NSE close unavailable");
+      return response.json();
+    })
+    .then(snapshot=>{
+      const [date,price] = Array.isArray(snapshot?.stocks?.[symbol]) ? snapshot.stocks[symbol] : [];
+      const paise = Math.round(price*100);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date<referenceDate || date>regularMarket().date ||
+          !Number.isSafeInteger(paise) || paise<=0 || (date===referenceDate && paise===referenceClose)) return;
+      referenceDate=date;
+      referenceClose=paise;
+      buildPricePath();
+      depthSnapshot=makeDepth();
+      render();
+    }).catch(()=>{}).finally(()=>{pendingClose=null});
 }
 
 function updateTicket() {
@@ -698,7 +756,8 @@ function drawChart(animate=false) {
   const canvas=$("chart");
   const {width,height}=canvas.getBoundingClientRect();
   const startTick=Math.max(-chartWarmup.length,state.tick-63);
-  const values=Array.from({length:state.tick-startTick+1},(_,offset)=>{
+  const values=scheduledDesk && state.closed ? [referenceClose,referenceClose] :
+    Array.from({length:state.tick-startTick+1},(_,offset)=>{
     const tick=startTick+offset;
     return tick<0?chartWarmup[tick+chartWarmup.length]+sessionOffset():priceAt(tick);
   });
@@ -733,13 +792,17 @@ function render(animate=false) {
   previousQuote=currentQuote;
   const change=quote()-(prices[0]+sessionOffset());
   $("price-change").className=change>=0?"positive":"negative";
-  $("price-change").textContent=change?positiveMoney(change)+" since simulation start":anchored?"Starting at recorded close":"Opening sample quote";
+  $("price-change").textContent=scheduledDesk && state.closed ? "Simulation paused" :
+    change?positiveMoney(change)+" since simulation start":anchored?"Starting at recorded close":"Opening sample quote";
+  if (scheduledDesk) $("quote-source").textContent=(state.closed?"Last confirmed NSE close · ":"Simulated market · NSE close ") + referenceDate;
   $("bid").textContent=bid()==null?"—":currency(bid());$("ask").textContent=ask()==null?"—":currency(ask());
   $("available-cash").textContent=currency(state.cash-reservedCash());
-  $("session-label").textContent="Session "+state.session+" · "+(state.closed?"Closed":playback?"Playing":"Paused");
+  $("session-label").textContent=scheduledDesk && state.closed ? "Market closed" :
+    "Session "+state.session+" · "+(state.closed?"Closed":playback?"Playing":"Paused");
   $("play-prices").textContent=playback?"Pause prices":"Play prices";
   $("play-prices").disabled=$("next-price").disabled=state.closed;
-  $("session-action").textContent=state.closed?"Start next session":"End session";
+  $("session-action").disabled=scheduledDesk;
+  $("session-action").textContent=scheduledDesk ? "NSE market hours" : state.closed?"Start next session":"End session";
   updateTicket();renderActivity();renderDepth();drawChart(animate);
 }
 
@@ -793,6 +856,7 @@ $("play-prices").addEventListener("click",()=>{
   render();
 });
 $("session-action").addEventListener("click",()=>{
+  if(scheduledDesk)return;
   if(!state.closed){endSession();return}
   state.closed=false;state.session++;state.tick=0;state.serial++;
   depthSnapshot=makeDepth();
@@ -817,6 +881,15 @@ if(anchored) {
 mountDepth();
 depthSnapshot=makeDepth();
 new ResizeObserver(()=>drawChart()).observe($("chart"));
+if (scheduledDesk) {
+  setInterval(checkMarketClock,1000);
+  setInterval(refreshClose,60000);
+  document.addEventListener("visibilitychange",()=>{
+    checkMarketClock();
+    refreshClose();
+  });
+  refreshClose();
+}
 startPlayback();
 render();
 </script>

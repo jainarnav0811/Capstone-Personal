@@ -62,5 +62,11 @@ def export_history(site, original_prices, original_universe, final):
         raise SystemExit("Too few active stocks have prices. Keep the last deployed site.")
     if bytes_written > 950_000_000:
         raise SystemExit("Price files exceed the budget for a 1 GB GitHub Pages site.")
+    latest_closes = {symbol: [stock["date"], stock["bar"][3]] for symbol, stock in catalogue.items()
+                     if stock.get("available")}
+    (site / "latest-close.json").write_text(
+        json.dumps({"date": final_date, "stocks": latest_closes}, separators=(",", ":"), ensure_ascii=True),
+        encoding="ascii",
+    )
     print(f"NSE: {len(active):,} active stocks, {available:,} with history, {bytes_written / 1e6:.1f} MB of per-stock data")
     return dict(sorted(catalogue.items()))

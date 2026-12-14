@@ -6,6 +6,7 @@ import io
 import json
 import math
 from pathlib import Path
+from time import monotonic, sleep
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
@@ -14,6 +15,12 @@ from zoneinfo import ZoneInfo
 SNAPSHOT_FILE = Path("data/final-session.json")
 EXCHANGE_TIME = ZoneInfo("Asia/Kolkata")
 FINAL_CHECK_TIME = time(16)
+# NSE capital-market holiday circular 71775.
+MARKET_HOLIDAYS = frozenset({
+    "2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03",
+    "2026-04-14", "2026-05-01", "2026-05-28", "2026-06-26", "2026-09-14",
+    "2026-10-02", "2026-10-20", "2026-11-10", "2026-11-24", "2026-12-25",
+})
 EQUITY_SERIES = ("EQ", "BE", "BZ", "SM", "ST", "SZ")
 PRICE_FIELDS = ("OpnPric", "HghPric", "LwPric", "ClsPric")
 
@@ -84,10 +91,43 @@ def reconcile_bar_history(prices, snapshot):
     return prices
 
 
-def refresh_final_snapshot(now=None):
+def save_snapshot(snapshot):
+    SNAPSHOT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    pending = SNAPSHOT_FILE.with_suffix(".tmp")
+    pending.write_text(json.dumps(snapshot, separators=(",", ":")), encoding="utf-8")
+    pending.replace(SNAPSHOT_FILE)
+    print(f"NSE final session: {snapshot['date']} ({len(snapshot['bars']):,} traded equities)")
+    return snapshot
+
+
+def wait_for_final_snapshot(day, timeout=60 * 60, retry_interval=120):
+    deadline = monotonic() + timeout
+    while True:
+        try:
+            latest = fetch_report(day)
+        except RuntimeError as error:
+            print(f"NSE final report for {day} could not be fetched: {error}.", flush=True)
+        else:
+            if latest:
+                return save_snapshot(latest)
+            print(f"NSE final report for {day} is not published yet.", flush=True)
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise RuntimeError(f"NSE did not provide a verified final report for {day} within the sync window.")
+        sleep(min(retry_interval, remaining))
+
+
+def refresh_final_snapshot(now=None, wait_for_today=False):
     now = now or datetime.now(EXCHANGE_TIME)
     candidate = now.date() if now.time() >= FINAL_CHECK_TIME else now.date() - timedelta(days=1)
     saved = load_snapshot()
+    if (wait_for_today and candidate == now.date() and candidate.weekday() < 5
+            and candidate.isoformat() not in MARKET_HOLIDAYS):
+        if saved and saved["date"] == candidate.isoformat():
+            return saved
+        return wait_for_final_snapshot(candidate)
+    if wait_for_today and candidate.isoformat() in MARKET_HOLIDAYS:
+        candidate -= timedelta(days=1)
     for offset in range(8):
         day = candidate - timedelta(days=offset)
         if saved and day.isoformat() <= saved["date"]:
@@ -101,10 +141,5 @@ def refresh_final_snapshot(now=None):
             print(f"Could not refresh NSE final data for {day}: {error}. Keeping {saved['date']}.")
             return saved
         if latest:
-            SNAPSHOT_FILE.parent.mkdir(parents=True, exist_ok=True)
-            pending = SNAPSHOT_FILE.with_suffix(".tmp")
-            pending.write_text(json.dumps(latest, separators=(",", ":")), encoding="utf-8")
-            pending.replace(SNAPSHOT_FILE)
-            print(f"NSE final session: {latest['date']} ({len(latest['bars']):,} traded equities)")
-            return latest
+            return save_snapshot(latest)
     raise RuntimeError("No confirmed NSE final report was available for the past eight days.")

@@ -60,7 +60,7 @@ except SystemExit as e:
 for k, v in fresh.items(): uni.setdefault(k, v)      # symbols are never removed once added
 json.dump(uni, open("data/universe.json", "w"), indent=0)
 old = jload("data/prices.json", {})
-final = refresh_final_snapshot()
+final = refresh_final_snapshot(wait_for_today=os.environ.get("NSE_WAIT_FOR_FINAL") == "1")
 final_date = final["date"]
 confirmed_day = dt.date.fromisoformat(final_date)
 recent_start = (confirmed_day - dt.timedelta(days=14)).isoformat()
