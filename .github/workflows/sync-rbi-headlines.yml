@@ -1,0 +1,52 @@
+name: Sync RBI headlines
+
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-rbi-headlines.yml"
+      - "sync_rbi_headlines.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rbi-headlines
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and publish verified RBI headlines
+        shell: bash
+        run: |
+          set -euo pipefail
+          python sync_rbi_headlines.py > "$RUNNER_TEMP/rbi-news.json"
+
+          branch=refs/heads/headlines-data
+          previous=$(git ls-remote origin "$branch" | cut -f1)
+          if [[ -n "$previous" ]]; then
+            git fetch --no-tags origin "$branch"
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/rbi-headlines-index"
+          blob=$(git hash-object -w "$RUNNER_TEMP/rbi-news.json")
+          git update-index --add --cacheinfo "100644,$blob,rbi-news.json"
+          tree=$(git write-tree)
+
+          parents=()
+          if [[ -n "$previous" ]]; then
+            if [[ "$tree" == "$(git rev-parse "$previous^{tree}")" ]]; then
+              exit 0
+            fi
+            parents=(-p "$previous")
+          fi
+          git config user.name "smartinvest-bot"
+          git config user.email "bot@users.noreply.github.com"
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Refresh RBI headlines")
+          git push origin "$commit:$branch"
