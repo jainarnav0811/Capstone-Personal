@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartInvest · Paper order ticket preview</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap");
+  :root{color-scheme:dark;--bg:#09060d;--panel:#130d1c;--line:#ffffff20;--ink:#faf6ff;--muted:#b6a9c4;--purple:#c4a1fe;--green:#36d8a1;--rose:#ff7495;--glow:linear-gradient(105deg,#8042ed,#d740dc)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% 5%,#210f38,transparent 46%),var(--bg);color:var(--ink);font:14px/1.55 Montserrat,"Segoe UI",system-ui,sans-serif}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 72% 18%,#6b22a62e,transparent 29%),radial-gradient(circle at 30% 65%,#40218326,transparent 30%);animation:ambient-light 13s ease-in-out infinite alternate}
+  button,input,select{font:inherit}
+  button,input,select,summary{touch-action:manipulation}
+  button{cursor:pointer;color:inherit}
+  button:disabled{opacity:.46;cursor:not-allowed}
+  :focus-visible{outline:2px solid #c4a1fe;outline-offset:3px}
+  [hidden]{display:none!important}
+  .top{max-width:1220px;margin:18px auto 0;padding:10px 17px;min-height:62px;border:1px solid var(--line);border-radius:999px;background:#15101bd9;box-shadow:inset 0 1px 0 #ffffff09;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .brand{display:flex;gap:11px;align-items:center;font:800 17px/1.2 Unbounded,Montserrat,sans-serif;letter-spacing:-.045em;white-space:nowrap}
+  .logo{width:37px;height:37px;border-radius:50%;background:var(--glow);box-shadow:0 0 24px #a236d786;display:grid;place-items:center}
+  .logo::before{content:"";width:13px;height:13px;border-radius:50%;background:#10081c}
+  .brand strong{color:#f5adf0}
+  .mode{font:600 12px/1.4 ui-monospace,monospace;color:#ddc6ff;text-align:right}
+  main{max-width:1220px;margin:auto;padding:38px 0 55px}
+  header,.layout{margin-bottom:22px}
+  .eyebrow,.label,.stats dt,.table-head{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--purple)}
+  h1,h2,h3,p{margin:0}
+  h1{font:700 clamp(29px,4.3vw,50px)/1.13 Unbounded,Montserrat,sans-serif;letter-spacing:-.055em;margin:8px 0 12px}
+  h2{font-size:25px;letter-spacing:-.04em;line-height:1.16}
+  small,.muted{color:var(--muted)}
+  .layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(340px,1fr);grid-template-areas:"chart ticket" "depth ticket" "activity activity";gap:19px;align-items:start}
+  .panel{background:radial-gradient(ellipse at top right,#3b1b532e,transparent 64%),linear-gradient(145deg,#1a1025,#100a18 66%);border:1px solid var(--line);border-radius:28px;padding:23px;min-width:0;box-shadow:inset 0 1px 0 #ffffff09,0 12px 38px #0003;animation:panel-in .48s cubic-bezier(.2,.7,.2,1) both}
+  main>header{animation:panel-in .42s cubic-bezier(.2,.7,.2,1) both}
+  .chart-panel{min-height:330px;grid-area:chart}
+  .ticket{grid-area:ticket;animation-delay:.055s}
+  .depth-panel{grid-area:depth;animation-delay:.105s}
+  .ledger{grid-area:activity;animation-delay:.155s}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .row+.row{margin-top:12px}
+  .quote{font:700 clamp(28px,4vw,40px)/1.2 ui-monospace,monospace;margin:12px 0 3px;letter-spacing:-.04em}
+  .positive{color:var(--green)}
+  .negative{color:var(--rose)}
+  .chart-frame{height:176px;margin:10px 0 7px;border-bottom:1px solid var(--line)}
+  canvas{display:block;width:100%;height:100%}
+  .stats{display:grid;gap:13px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+  .stats dd{margin:4px 0 0;font:600 14px/1.2 ui-monospace,monospace;overflow-wrap:anywhere}
+  .chart-panel .stats{margin:13px 0 16px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:7px}
+  .btn,.chip{border:1px solid var(--line);border-radius:999px;background:#ffffff0a;padding:9px 14px;font-size:12px;font-weight:700;transition:background .18s,box-shadow .18s,border-color .18s,transform .18s}
+  .btn:not(:disabled):hover,.chip:hover{background:#ffffff17}
+  .btn:not(:disabled):active,.chip:active{transform:translateY(1px)}
+  .primary{background:var(--glow);border-color:transparent;box-shadow:0 8px 28px #8d3dc840}
+  .primary:not(:disabled):hover{background:var(--glow);box-shadow:0 8px 32px #b451ed75}
+  .wide{width:100%}
+  .segmented{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:relative;isolation:isolate;margin:18px 0 15px;padding:4px;border:1px solid var(--line);border-radius:999px}
+  .segmented::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 6px);border-radius:999px;background:var(--green);z-index:-1;transition:transform .25s cubic-bezier(.2,.7,.2,1),background .2s}
+  .segmented:has(#sell-side[aria-pressed="true"])::before{transform:translateX(calc(100% + 4px));background:var(--rose)}
+  .segmented button{border:0;border-radius:999px;padding:10px;background:transparent;color:var(--muted);font-weight:750;transition:color .18s}
+  .segmented [aria-pressed="true"]{color:#100e12}
+  .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  label.field{display:grid;gap:5px;color:var(--muted);font-size:13px;font-weight:650;margin:0 0 12px}
+  .field input,.field select{width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid var(--line);border-radius:13px;background:#ffffff0b;color:var(--ink)}
+  .field input:focus,.field select:focus{border-color:#bd8af899;outline:none;box-shadow:0 0 0 3px #ac6cf624}
+  .field select option{background:#1b1026}
+  .hint{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .check{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink);margin:5px 0 10px}
+  .check input{accent-color:#ae74fb;margin:4px 0 0}
+  .protect{margin:2px 0 12px;border-block:1px solid var(--line);padding:8px 0}
+  .protect .field-grid label{margin-bottom:4px}
+  .estimate{border:1px solid var(--line);border-radius:17px;padding:12px 14px;margin:0 0 13px;background:#ffffff06}
+  .estimate dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:0}
+  .estimate dt{color:var(--muted);font-size:13px}
+  .estimate dd{margin:0;text-align:right;font:600 13px/1.5 ui-monospace,monospace}
+  .estimate .total{font-weight:800;color:var(--ink)}
+  .notice{min-height:1.3em;margin:8px 0;color:#edc8ff;font-size:13px}
+  .error{color:#ff9daf}
+  .depth-title{margin-bottom:13px}
+  .depth-description{font-size:12px;color:var(--muted);margin-top:3px}
+  .depth-picker{display:flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:999px}
+  .depth-picker button{border:0;border-radius:999px;background:transparent;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700;transition:color .16s,background .16s;white-space:nowrap}
+  .depth-picker [aria-pressed="true"]{color:#f6eaff;background:#a764f331}
+  .depth-window{--row:30px;max-height:calc(2.5rem + 5 * var(--row));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#73508f transparent;transition:max-height .30s cubic-bezier(.2,.7,.2,1)}
+  .depth-window.expanded{max-height:min(55vh,410px)}
+  .depth-table{border-spacing:0;width:100%;table-layout:fixed;font:12px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .depth-table th{height:38px;padding:4px 7px;color:var(--muted);background:#1b1026;font-weight:600;text-align:right;position:sticky;top:0;z-index:1}
+  .depth-table td{height:var(--row);padding:3px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #ffffff09}
+  .depth-table td:nth-child(3),.depth-table th:nth-child(3){border-right:1px solid #ffffff20}
+  .depth-table td:nth-child(4),.depth-table th:nth-child(4){text-align:left}
+  .depth-table td:first-child,.depth-table th:first-child{text-align:left}
+  .depth-table td:first-child{color:var(--green)}
+  .depth-table td:nth-child(4){color:var(--rose)}
+  .depth-table td.depth-qty{position:relative;isolation:isolate;font-weight:650}
+  .depth-table td.depth-qty::before{content:"";position:absolute;inset:2px 2px;z-index:-1;border-radius:5px;transform:scaleX(var(--depth,0));transform-origin:right center;background:#32e0a627;transition:transform .24s ease-out}
+  .depth-table td.depth-qty.ask-qty::before{transform-origin:left center;background:#ff749529}
+  .depth-footer{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+  .depth-footer span{font-variant-numeric:tabular-nums}
+  .ledger .row{margin-bottom:14px}
+  .tabs .chip[aria-pressed="true"]{color:#f1e5ff;border-color:#ad6df680;background:#ae6ef62e}
+  .activity-list{display:grid;gap:8px}
+  .order{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;border:1px solid var(--line);background:#ffffff06;border-radius:15px;padding:10px}
+  .order p{overflow-wrap:anywhere;font-size:13px}
+  .order-actions{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+  .order-actions button{padding:5px 11px;font-size:12px}
+  .status{align-self:start;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11px;color:var(--purple)}
+  .status.filled{color:var(--green)}.status.rejected{color:var(--rose)}
+  dialog{width:min(430px,calc(100% - 26px));max-height:90vh;overflow:auto;color:var(--ink);border:1px solid var(--line);border-radius:23px;background:#180f22;padding:21px;box-shadow:0 18px 80px #000a}
+  dialog[open]{animation:open .24s cubic-bezier(.2,.7,.2,1)}
+  dialog::backdrop{background:#08040bbf}
+  .dialog-controls{display:flex;gap:8px;justify-content:flex-end;margin-top:15px;flex-wrap:wrap}
+  @keyframes open{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes panel-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes ambient-light{from{opacity:.48;transform:scale(1)}to{opacity:.85;transform:scale(1.065)}}
+  @media(max-width:1250px){main{padding-left:18px;padding-right:18px}.top{margin-left:18px;margin-right:18px}}
+  @media(max-width:760px){main{padding-top:24px}.layout{grid-template-columns:1fr;grid-template-areas:"chart" "ticket" "depth" "activity"}.chart-panel{min-height:0}.panel{padding:18px;border-radius:22px}.top{margin-top:12px}.chart-frame{height:142px}}
+  @media(max-width:430px){.depth-table{font-size:10px}.depth-table th,.depth-table td{padding-inline:4px}.depth-footer{font-size:10px}}
+  @media(max-width:370px){.panel{padding:14px}.stats{gap:7px}.mode{font-size:10px}.brand{font-size:14px}.depth-table{font-size:9px}.depth-table th,.depth-table td{padding-inline:3px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  .embedded body{min-height:0;background:transparent}
+  .embedded body::before,.embedded .top,.embedded main>header{display:none}
+  .embedded main{padding:20px 0 0;max-width:none;display:flow-root}
+  .embedded .layout{margin:0}
+  .chart-panel .price,.stats dd,.depth-table{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<script>
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    document.documentElement.classList.add("embedded");
+  }
+</script>
+<div class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><span>SMART<strong>INVEST</strong></span></div>
+  <span class="mode">PAPER TRADING · DESIGN PREVIEW</span>
+</div>
+<main>
+  <header>
+    <div class="eyebrow">Trade Desk</div>
+    <h1>Place a paper order</h1>
+    <p class="muted">Set your price, review the order, and watch what happens when the market moves.</p>
+  </header>
+  <div class="layout">
+      <section class="panel chart-panel" aria-labelledby="stock-title">
+        <div class="row">
+          <div><div class="eyebrow">Sample prices · Fictional stock</div><h2 id="stock-title">COBALT</h2></div>
+          <span class="status" id="session-label">Session 1 · Paused</span>
+        </div>
+        <div class="quote" id="last-price">₹1,284.70</div>
+        <p id="price-change" class="muted">Opening sample quote</p>
+        <div class="chart-frame"><canvas id="chart" aria-label="Chart of sample stock prices; current prices appear above and below" role="img"></canvas></div>
+        <dl class="stats">
+          <div><dt>Bid</dt><dd id="bid"></dd></div>
+          <div><dt>Ask</dt><dd id="ask"></dd></div>
+          <div><dt>Available cash</dt><dd id="available-cash"></dd></div>
+        </dl>
+        <div class="toolbar">
+          <button type="button" class="btn" id="play-prices">Play prices</button>
+          <button type="button" class="btn" id="next-price">Next price</button>
+          <button type="button" class="btn" id="session-action">End session</button>
+        </div>
+      </section>
+    <section class="panel ticket" aria-labelledby="ticket-title">
+      <div class="row">
+        <div><div class="eyebrow">Execution desk</div><h2 id="ticket-title">Order ticket</h2></div>
+        <button type="button" class="btn" id="clear-edit" hidden>Discard edit</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Buy or sell">
+        <button type="button" id="buy-side" aria-pressed="true">BUY</button>
+        <button type="button" id="sell-side" aria-pressed="false">SELL</button>
+      </div>
+      <form id="order-form" novalidate>
+        <div class="field-grid">
+          <label class="field">Order type
+            <select id="order-type"><option value="limit">Limit</option><option value="market">Market</option><option value="stop">Stop market</option></select>
+          </label>
+          <label class="field">Quantity
+            <input id="quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="10" required>
+          </label>
+          <label class="field" id="price-field"><span id="price-label">Limit price (₹)</span>
+            <input id="order-price" type="number" min=".01" max="100000" step=".01" inputmode="decimal" value="1280.00">
+          </label>
+          <label class="field">Validity
+            <select id="validity"><option value="DAY">Day</option><option value="GTC">Until cancelled</option></select>
+          </label>
+        </div>
+        <p id="order-hint" class="hint"></p>
+        <div id="protection" class="protect">
+          <label class="check"><input type="checkbox" id="attach-exits"><span>Add stop-loss and target exits</span></label>
+          <div id="exit-fields" class="field-grid" hidden>
+            <label class="field">Stop-loss (₹)<input id="stop-price" type="number" min=".01" max="100000" step=".01" inputmode="decimal" value="1270.00"></label>
+            <label class="field">Target (₹)<input id="target-price" type="number" min=".01" max="100000" step=".01" inputmode="decimal" value="1295.00"></label>
+          </div>
+          <p id="exit-hint" class="hint" hidden>Exits activate after the buy fills. When one fills, the other is cancelled.</p>
+        </div>
+        <label class="check" id="replace-label" hidden>
+          <input type="checkbox" id="replace-protection"><span>Cancel existing linked exits when this sell order is placed</span>
+        </label>
+        <div class="estimate">
+          <dl>
+            <dt id="estimate-value-label">Order value</dt><dd id="order-value">—</dd>
+            <dt id="fee-label">Buy fee · 0.12%</dt><dd id="order-fee">—</dd>
+            <dt class="total" id="estimate-total-label">Total</dt><dd id="order-total" class="total">—</dd>
+          </dl>
+        </div>
+        <button type="submit" id="review" class="btn primary wide">Review paper order</button>
+        <p id="form-error" class="notice error" role="alert"></p>
+      </form>
+    </section>
+    <section class="panel depth-panel" aria-labelledby="depth-title">
+      <div class="row depth-title">
+        <div>
+          <h2 id="depth-title">Market depth</h2>
+          <p class="depth-description">Simulated orders and available shares at each price.</p>
+        </div>
+        <div class="depth-picker" role="group" aria-label="Market depth levels">
+          <button type="button" id="depth-five" aria-pressed="true" aria-controls="depth-window">5 levels</button>
+          <button type="button" id="depth-twenty" aria-pressed="false" aria-controls="depth-window">20 levels</button>
+        </div>
+      </div>
+      <div id="depth-window" class="depth-window" role="region" aria-label="Simulated order book" tabindex="0">
+        <table class="depth-table" aria-label="Simulated bid and ask prices, order counts, and quantities">
+          <colgroup><col style="width:19%"><col style="width:13%"><col style="width:18%"><col style="width:19%"><col style="width:13%"><col style="width:18%"></colgroup>
+          <thead><tr>
+            <th scope="col">Bid (₹)</th><th scope="col">Orders</th><th scope="col">Qty</th>
+            <th scope="col">Ask (₹)</th><th scope="col">Orders</th><th scope="col">Qty</th>
+          </tr></thead>
+          <tbody id="depth-rows"></tbody>
+        </table>
+      </div>
+      <div class="depth-footer" aria-label="Totals for visible levels">
+        <span id="depth-bid-total"></span><span id="depth-spread"></span><span id="depth-ask-total"></span>
+      </div>
+    </section>
+    <section class="panel ledger" aria-labelledby="activity-title">
+      <div class="row">
+        <h2 id="activity-title">Trade activity</h2>
+        <div class="toolbar tabs" role="group" aria-label="Trade activity">
+          <button type="button" id="show-orders" class="chip" aria-pressed="true">Orders</button>
+          <button type="button" id="show-position" class="chip" aria-pressed="false">Position</button>
+        </div>
+      </div>
+      <div id="order-list" class="activity-list"></div>
+      <div id="position" hidden></div>
+      <p id="activity-feedback" class="notice" role="status"></p>
+    </section>
+  </div>
+</main>
+<dialog id="review-dialog" aria-labelledby="review-title">
+  <div class="eyebrow">Confirm paper order</div>
+  <h2 id="review-title"></h2>
+  <p id="review-details" class="muted" style="margin-top:10px"></p>
+  <p id="review-cost" style="margin-top:8px"></p>
+  <p id="review-protection" class="hint" style="margin-top:10px"></p>
+  <p id="review-error" class="notice error" role="alert"></p>
+  <div class="dialog-controls">
+    <button type="button" id="back-to-order" class="btn">Back</button>
+    <button type="button" id="place-order" class="btn primary">Place paper order</button>
+  </div>
+</dialog>
+<script>
+const prices = [128470,128420,128290,128100,128015,127970,127870,127420,127100,127010,126965,127410,
+  127930,128210,128740,129040,129310,129480,129540,129680,129280,128840,128460,128550,128720];
+const chartWarmup = [128920,128780,128865,128635,128800,128620,128495,128600,128418,128504,128579,128463];
+const state = {
+  cash:100000000, shares:0, cost:0, realized:0, orders:[], side:"buy", tick:0, session:1,
+  serial:0, orderNumber:0, closed:false, activity:"orders", editing:null
+};
+const $ = id => document.getElementById(id);
+const rupees = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
+const currency = paise => rupees.format(paise/100);
+const positiveMoney = paise => (paise>0?"+":"")+currency(paise);
+const quote = () => prices[state.tick]+(state.session-1)%3*260;
+const bid = () => depthSnapshot?.bid.find(level=>level.quantity>0)?.price??quote()-5;
+const ask = () => depthSnapshot?.ask.find(level=>level.quantity>0)?.price??quote()+5;
+const fee = (side,value) => Math.round(value*(side==="buy"?12:312)/10000);
+const valueTotal = (side,value) => value+(side==="buy"?1:-1)*fee(side,value);
+const openOrders = () => state.orders.filter(order=>order.status==="Pending");
+const activeProtection = () => openOrders().filter(order=>order.type==="linked");
+let playback;
+let reviewDraft;
+let activityKey;
+let depthLevels=5;
+let depthCells=[];
+let depthSnapshot;
+let chartFrame;
+let previousQuote;
+const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+const shareCount=new Intl.NumberFormat("en-IN");
+
+function makeDepth() {
+  return Object.fromEntries(["bid","ask"].map((side,offset)=>[side,Array.from({length:20},(_,index)=>{
+    let seed=Math.imul(state.serial+3,73856093)^Math.imul(index+1,19349663)^Math.imul(offset+2,83492791);
+    seed=Math.imul(seed^(seed>>>16),0x45d9f3b);
+    const size=(seed>>>0)%800+170+index*28;
+    const orders=2+((seed>>>10)%16)+Math.floor(index/3);
+    return {price:quote()+(side==="bid"?-1:1)*(index+1)*5,quantity:size,orders};
+  })]));
+}
+
+function mountDepth() {
+  const body=$("depth-rows");
+  depthCells=Array.from({length:20},()=>{
+    const row=document.createElement("tr");
+    const cells=Array.from({length:6},(_,index)=>{
+      const cell=document.createElement("td");
+      if(index===2)cell.className="depth-qty";
+      if(index===5)cell.className="depth-qty ask-qty";
+      row.append(cell);
+      return cell;
+    });
+    body.append(row);
+    return {row,cells};
+  });
+}
+
+function renderDepth() {
+  const visibleBids=depthSnapshot.bid.slice(0,depthLevels);
+  const visibleAsks=depthSnapshot.ask.slice(0,depthLevels);
+  const largest=Math.max(1,...visibleBids.concat(visibleAsks).map(level=>level.quantity));
+  for(let index=0;index<depthCells.length;index++) {
+    const {row,cells}=depthCells[index];
+    row.hidden=index>=depthLevels;
+    if(row.hidden)continue;
+    const buy=visibleBids[index],sell=visibleAsks[index];
+    const values=[currency(buy.price).slice(1),shareCount.format(buy.orders),shareCount.format(buy.quantity),
+      currency(sell.price).slice(1),shareCount.format(sell.orders),shareCount.format(sell.quantity)];
+    cells.forEach((cell,column)=>{if(cell.textContent!==values[column])cell.textContent=values[column]});
+    cells[2].style.setProperty("--depth",buy.quantity/largest);
+    cells[5].style.setProperty("--depth",sell.quantity/largest);
+  }
+  const total=levels=>shareCount.format(levels.reduce((sum,level)=>sum+level.quantity,0))+" shares · "+
+    shareCount.format(levels.reduce((sum,level)=>sum+level.orders,0))+" orders";
+  $("depth-bid-total").textContent="Bid total "+total(visibleBids);
+  $("depth-ask-total").textContent="Ask total "+total(visibleAsks);
+  $("depth-spread").textContent="Spread "+currency(ask()-bid());
+}
+
+function selectDepth(levels) {
+  depthLevels=levels;
+  $("depth-five").setAttribute("aria-pressed",String(levels===5));
+  $("depth-twenty").setAttribute("aria-pressed",String(levels===20));
+  $("depth-window").classList.toggle("expanded",levels===20);
+  if(levels===5)$("depth-window").scrollTop=0;
+  renderDepth();
+}
+
+function reservedCash(except) {
+  return openOrders().reduce((sum,order)=>sum+(order.side==="buy"&&order!==except?order.reserve:0),0);
+}
+
+function reservedShares(except,ignoreProtection=false) {
+  return openOrders().reduce((sum,order)=>sum+(order.side==="sell"&&order!==except&&
+    !(ignoreProtection&&order.type==="linked")?order.qty:0),0);
+}
+
+function readPaise(id) {
+  const value=$(id).value;
+  return /^\d+(?:\.\d{1,2})?$/.test(value)?Math.round(Number(value)*100):NaN;
+}
+
+function draft() {
+  const type=$("order-type").value;
+  const qty=Number($("quantity").value);
+  const price=readPaise("order-price");
+  const attach=state.side==="buy"&&$("attach-exits").checked;
+  const stop=readPaise("stop-price");
+  const target=readPaise("target-price");
+  const currentPrice=state.side==="buy"?ask():bid();
+  const reference=type==="market"?currentPrice:price;
+  return {side:state.side,type,qty,price,reference,stop,target,attach,
+    replace:state.side==="sell"&&$("replace-protection").checked&&activeProtection().length>0,
+    validity:$("validity").value};
+}
+
+function check(order,except) {
+  if (state.closed) return "Start the next practice session before placing an order.";
+  if (!Number.isSafeInteger(order.qty)||order.qty<1||order.qty>100000) return "Enter a whole quantity from 1 to 100,000.";
+  if (!Number.isSafeInteger(order.reference)||order.reference<1||order.reference>10000000)
+    return "Enter a valid price from ₹0.01 to ₹1,00,000.";
+  if (order.type==="stop"&&(order.side==="buy"?order.price<=ask():order.price>=bid()))
+    return order.side==="buy"?"A buy trigger must be above the current ask.":"A sell trigger must be below the current bid.";
+  if (order.attach&&(!Number.isSafeInteger(order.stop)||!Number.isSafeInteger(order.target)||
+    order.stop<1||order.stop>=order.reference||order.target<=order.reference||order.target>10000000))
+    return "Set a stop below the entry price and a target above it.";
+  if (order.side==="buy"&&valueTotal("buy",order.reference*order.qty)>state.cash-reservedCash(except))
+    return "There is not enough available cash for this order and its estimated fee.";
+  if (order.side==="sell"&&order.qty>state.shares-reservedShares(except,order.replace))
+    return "That quantity exceeds your available shares. Check pending sell orders and linked exits.";
+  return "";
+}
+
+function describe(order) {
+  const qty=order.qty+" share"+(order.qty===1?"":"s");
+  if(order.type==="market")return qty+" · Market";
+  if(order.type==="limit")return qty+" · Limit "+currency(order.price);
+  if(order.type==="stop")return qty+" · Stop trigger "+currency(order.price);
+  return qty+" · Stop "+currency(order.stop)+" · Target "+currency(order.target);
+}
+
+function quoteToFill(order) {
+  const buy=order.side==="buy";
+  const levels=depthSnapshot[buy?"ask":"bid"].filter(level=>level.quantity>0);
+  const best=levels[0]?.price;
+  if (best===undefined) return order.type==="market"?{unavailable:true}:null;
+  let cutoff=order.type==="limit"?order.price:buy?Infinity:-Infinity;
+  let reason="";
+  if(order.type==="stop"&&!(buy?best>=order.price:best<=order.price))return null;
+  if(order.type==="linked") {
+    if(best<=order.stop) reason="Stop-loss filled. Target cancelled.";
+    else if(best>=order.target) {
+      cutoff=order.target;
+      reason="Target filled. Stop-loss cancelled.";
+    } else return null;
+  }
+  let remaining=order.qty;
+  let value=0;
+  const allocation=[];
+  for(const level of levels) {
+    if (buy?level.price>cutoff:level.price<cutoff) break;
+    const used=Math.min(remaining,level.quantity);
+    value+=used*level.price;
+    remaining-=used;
+    allocation.push({level,used});
+    if(!remaining) return {price:Math.round(value/order.qty),value,reason,allocation};
+  }
+  return order.type==="market"||order.type==="stop"?{unavailable:true}:null;
+}
+
+function fill(order,execution) {
+  if(execution.unavailable) {
+    order.status="Rejected";
+    order.note="The simulated book could not fill the whole order.";
+    return;
+  }
+  const {price,value,reason,allocation}=execution;
+  const total=valueTotal(order.side,value);
+  if (order.side==="buy") {
+    if (total>state.cash-reservedCash(order)) {
+      order.status="Rejected";order.note="Cash available at execution was insufficient.";return;
+    }
+    state.cash-=total;state.shares+=order.qty;state.cost+=total;
+    if (order.attach) {
+      state.orders.push({id:++state.orderNumber,side:"sell",type:"linked",qty:order.qty,
+        stop:order.stop,target:order.target,validity:"GTC",eligibleAfter:state.serial,status:"Pending"});
+    }
+  } else {
+    if (order.qty>state.shares) {
+      order.status="Rejected";order.note="There were insufficient shares to fill this order.";return;
+    }
+    const basis=Math.round(state.cost*order.qty/state.shares);
+    state.cash+=total;state.shares-=order.qty;state.cost-=basis;state.realized+=total-basis;
+  }
+  for(const {level,used} of allocation) {
+    level.orders=Math.max(0,Math.ceil(level.orders*(level.quantity-used)/level.quantity));
+    level.quantity-=used;
+  }
+  order.status="Filled";order.fill=price;order.paid=fee(order.side,value);
+  order.note=reason||"";
+  $("activity-feedback").textContent=(order.side==="buy"?"Bought ":"Sold ")+order.qty+" paper shares at "+currency(price)+".";
+}
+
+function advancePrice() {
+  if (state.closed) return;
+  if (state.tick===prices.length-1) {endSession();return;}
+  state.tick++;state.serial++;
+  depthSnapshot=makeDepth();
+  for (const order of openOrders()) {
+    if (state.serial<=order.eligibleAfter) continue;
+    const execution=quoteToFill(order);
+    if(execution)fill(order,execution);
+  }
+  render(true);
+}
+
+function endSession() {
+  state.closed=true;
+  stopPlayback();
+  for (const order of openOrders()) {
+    if (order.validity==="DAY") {
+      order.status="Expired";
+      order.note="The practice session ended.";
+    }
+  }
+  $("activity-feedback").textContent="Session closed. Day orders expired.";
+  render();
+}
+
+function stopPlayback() {
+  clearInterval(playback);
+  playback=null;
+}
+
+function updateTicket() {
+  const order=draft();
+  const hasProtection=activeProtection().length>0;
+  const sold=state.side==="sell";
+  $("buy-side").setAttribute("aria-pressed",String(!sold));
+  $("sell-side").setAttribute("aria-pressed",String(sold));
+  $("price-field").hidden=order.type==="market";
+  $("price-label").textContent=order.type==="stop"?"Stop trigger (₹)":"Limit price (₹)";
+  $("protection").hidden=sold;
+  $("replace-label").hidden=!sold||!hasProtection;
+  $("exit-fields").hidden=!order.attach;
+  $("exit-hint").hidden=!order.attach;
+  $("clear-edit").hidden=!state.editing;
+  $("ticket-title").textContent=state.editing?"Edit order #"+state.editing.id:"Order ticket";
+  $("review").textContent=state.editing?"Review changes":"Review paper order";
+  $("review").disabled=state.closed;
+  $("order-hint").textContent={
+    limit:"Waits for enough shares at your limit price or better.",
+    market:"Uses available book levels at the next quote. The final price can differ from this estimate.",
+    stop:"Waits for your trigger, then uses available book levels. The fill price can differ from the trigger."
+  }[order.type];
+  const amount=order.qty>0&&order.reference>0&&Number.isFinite(order.qty)?order.reference*order.qty:null;
+  $("estimate-value-label").textContent=order.type==="limit"?"Value at limit":"Estimated value";
+  $("fee-label").textContent=sold?"Sell fee · 3.12%":"Buy fee · 0.12%";
+  $("estimate-total-label").textContent=sold?"Estimated proceeds":"Estimated total";
+  $("order-value").textContent=amount===null?"—":currency(amount);
+  $("order-fee").textContent=amount===null?"—":currency(fee(order.side,amount));
+  $("order-total").textContent=amount===null?"—":currency(valueTotal(order.side,amount));
+}
+
+function resetTicket(side) {
+  state.editing=null;state.side=side;
+  $("attach-exits").checked=false;$("replace-protection").checked=false;
+  $("form-error").textContent="";
+  updateTicket();
+}
+
+function cancel(order) {
+  if(order.status!=="Pending")return;
+  order.status="Cancelled";order.note=order.type==="linked"?"Both exits cancelled.":"Order cancelled before filling.";
+  if(state.editing===order)resetTicket(state.side);
+  $("activity-feedback").textContent="Order #"+order.id+" cancelled.";
+  render();
+}
+
+function edit(order) {
+  if(order.status!=="Pending"||order.type==="linked")return;
+  state.editing=order;state.side=order.side;
+  $("order-type").value=order.type;$("quantity").value=order.qty;
+  $("order-price").value=(order.price/100).toFixed(2);$("validity").value=order.validity;
+  $("attach-exits").checked=order.attach;$("replace-protection").checked=false;
+  if(order.attach){$("stop-price").value=(order.stop/100).toFixed(2);$("target-price").value=(order.target/100).toFixed(2)}
+  $("form-error").textContent="";
+  updateTicket();
+  $("quantity").focus();
+}
+
+function make(tag,className,text) {
+  const node=document.createElement(tag);
+  if(className)node.className=className;
+  if(text!=null)node.textContent=text;
+  return node;
+}
+
+function action(label,callback) {
+  const button=make("button","btn",label);
+  button.type="button";button.addEventListener("click",callback);
+  return button;
+}
+
+function renderActivity() {
+  const orders=$("order-list");
+  const position=$("position");
+  orders.hidden=state.activity!=="orders";
+  position.hidden=state.activity!=="position";
+  const key=JSON.stringify([state.activity,state.orders,state.shares,state.cost,state.realized,state.closed]);
+  const unrealized=bid()*state.shares-state.cost;
+  if (key===activityKey) {
+    const mark=$("unrealized");
+    if(mark){mark.textContent="Unrealized "+positiveMoney(unrealized);mark.className=unrealized>=0?"positive":"negative"}
+    return;
+  }
+  activityKey=key;
+  $("show-orders").setAttribute("aria-pressed",String(!orders.hidden));
+  $("show-position").setAttribute("aria-pressed",String(!position.hidden));
+  if(!orders.hidden) {
+    orders.replaceChildren();
+    if(!state.orders.length) orders.append(make("p","muted","Your pending orders, fills, and cancellations will appear here."));
+    for(const order of [...state.orders].reverse()) {
+      const item=make("article","order");
+      const details=make("div");
+      const title=order.type==="linked"?"Linked exits":order.side==="buy"?"Buy":"Sell";
+      details.append(make("strong","",title+" #"+order.id),
+        make("p","muted",describe(order)+" · "+(order.validity==="DAY"?"Day":"Until cancelled")));
+      if (order.status==="Filled") details.append(make("p","",currency(order.fill)+" fill · "+currency(order.paid)+" fee"));
+      if (order.note) details.append(make("p","muted",order.note));
+      item.append(details,make("span","status "+order.status.toLowerCase(),order.status));
+      if(order.status==="Pending") {
+        const actions=make("div","order-actions");
+        if(order.type!=="linked")actions.append(action("Edit",()=>edit(order)));
+        actions.append(action(order.type==="linked"?"Cancel both exits":"Cancel",()=>cancel(order)));
+        item.append(actions);
+      }
+      orders.append(item);
+    }
+  }
+  if(!position.hidden) {
+    position.replaceChildren();
+    if(!state.shares) position.append(make("p","muted","No open COBALT position."));
+    else {
+      const mark=make("p",unrealized>=0?"positive":"negative","Unrealized "+positiveMoney(unrealized));
+      mark.id="unrealized";
+      position.append(make("p","",state.shares+" shares · avg. cost "+currency(Math.round(state.cost/state.shares))),
+        make("p","muted","Available to sell "+(state.shares-reservedShares())+" · Reserved for exits "+reservedShares()),
+        mark);
+      const exit=action("Exit position",()=>{
+        resetTicket("sell");
+        const available=state.shares-reservedShares();
+        $("order-type").value="limit";$("order-price").value=(bid()/100).toFixed(2);
+        $("quantity").value=Math.max(1,available||state.shares-reservedShares(null,true));
+        updateTicket();
+        $("quantity").focus();
+      });
+      exit.disabled=state.closed;
+      position.append(exit);
+    }
+    position.append(make("p","notice","Realized P&L "+positiveMoney(state.realized)));
+  }
+}
+
+function paintChart(progress, chart) {
+  const {canvas, width, height, density, values, guide, previous, target} = chart;
+  if(!width||!height)return;
+  const pixelWidth=Math.round(width*density),pixelHeight=Math.round(height*density);
+  if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight}
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(density,0,0,density,0,0);
+  ctx.clearRect(0,0,width,height);
+  const endIndex=values.length-1;
+  const lerp=(from,to)=>from+(to-from)*progress;
+  const last=endIndex>0?lerp(values[endIndex-1],values[endIndex]):values[endIndex];
+  const min=lerp(previous.min,target.min),max=lerp(previous.max,target.max);
+  const left=7,right=width-48,top=13,bottom=height-17;
+  const widthSteps=state.tick>0?endIndex-1+progress:endIndex;
+  const x=i=>left+(right-left)*Math.min(i,widthSteps)/widthSteps;
+  const y=value=>bottom-(bottom-top)*(value-min)/(max-min);
+  ctx.font="10px monospace";ctx.lineWidth=1;
+  for(let index=0;index<4;index++) {
+    const line=top+(bottom-top)*index/3;
+    ctx.strokeStyle="#ffffff16";ctx.beginPath();ctx.moveTo(left,line);ctx.lineTo(right,line);ctx.stroke();
+    ctx.fillStyle="#b6a9c4";ctx.fillText(String(Math.round((max-(max-min)*index/3)/100)),right+7,line+4);
+  }
+  if(guide!==null) {
+    ctx.strokeStyle="#43d8b0";
+    ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(left,y(guide));ctx.lineTo(right,y(guide));ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#7ae7c7";ctx.fillText("Limit",left+3,y(guide)-6);
+  }
+  const shade=ctx.createLinearGradient(0,top,0,bottom);
+  shade.addColorStop(0,"#b874ff4a");shade.addColorStop(1,"#b874ff06");
+  ctx.beginPath();ctx.moveTo(left,bottom);
+  values.forEach((value,index)=>ctx.lineTo(x(index),y(index===endIndex?last:value)));
+  ctx.lineTo(x(endIndex),bottom);ctx.closePath();
+  ctx.fillStyle=shade;ctx.fill();
+  ctx.beginPath();
+  values.forEach((value,index)=>index?ctx.lineTo(x(index),y(index===endIndex?last:value)):ctx.moveTo(x(index),y(value)));
+  ctx.strokeStyle="#cf92ff";ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(x(endIndex),y(last),4,0,Math.PI*2);ctx.fillStyle="#e5b8ff";ctx.fill();
+}
+
+function drawChart(animate=false) {
+  cancelAnimationFrame(chartFrame);
+  const canvas=$("chart");
+  const {width,height}=canvas.getBoundingClientRect();
+  const values=chartWarmup.concat(prices.slice(0,state.tick+1)).map(value=>value+(state.session-1)%3*260);
+  const dataMin=Math.min(...values),dataMax=Math.max(...values),spread=dataMax-dataMin;
+  const order=draft();
+  const guide=order.type==="limit"&&order.price>=dataMin-spread*1.5&&order.price<=dataMax+spread*1.5?order.price:null;
+  const bounds=(min,max)=>({min:Math.min(min,guide??min)-40,max:Math.max(max,guide??max)+40});
+  const earlier=values.slice(0,-1);
+  const chart={canvas,width,height,density:Math.min(window.devicePixelRatio||1,2),values,guide,
+    previous:bounds(Math.min(...earlier),Math.max(...earlier)),target:bounds(dataMin,dataMax)};
+  if(!animate||reduceMotion.matches||state.tick===0||document.hidden){paintChart(1,chart);return}
+  const start=performance.now();
+  function frame(now) {
+    const elapsed=Math.min(1,(now-start)/620);
+    const progress=elapsed*elapsed*(3-2*elapsed);
+    paintChart(progress,chart);
+    if(elapsed<1)chartFrame=requestAnimationFrame(frame);
+  }
+  chartFrame=requestAnimationFrame(frame);
+}
+
+function render(animate=false) {
+  const price=$("last-price");
+  const currentQuote=quote();
+  price.textContent=currency(currentQuote);
+  if(animate&&!reduceMotion.matches&&previousQuote!==undefined&&previousQuote!==currentQuote) {
+    price.getAnimations().forEach(animation=>animation.cancel());
+    price.animate([{color:currentQuote>previousQuote?"#81fbd4":"#ff9bb2",textShadow:"0 0 15px #b67cff6a"},
+      {color:"#faf6ff",textShadow:"none"}],{duration:450,easing:"ease-out"});
+  }
+  previousQuote=currentQuote;
+  const change=quote()-(prices[0]+(state.session-1)%3*260);
+  $("price-change").className=change>=0?"positive":"negative";
+  $("price-change").textContent=change?positiveMoney(change)+" since sample open":"Opening sample quote";
+  $("bid").textContent=currency(bid());$("ask").textContent=currency(ask());
+  $("available-cash").textContent=currency(state.cash-reservedCash());
+  $("session-label").textContent="Session "+state.session+" · "+(state.closed?"Closed":playback?"Playing":"Paused");
+  $("play-prices").textContent=playback?"Pause prices":"Play prices";
+  $("play-prices").disabled=$("next-price").disabled=state.closed;
+  $("session-action").textContent=state.closed?"Start next session":"End session";
+  updateTicket();renderActivity();renderDepth();drawChart(animate);
+}
+
+$("buy-side").addEventListener("click",()=>resetTicket("buy"));
+$("sell-side").addEventListener("click",()=>resetTicket("sell"));
+$("clear-edit").addEventListener("click",()=>resetTicket(state.side));
+$("order-form").addEventListener("input",()=>{$("form-error").textContent="";updateTicket();drawChart()});
+$("order-form").addEventListener("submit",event=>{
+  event.preventDefault();
+  const order=draft(), error=check(order,state.editing);
+  if(error){$("form-error").textContent=error;return}
+  reviewDraft={order,original:state.editing};
+  $("review-title").textContent=(state.editing?"Replace ":"")+(order.side==="buy"?"Buy":"Sell")+" COBALT";
+  $("review-details").textContent=describe(order)+" · "+(order.validity==="DAY"?"Day":"Until cancelled")+
+    ". The order enters the queue after you confirm.";
+  const value=order.reference*order.qty;
+  $("review-cost").textContent=(order.side==="buy"?"Estimated debit ":"Estimated proceeds ")+
+    currency(valueTotal(order.side,value))+" · Fee "+currency(fee(order.side,value));
+  $("review-protection").textContent=order.attach?
+    "Linked exits after fill · Stop "+currency(order.stop)+" · Target "+currency(order.target):
+    order.replace?"This will cancel your pending linked exits.":"";
+  $("review-error").textContent="";
+  $("place-order").textContent=state.editing?"Replace paper order":"Place paper order";
+  $("review-dialog").showModal();
+});
+$("back-to-order").addEventListener("click",()=>$("review-dialog").close());
+$("place-order").addEventListener("click",()=>{
+  const {order,original}=reviewDraft;
+  if(original&&original.status!=="Pending") {
+    $("review-error").textContent="This order changed while you were reviewing it. Close the review and check Orders.";return;
+  }
+  if (order.type==="market") order.reference=order.side==="buy"?ask():bid();
+  const error=check(order,original);
+  if(error){$("review-error").textContent=error;return}
+  if(order.replace)for(const linked of activeProtection()) {
+    linked.status="Cancelled";linked.note="Linked exits replaced by a manual sell order.";
+  }
+  if(original){original.status="Cancelled";original.note="Replaced by an edited order."}
+  const id=++state.orderNumber;
+  state.orders.push({...order,id,status:"Pending",eligibleAfter:state.serial,
+    reserve:order.side==="buy"?valueTotal("buy",order.reference*order.qty):0});
+  $("review-dialog").close();
+  resetTicket(order.side);state.activity="orders";
+  $("activity-feedback").textContent="Order #"+id+" is pending.";
+  render();
+});
+$("next-price").addEventListener("click",advancePrice);
+$("play-prices").addEventListener("click",()=>{
+  if(playback) stopPlayback(); else playback=setInterval(advancePrice,850);
+  render();
+});
+$("session-action").addEventListener("click",()=>{
+  if(!state.closed){endSession();return}
+  state.closed=false;state.session++;state.tick=0;state.serial++;
+  depthSnapshot=makeDepth();
+  for(const order of openOrders()){const execution=quoteToFill(order);if(execution)fill(order,execution)}
+  render();
+});
+$("show-orders").addEventListener("click",()=>{state.activity="orders";renderActivity()});
+$("show-position").addEventListener("click",()=>{state.activity="position";renderActivity()});
+$("depth-five").addEventListener("click",()=>selectDepth(5));
+$("depth-twenty").addEventListener("click",()=>selectDepth(20));
+mountDepth();
+depthSnapshot=makeDepth();
+new ResizeObserver(()=>drawChart()).observe($("chart"));
+render();
+</script>
+</body>
+</html>

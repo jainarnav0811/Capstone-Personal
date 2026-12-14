@@ -90,6 +90,10 @@ if args.all_nse:
     output = Path("site/index.html")
     catalogue = export_history(output.parent, prices, U, final)
     data_script += "window.SI_CATALOGUE=" + dump(catalogue) + ";"
+    order_desk = Path("previews/order-ticket.html")
+    published_order_desk = output.parent / order_desk
+    published_order_desk.parent.mkdir(parents=True, exist_ok=True)
+    published_order_desk.write_bytes(order_desk.read_bytes())
 t = t.replace("window.SI_PRICES=null;", data_script, 1)
 output.write_text(t, encoding="utf-8")
 print(f"built: {len(order)} stocks x {len(dates)} sessions, {dates[0]} -> {dates[-1]}, {len(t)/1e6:.1f} MB")
