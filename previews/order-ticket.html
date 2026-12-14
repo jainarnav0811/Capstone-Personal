@@ -143,7 +143,7 @@
   <div class="layout">
       <section class="panel chart-panel" aria-labelledby="stock-title">
         <div class="row">
-          <div><div class="eyebrow">Sample prices · Fictional stock</div><h2 id="stock-title">COBALT</h2></div>
+          <div><div id="quote-source" class="eyebrow">Sample prices · Fictional stock</div><h2 id="stock-title">COBALT</h2><p id="company-name" class="muted" hidden></p></div>
           <span class="status" id="session-label">Session 1 · Paused</span>
         </div>
         <div class="quote" id="last-price">₹1,284.70</div>
@@ -178,7 +178,7 @@
             <input id="quantity" type="number" min="1" max="100000" step="1" inputmode="numeric" value="10" required>
           </label>
           <label class="field" id="price-field"><span id="price-label">Limit price (₹)</span>
-            <input id="order-price" type="number" min=".01" max="100000" step=".01" inputmode="decimal" value="1280.00">
+            <input id="order-price" type="number" min=".01" max="1000000" step=".01" inputmode="decimal" value="1280.00">
           </label>
           <label class="field">Validity
             <select id="validity"><option value="DAY">Day</option><option value="GTC">Until cancelled</option></select>
@@ -188,8 +188,8 @@
         <div id="protection" class="protect">
           <label class="check"><input type="checkbox" id="attach-exits"><span>Add stop-loss and target exits</span></label>
           <div id="exit-fields" class="field-grid" hidden>
-            <label class="field">Stop-loss (₹)<input id="stop-price" type="number" min=".01" max="100000" step=".01" inputmode="decimal" value="1270.00"></label>
-            <label class="field">Target (₹)<input id="target-price" type="number" min=".01" max="100000" step=".01" inputmode="decimal" value="1295.00"></label>
+            <label class="field">Stop-loss (₹)<input id="stop-price" type="number" min=".01" max="1000000" step=".01" inputmode="decimal" value="1270.00"></label>
+            <label class="field">Target (₹)<input id="target-price" type="number" min=".01" max="1000000" step=".01" inputmode="decimal" value="1295.00"></label>
           </div>
           <p id="exit-hint" class="hint" hidden>Exits activate after the buy fills. When one fills, the other is cancelled.</p>
         </div>
@@ -259,9 +259,22 @@
   </div>
 </dialog>
 <script>
-const prices = [128470,128420,128290,128100,128015,127970,127870,127420,127100,127010,126965,127410,
+const parameters = new URLSearchParams(location.search);
+const referenceClose = Math.round(Number(parameters.get("close"))*100);
+const anchored = Boolean(parameters.get("symbol") && Number.isSafeInteger(referenceClose) && referenceClose>0);
+const symbol = anchored ? parameters.get("symbol") : "COBALT";
+const samplePrices = [128470,128420,128290,128100,128015,127970,127870,127420,127100,127010,126965,127410,
   127930,128210,128740,129040,129310,129480,129540,129680,129280,128840,128460,128550,128720];
-const chartWarmup = [128920,128780,128865,128635,128800,128620,128495,128600,128418,128504,128579,128463];
+const sampleWarmup = [128920,128780,128865,128635,128800,128620,128495,128600,128418,128504,128579,128463];
+const seed = Array.from(symbol).reduce((hash,letter)=>Math.imul(hash,31)+letter.charCodeAt(0)|0,0);
+const scaleQuote = (sample,index) => {
+  if(!anchored) return sample;
+  const variation = index===0 ? 0 : ((Math.imul(seed ^ index,0x45d9f3b)>>>0)%31-15)/10000;
+  return Math.max(1,Math.round(referenceClose*(sample/samplePrices[0]+variation)));
+};
+const prices = samplePrices.map(scaleQuote);
+const chartWarmup = sampleWarmup.map((value,index)=>scaleQuote(value,index-sampleWarmup.length));
+const depthStep = Math.max(1,Math.round(prices[0]*5/samplePrices[0]));
 const state = {
   cash:100000000, shares:0, cost:0, realized:0, orders:[], side:"buy", tick:0, session:1,
   serial:0, orderNumber:0, closed:false, activity:"orders", editing:null
@@ -270,9 +283,10 @@ const $ = id => document.getElementById(id);
 const rupees = new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"});
 const currency = paise => rupees.format(paise/100);
 const positiveMoney = paise => (paise>0?"+":"")+currency(paise);
-const quote = () => prices[state.tick]+(state.session-1)%3*260;
-const bid = () => depthSnapshot?.bid.find(level=>level.quantity>0)?.price??quote()-5;
-const ask = () => depthSnapshot?.ask.find(level=>level.quantity>0)?.price??quote()+5;
+const sessionOffset = () => (state.session-1)%3*(anchored?0:260);
+const quote = () => prices[state.tick]+sessionOffset();
+const bid = () => depthSnapshot?.bid.find(level=>level.quantity>0)?.price;
+const ask = () => depthSnapshot?.ask.find(level=>level.quantity>0)?.price;
 const fee = (side,value) => Math.round(value*(side==="buy"?12:312)/10000);
 const valueTotal = (side,value) => value+(side==="buy"?1:-1)*fee(side,value);
 const openOrders = () => state.orders.filter(order=>order.status==="Pending");
@@ -294,7 +308,8 @@ function makeDepth() {
     seed=Math.imul(seed^(seed>>>16),0x45d9f3b);
     const size=(seed>>>0)%800+170+index*28;
     const orders=2+((seed>>>10)%16)+Math.floor(index/3);
-    return {price:quote()+(side==="bid"?-1:1)*(index+1)*5,quantity:size,orders};
+    const price=quote()+(side==="bid"?-1:1)*(index+1)*depthStep;
+    return price>0 ? {price,quantity:size,orders} : {price:null,quantity:0,orders:0};
   })]));
 }
 
@@ -323,7 +338,7 @@ function renderDepth() {
     row.hidden=index>=depthLevels;
     if(row.hidden)continue;
     const buy=visibleBids[index],sell=visibleAsks[index];
-    const values=[currency(buy.price).slice(1),shareCount.format(buy.orders),shareCount.format(buy.quantity),
+    const values=[buy.price===null?"—":currency(buy.price).slice(1),shareCount.format(buy.orders),shareCount.format(buy.quantity),
       currency(sell.price).slice(1),shareCount.format(sell.orders),shareCount.format(sell.quantity)];
     cells.forEach((cell,column)=>{if(cell.textContent!==values[column])cell.textContent=values[column]});
     cells[2].style.setProperty("--depth",buy.quantity/largest);
@@ -333,7 +348,7 @@ function renderDepth() {
     shareCount.format(levels.reduce((sum,level)=>sum+level.orders,0))+" orders";
   $("depth-bid-total").textContent="Bid total "+total(visibleBids);
   $("depth-ask-total").textContent="Ask total "+total(visibleAsks);
-  $("depth-spread").textContent="Spread "+currency(ask()-bid());
+  $("depth-spread").textContent="Spread "+(bid()==null||ask()==null?"—":currency(ask()-bid()));
 }
 
 function selectDepth(levels) {
@@ -376,12 +391,13 @@ function draft() {
 function check(order,except) {
   if (state.closed) return "Start the next practice session before placing an order.";
   if (!Number.isSafeInteger(order.qty)||order.qty<1||order.qty>100000) return "Enter a whole quantity from 1 to 100,000.";
-  if (!Number.isSafeInteger(order.reference)||order.reference<1||order.reference>10000000)
-    return "Enter a valid price from ₹0.01 to ₹1,00,000.";
+  if (order.type==="market"&&order.reference==null) return "No simulated bids are available for a market sell.";
+  if (!Number.isSafeInteger(order.reference)||order.reference<1||order.reference>100000000)
+    return "Enter a valid price from ₹0.01 to ₹10,00,000.";
   if (order.type==="stop"&&(order.side==="buy"?order.price<=ask():order.price>=bid()))
     return order.side==="buy"?"A buy trigger must be above the current ask.":"A sell trigger must be below the current bid.";
   if (order.attach&&(!Number.isSafeInteger(order.stop)||!Number.isSafeInteger(order.target)||
-    order.stop<1||order.stop>=order.reference||order.target<=order.reference||order.target>10000000))
+    order.stop<1||order.stop>=order.reference||order.target<=order.reference||order.target>100000000))
     return "Set a stop below the entry price and a target above it.";
   if (order.side==="buy"&&valueTotal("buy",order.reference*order.qty)>state.cash-reservedCash(except))
     return "There is not enough available cash for this order and its estimated fee.";
@@ -567,7 +583,7 @@ function renderActivity() {
   orders.hidden=state.activity!=="orders";
   position.hidden=state.activity!=="position";
   const key=JSON.stringify([state.activity,state.orders,state.shares,state.cost,state.realized,state.closed]);
-  const unrealized=bid()*state.shares-state.cost;
+  const unrealized=(bid()??quote())*state.shares-state.cost;
   if (key===activityKey) {
     const mark=$("unrealized");
     if(mark){mark.textContent="Unrealized "+positiveMoney(unrealized);mark.className=unrealized>=0?"positive":"negative"}
@@ -599,7 +615,7 @@ function renderActivity() {
   }
   if(!position.hidden) {
     position.replaceChildren();
-    if(!state.shares) position.append(make("p","muted","No open COBALT position."));
+    if(!state.shares) position.append(make("p","muted","No open "+symbol+" position."));
     else {
       const mark=make("p",unrealized>=0?"positive":"negative","Unrealized "+positiveMoney(unrealized));
       mark.id="unrealized";
@@ -609,7 +625,7 @@ function renderActivity() {
       const exit=action("Exit position",()=>{
         resetTicket("sell");
         const available=state.shares-reservedShares();
-        $("order-type").value="limit";$("order-price").value=(bid()/100).toFixed(2);
+        $("order-type").value="limit";$("order-price").value=((bid()??quote())/100).toFixed(2);
         $("quantity").value=Math.max(1,available||state.shares-reservedShares(null,true));
         updateTicket();
         $("quantity").focus();
@@ -641,7 +657,7 @@ function paintChart(progress, chart) {
   for(let index=0;index<4;index++) {
     const line=top+(bottom-top)*index/3;
     ctx.strokeStyle="#ffffff16";ctx.beginPath();ctx.moveTo(left,line);ctx.lineTo(right,line);ctx.stroke();
-    ctx.fillStyle="#b6a9c4";ctx.fillText(String(Math.round((max-(max-min)*index/3)/100)),right+7,line+4);
+    ctx.fillStyle="#b6a9c4";ctx.fillText(((max-(max-min)*index/3)/100).toFixed(max-min<300?2:0),right+7,line+4);
   }
   if(guide!==null) {
     ctx.strokeStyle="#43d8b0";
@@ -664,11 +680,12 @@ function drawChart(animate=false) {
   cancelAnimationFrame(chartFrame);
   const canvas=$("chart");
   const {width,height}=canvas.getBoundingClientRect();
-  const values=chartWarmup.concat(prices.slice(0,state.tick+1)).map(value=>value+(state.session-1)%3*260);
+  const values=chartWarmup.concat(prices.slice(0,state.tick+1)).map(value=>value+sessionOffset());
   const dataMin=Math.min(...values),dataMax=Math.max(...values),spread=dataMax-dataMin;
   const order=draft();
   const guide=order.type==="limit"&&order.price>=dataMin-spread*1.5&&order.price<=dataMax+spread*1.5?order.price:null;
-  const bounds=(min,max)=>({min:Math.min(min,guide??min)-40,max:Math.max(max,guide??max)+40});
+  const padding=Math.max(1,Math.round(prices[0]*40/samplePrices[0]));
+  const bounds=(min,max)=>({min:Math.max(0,Math.min(min,guide??min)-padding),max:Math.max(max,guide??max)+padding});
   const earlier=values.slice(0,-1);
   const chart={canvas,width,height,density:Math.min(window.devicePixelRatio||1,2),values,guide,
     previous:bounds(Math.min(...earlier),Math.max(...earlier)),target:bounds(dataMin,dataMax)};
@@ -693,10 +710,10 @@ function render(animate=false) {
       {color:"#faf6ff",textShadow:"none"}],{duration:450,easing:"ease-out"});
   }
   previousQuote=currentQuote;
-  const change=quote()-(prices[0]+(state.session-1)%3*260);
+  const change=quote()-(prices[0]+sessionOffset());
   $("price-change").className=change>=0?"positive":"negative";
-  $("price-change").textContent=change?positiveMoney(change)+" since sample open":"Opening sample quote";
-  $("bid").textContent=currency(bid());$("ask").textContent=currency(ask());
+  $("price-change").textContent=change?positiveMoney(change)+" since simulation start":anchored?"Starting at recorded close":"Opening sample quote";
+  $("bid").textContent=bid()==null?"—":currency(bid());$("ask").textContent=ask()==null?"—":currency(ask());
   $("available-cash").textContent=currency(state.cash-reservedCash());
   $("session-label").textContent="Session "+state.session+" · "+(state.closed?"Closed":playback?"Playing":"Paused");
   $("play-prices").textContent=playback?"Pause prices":"Play prices";
@@ -714,7 +731,7 @@ $("order-form").addEventListener("submit",event=>{
   const order=draft(), error=check(order,state.editing);
   if(error){$("form-error").textContent=error;return}
   reviewDraft={order,original:state.editing};
-  $("review-title").textContent=(state.editing?"Replace ":"")+(order.side==="buy"?"Buy":"Sell")+" COBALT";
+  $("review-title").textContent=(state.editing?"Replace ":"")+(order.side==="buy"?"Buy":"Sell")+" "+symbol;
   $("review-details").textContent=describe(order)+" · "+(order.validity==="DAY"?"Day":"Until cancelled")+
     ". The order enters the queue after you confirm.";
   const value=order.reference*order.qty;
@@ -764,6 +781,16 @@ $("show-orders").addEventListener("click",()=>{state.activity="orders";renderAct
 $("show-position").addEventListener("click",()=>{state.activity="position";renderActivity()});
 $("depth-five").addEventListener("click",()=>selectDepth(5));
 $("depth-twenty").addEventListener("click",()=>selectDepth(20));
+if(anchored) {
+  $("stock-title").textContent=symbol;
+  $("company-name").textContent=parameters.get("name")||symbol;
+  $("company-name").hidden=false;
+  $("quote-source").textContent="Simulated market · Close "+(parameters.get("date")||"");
+  $("chart").setAttribute("aria-label","Simulated price chart for "+symbol+" starting from its recorded close");
+  $("order-price").value=(referenceClose/100).toFixed(2);
+  $("stop-price").value=(Math.max(1,Math.min(referenceClose-1,Math.round(referenceClose*.99)))/100).toFixed(2);
+  $("target-price").value=(Math.max(referenceClose+1,Math.round(referenceClose*1.01))/100).toFixed(2);
+}
 mountDepth();
 depthSnapshot=makeDepth();
 new ResizeObserver(()=>drawChart()).observe($("chart"));
