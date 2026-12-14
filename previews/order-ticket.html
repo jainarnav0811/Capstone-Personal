@@ -266,6 +266,7 @@ const anchored = Boolean(parameters.get("symbol") && Number.isSafeInteger(refere
 const symbol = anchored ? parameters.get("symbol") : "COBALT";
 const historicalDesk = anchored && parameters.get("mode")==="historical";
 const scheduledDesk = anchored && parameters.get("embed")==="1" && !historicalDesk;
+const requiresAccount = window.parent!==window && parameters.get("account")==="1";
 const nseClock = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",
   month:"2-digit",day:"2-digit",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 // NSE capital-market holiday circular 71775. Special sessions require their own hours.
@@ -326,6 +327,10 @@ const activeProtection = () => openOrders().filter(order=>order.type==="linked")
 let playback;
 let reviewDraft;
 let activityKey;
+let activityFills;
+let accountBridge;
+let storedFills=[];
+let advancing=false;
 let depthLevels=5;
 let depthCells=[];
 let depthSnapshot;
@@ -333,6 +338,20 @@ let chartFrame;
 let previousQuote;
 const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 const shareCount=new Intl.NumberFormat("en-IN");
+
+function syncAccount() {
+  if (!accountBridge) return;
+  const {cash,shares,cost,realized,fills} = accountBridge.read();
+  Object.assign(state,{cash,shares,cost,realized});
+  storedFills=fills;
+}
+
+if (requiresAccount) {
+  window.connectSmartInvestAccount=bridge=>{
+    accountBridge=bridge;
+    render();
+  };
+}
 
 function makeDepth() {
   return Object.fromEntries(["bid","ask"].map((side,offset)=>[side,Array.from({length:20},(_,index)=>{
@@ -422,6 +441,8 @@ function draft() {
 }
 
 function check(order,except) {
+  if (requiresAccount && !accountBridge) return "Connecting to your paper account.";
+  syncAccount();
   if (state.closed || (scheduledDesk && !regularMarket().open)) return scheduledDesk ? "Paper orders reopen with the regular NSE session." : "Start the next practice session before placing an order.";
   if (!Number.isSafeInteger(order.qty)||order.qty<1||order.qty>100000) return "Enter a whole quantity from 1 to 100,000.";
   if (order.type==="market"&&order.reference==null) return "No simulated bids are available for a market sell.";
@@ -476,7 +497,7 @@ function quoteToFill(order) {
   return order.type==="market"||order.type==="stop"?{unavailable:true}:null;
 }
 
-function fill(order,execution) {
+async function fill(order,execution) {
   if(execution.unavailable) {
     order.status="Rejected";
     order.note="The simulated book could not fill the whole order.";
@@ -484,41 +505,59 @@ function fill(order,execution) {
   }
   const {price,value,reason,allocation}=execution;
   const total=valueTotal(order.side,value);
-  if (order.side==="buy") {
-    if (total>state.cash-reservedCash(order)) {
-      order.status="Rejected";order.note="Cash available at execution was insufficient.";return;
+  const buying=order.side==="buy";
+  syncAccount();
+  if (buying && total>state.cash-reservedCash(order)) {
+    order.status="Rejected";order.note="Cash available at execution was insufficient.";return;
+  }
+  if (!buying && order.qty>state.shares) {
+    order.status="Rejected";order.note="There were insufficient shares to fill this order.";return;
+  }
+  let paid=fee(order.side,value);
+  if (accountBridge) {
+    order.settling=true;
+    const result=await accountBridge.settle({id:order.ledgerId,side:order.side,qty:order.qty,value,price});
+    order.settling=false;
+    if (result.error) {
+      order.status="Rejected";order.note=result.error;return;
     }
+    paid=Math.round(result.transaction.fee*100);
+    syncAccount();
+  } else if (buying) {
     state.cash-=total;state.shares+=order.qty;state.cost+=total;
-    if (order.attach) {
-      state.orders.push({id:++state.orderNumber,side:"sell",type:"linked",qty:order.qty,
-        stop:order.stop,target:order.target,validity:"GTC",eligibleAfter:state.serial,status:"Pending"});
-    }
   } else {
-    if (order.qty>state.shares) {
-      order.status="Rejected";order.note="There were insufficient shares to fill this order.";return;
-    }
     const basis=Math.round(state.cost*order.qty/state.shares);
     state.cash+=total;state.shares-=order.qty;state.cost-=basis;state.realized+=total-basis;
+  }
+  if (buying && order.attach) {
+    state.orders.push({id:++state.orderNumber,ledgerId:crypto.randomUUID(),side:"sell",type:"linked",qty:order.qty,
+      stop:order.stop,target:order.target,validity:"GTC",eligibleAfter:state.serial,status:"Pending"});
   }
   for(const {level,used} of allocation) {
     level.orders=Math.max(0,Math.ceil(level.orders*(level.quantity-used)/level.quantity));
     level.quantity-=used;
   }
-  order.status="Filled";order.fill=price;order.paid=fee(order.side,value);
+  order.status="Filled";order.fill=price;order.paid=paid;
   order.note=reason||"";
   $("activity-feedback").textContent=(order.side==="buy"?"Bought ":"Sold ")+order.qty+" paper shares at "+currency(price)+".";
 }
 
-function advancePrice() {
-  if (state.closed || (scheduledDesk && !regularMarket().open)) return;
+async function advancePrice() {
+  if (advancing || state.closed || (scheduledDesk && !regularMarket().open)) return;
   state.tick++;state.serial++;
   depthSnapshot=makeDepth();
-  for (const order of openOrders()) {
-    if (state.serial<=order.eligibleAfter) continue;
-    const execution=quoteToFill(order);
-    if(execution)fill(order,execution);
+  advancing=true;
+  try {
+    for (const order of openOrders()) {
+      if (state.closed || (scheduledDesk && !regularMarket().open)) break;
+      if (order.status!=="Pending" || state.serial<=order.eligibleAfter) continue;
+      const execution=quoteToFill(order);
+      if(execution)await fill(order,execution);
+    }
+  } finally {
+    advancing=false;
+    render(true);
   }
-  render(true);
 }
 
 function endSession() {
@@ -526,7 +565,7 @@ function endSession() {
   stopPlayback();
   if (scheduledDesk) depthSnapshot=makeDepth();
   for (const order of openOrders()) {
-    if (order.validity==="DAY") {
+    if (order.validity==="DAY" && !order.settling) {
       order.status="Expired";
       order.note="The practice session ended.";
     }
@@ -598,7 +637,7 @@ function updateTicket() {
   $("clear-edit").hidden=!state.editing;
   $("ticket-title").textContent=state.editing?"Edit order #"+state.editing.id:"Order ticket";
   $("review").textContent=state.editing?"Review changes":"Review paper order";
-  $("review").disabled=state.closed;
+  $("review").disabled=state.closed || (requiresAccount && !accountBridge);
   $("order-hint").textContent={
     limit:"Waits for enough shares at your limit price or better.",
     market:"Uses available book levels at the next quote. The final price can differ from this estimate.",
@@ -621,7 +660,7 @@ function resetTicket(side) {
 }
 
 function cancel(order) {
-  if(order.status!=="Pending")return;
+  if(order.status!=="Pending"||order.settling)return;
   order.status="Cancelled";order.note=order.type==="linked"?"Both exits cancelled.":"Order cancelled before filling.";
   if(state.editing===order)resetTicket(state.side);
   $("activity-feedback").textContent="Order #"+order.id+" cancelled.";
@@ -629,7 +668,7 @@ function cancel(order) {
 }
 
 function edit(order) {
-  if(order.status!=="Pending"||order.type==="linked")return;
+  if(order.status!=="Pending"||order.settling||order.type==="linked")return;
   state.editing=order;state.side=order.side;
   $("order-type").value=order.type;$("quantity").value=order.qty;
   $("order-price").value=(order.price/100).toFixed(2);$("validity").value=order.validity;
@@ -660,17 +699,18 @@ function renderActivity() {
   position.hidden=state.activity!=="position";
   const key=JSON.stringify([state.activity,state.orders,state.shares,state.cost,state.realized,state.closed]);
   const unrealized=(bid()??quote())*state.shares-state.cost;
-  if (key===activityKey) {
+  if (key===activityKey && activityFills===storedFills) {
     const mark=$("unrealized");
     if(mark){mark.textContent="Unrealized "+positiveMoney(unrealized);mark.className=unrealized>=0?"positive":"negative"}
     return;
   }
   activityKey=key;
+  activityFills=storedFills;
   $("show-orders").setAttribute("aria-pressed",String(!orders.hidden));
   $("show-position").setAttribute("aria-pressed",String(!position.hidden));
   if(!orders.hidden) {
     orders.replaceChildren();
-    if(!state.orders.length) orders.append(make("p","muted","Your pending orders, fills, and cancellations will appear here."));
+    if(!state.orders.length && !storedFills.length) orders.append(make("p","muted","Your pending orders, fills, and cancellations will appear here."));
     for(const order of [...state.orders].reverse()) {
       const item=make("article","order");
       const details=make("div");
@@ -686,6 +726,17 @@ function renderActivity() {
         actions.append(action(order.type==="linked"?"Cancel both exits":"Cancel",()=>cancel(order)));
         item.append(actions);
       }
+      orders.append(item);
+    }
+    const visibleFills=new Set(state.orders.filter(order=>order.status==="Filled").map(order=>order.ledgerId));
+    for (const trade of storedFills) {
+      if (visibleFills.has(trade.id)) continue;
+      const item=make("article","order");
+      const details=make("div");
+      details.append(make("strong","",(trade.side==="BUY"?"Buy ":"Sell ")+symbol),
+        make("p","muted",trade.qty+" shares · "+trade.date),
+        make("p","",currency(Math.round(trade.price*100))+" fill · "+currency(Math.round(trade.fee*100))+" fee"));
+      item.append(details,make("span","status filled","Filled"));
       orders.append(item);
     }
   }
@@ -782,6 +833,7 @@ function drawChart(animate=false) {
 }
 
 function render(animate=false) {
+  syncAccount();
   const price=$("last-price");
   const currentQuote=quote();
   price.textContent=currency(currentQuote);
@@ -832,7 +884,7 @@ $("order-form").addEventListener("submit",event=>{
 $("back-to-order").addEventListener("click",()=>$("review-dialog").close());
 $("place-order").addEventListener("click",()=>{
   const {order,original}=reviewDraft;
-  if(original&&original.status!=="Pending") {
+  if(original&&(original.status!=="Pending"||original.settling)) {
     $("review-error").textContent="This order changed while you were reviewing it. Close the review and check Orders.";return;
   }
   if (order.type==="market") order.reference=order.side==="buy"?ask():bid();
@@ -843,7 +895,7 @@ $("place-order").addEventListener("click",()=>{
   }
   if(original){original.status="Cancelled";original.note="Replaced by an edited order."}
   const id=++state.orderNumber;
-  state.orders.push({...order,id,status:"Pending",eligibleAfter:state.serial,
+  state.orders.push({...order,id,ledgerId:crypto.randomUUID(),status:"Pending",eligibleAfter:state.serial,
     reserve:order.side==="buy"?valueTotal("buy",order.reference*order.qty):0});
   $("review-dialog").close();
   resetTicket(order.side);state.activity="orders";
@@ -856,12 +908,21 @@ $("play-prices").addEventListener("click",()=>{
   if(playback) stopPlayback(); else startPlayback();
   render();
 });
-$("session-action").addEventListener("click",()=>{
-  if(scheduledDesk)return;
+$("session-action").addEventListener("click",async ()=>{
+  if(scheduledDesk||advancing)return;
   if(!state.closed){endSession();return}
   state.closed=false;state.session++;state.tick=0;state.serial++;
   depthSnapshot=makeDepth();
-  for(const order of openOrders()){const execution=quoteToFill(order);if(execution)fill(order,execution)}
+  advancing=true;
+  try {
+    for(const order of openOrders()){
+      if (order.status!=="Pending") continue;
+      const execution=quoteToFill(order);
+      if(execution)await fill(order,execution);
+    }
+  } finally {
+    advancing=false;
+  }
   startPlayback();
   render();
 });
