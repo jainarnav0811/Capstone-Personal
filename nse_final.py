@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 SNAPSHOT_FILE = Path("data/final-session.json")
 EXCHANGE_TIME = ZoneInfo("Asia/Kolkata")
-FINAL_CHECK_TIME = time(17)
+FINAL_CHECK_TIME = time(16)
 EQUITY_SERIES = ("EQ", "BE", "BZ", "SM", "ST", "SZ")
 PRICE_FIELDS = ("OpnPric", "HghPric", "LwPric", "ClsPric")
 

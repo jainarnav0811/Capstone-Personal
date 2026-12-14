@@ -1,8 +1,6 @@
 name: Update SmartInvest
 
 on:
-  schedule:
-    - cron: "30 11 * * 1-5"      # 17:00 IST, Monday to Friday (after the NSE close)
   workflow_dispatch: {}           # lets you run it by hand from the Actions tab
   workflow_run:
     workflows: ["Sync expanded NSE data"]
@@ -31,7 +29,7 @@ concurrency:
 
 jobs:
   update:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
