@@ -264,7 +264,8 @@ let referenceClose = Math.round(Number(parameters.get("close"))*100);
 let referenceDate = parameters.get("date") || "";
 const anchored = Boolean(parameters.get("symbol") && Number.isSafeInteger(referenceClose) && referenceClose>0);
 const symbol = anchored ? parameters.get("symbol") : "COBALT";
-const scheduledDesk = anchored && parameters.get("embed")==="1";
+const historicalDesk = anchored && parameters.get("mode")==="historical";
+const scheduledDesk = anchored && parameters.get("embed")==="1" && !historicalDesk;
 const nseClock = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",
   month:"2-digit",day:"2-digit",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 // NSE capital-market holiday circular 71775. Special sessions require their own hours.
@@ -872,7 +873,7 @@ if(anchored) {
   $("stock-title").textContent=symbol;
   $("company-name").textContent=parameters.get("name")||symbol;
   $("company-name").hidden=false;
-  $("quote-source").textContent="Simulated market · Close "+(parameters.get("date")||"");
+  $("quote-source").textContent=(historicalDesk?"Historical simulation · Replay close ":"Simulated market · Close ") + referenceDate;
   $("chart").setAttribute("aria-label","Simulated price chart for "+symbol+" starting from its recorded close");
   $("order-price").value=(referenceClose/100).toFixed(2);
   $("stop-price").value=(Math.max(1,Math.min(referenceClose-1,Math.round(referenceClose*.99)))/100).toFixed(2);
