@@ -11,6 +11,83 @@ html{scroll-padding-top:env(safe-area-inset-top,0px);background:#050307}
 body{margin:0;background:#050307;color:#fff;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 </style>
 <style id="si-headline-motion">.si-headline-list{max-height:min(620px,72vh);overflow:auto;overflow-anchor:auto;scrollbar-color:#694a85 transparent}.si-headline-list article[data-new-headline="true"]{animation:si-headline-in .36s cubic-bezier(.2,.65,.25,1) both}@keyframes si-headline-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.si-headline-list article{animation:none!important}}</style>
+<style id="personal-watchlists-css">
+.si-wl{display:grid;grid-template-columns:minmax(205px, .32fr) minmax(0,1fr);gap:18px;align-items:start;color:#fff}
+.si-wl-rail,.si-wl-panel{min-width:0;border:1px solid #ffffff18;border-radius:26px;background:linear-gradient(145deg,#20152d,#110d18 66%);box-shadow:0 12px 32px #0002}
+.si-wl-rail{padding:16px}
+.si-wl-rail-head,.si-wl-panel-head,.si-wl-dialog-head,.si-wl-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.si-wl-rail h3,.si-wl-panel h3,.si-wl-dialog h3{margin:0;font:700 1rem/1.35 Unbounded,Montserrat,sans-serif;letter-spacing:-.045em}
+.si-wl-panel h3,.si-wl-dialog h3{font-size:clamp(1.05rem,2.1vw,1.5rem);overflow-wrap:anywhere}
+.si-wl-list-name{display:block;max-width:100%;text-align:left;border-radius:6px;color:inherit;text-decoration-color:transparent;transition:color .18s,text-decoration-color .18s}
+.si-wl-list-name:hover,.si-wl-list-name:focus-visible{color:#e6c5ff;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.si-wl-inline-rename input{width:min(22rem,100%);padding:3px 7px;border:1px solid #ba80f6;border-radius:8px;background:#21152d;color:white;font:700 clamp(1rem,2vw,1.4rem)/1.3 Unbounded,Montserrat,sans-serif}
+.si-wl-inline-rename input[aria-invalid=true]{border-color:#f6a2b7}
+.si-wl-inline-rename #si-wl-rename-error{color:#f6a2b7}
+.si-wl-lists{display:grid;gap:6px;margin-top:14px;max-height:460px;overflow:auto}
+.si-wl-lists button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:11px 12px;min-height:44px;border:1px solid transparent;border-radius:14px;color:#e9e1f1;font-size:.83rem;font-weight:650;transition:background .2s,border-color .2s}
+.si-wl-lists button>span:first-child{min-width:0;overflow-wrap:anywhere}
+.si-wl-lists button:hover{background:#ffffff0b}
+.si-wl-lists button[aria-pressed=true]{background:linear-gradient(100deg,#783de446,#b736ce21);border-color:#aa72ed53;color:white}
+.si-wl-count{min-width:23px;text-align:center;border-radius:12px;padding:1px 6px;background:#ffffff13;font-variant-numeric:tabular-nums;color:#e1c7fb;font-size:.7rem}
+.si-wl-panel-head{min-height:96px;padding:20px 24px;border-bottom:1px solid #ffffff12;flex-wrap:wrap}
+.si-wl-panel-head p,.si-wl-empty p{margin:4px 0 0;color:#c0b4cb;font-size:.79rem}
+.si-wl-actions{display:flex;gap:8px;flex-wrap:wrap}
+.si-wl-action{min-height:40px;white-space:nowrap;padding:8px 14px;border-radius:100px;border:1px solid #ffffff28;color:#f4eefa;background:#ffffff09;font-size:.76rem;font-weight:750;transition:background .18s,box-shadow .18s,transform .18s}
+.si-wl-action:hover{background:#ffffff15}
+.si-wl-action:active:not(:disabled){transform:scale(.98)}
+.si-wl-action:disabled{opacity:.45;cursor:default}
+.si-wl-primary{background:linear-gradient(100deg,#7736e5,#bd30c9);border-color:#c185f15e;color:#fff;box-shadow:0 5px 18px #8e38d43b}
+.si-wl-primary:hover:not(:disabled){background:linear-gradient(100deg,#8a49ee,#d246de);box-shadow:0 6px 24px #9d46e355}
+.si-wl :focus-visible,.si-wl-dialog :focus-visible{outline:2px solid #d5a6ff;outline-offset:3px}
+.si-wl-content{animation:si-wl-in .23s ease-out}
+.si-wl-empty{display:grid;justify-items:center;text-align:center;min-height:285px;align-content:center;padding:28px;gap:10px}
+.si-wl-empty h4{margin:4px 0 0;font-weight:750}
+.si-wl-empty p{max-width:320px;margin:0 0 8px}
+.si-wl-table-wrap{overflow-x:auto}
+.si-wl-table{width:100%;min-width:520px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.si-wl-table th,.si-wl-table td{padding:12px 14px;text-align:right;white-space:nowrap;border-bottom:1px solid #ffffff0e}
+.si-wl-table th{font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:#c2b3cc;background:#ffffff05}
+.si-wl-table th:first-child,.si-wl-table td:first-child{text-align:left;padding-left:22px}
+.si-wl-table th:last-child,.si-wl-table td:last-child{padding-right:22px}
+.si-wl-table td{font-size:.84rem}
+.si-wl-table td small,.si-wl-stock small{display:block;color:#c2b3cc;font-size:.7rem;font-weight:400;margin-top:3px}
+.si-wl-table tr:last-child td{border-bottom:0}
+.si-wl-table tbody tr:hover{background:#ffffff06}
+.si-wl-stock{display:flex;align-items:center;gap:10px;min-width:0;text-align:left}
+.si-wl-stock>span:last-child{min-width:0;overflow:hidden}
+.si-wl-stock small{max-width:225px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.si-wl-mark{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid #a66ee744;border-radius:12px;color:#e4c4ff;background:#984de822;font-size:.79rem;font-weight:800}
+.si-wl-research{border-radius:9px}
+.si-wl-research:hover strong{color:#d8a4ff}
+.si-wl-remove{color:#c9bacf;font-size:.73rem;padding:7px 3px;border-radius:5px}
+.si-wl-remove:hover{color:#fdaec9}
+.si-wl-notice{display:flex;gap:12px;align-items:center;padding:12px 24px;border-top:1px solid #ffffff12;color:#e2c5fa;font-size:.78rem}
+.si-wl-notice button{color:#fff;text-decoration:underline;border-radius:3px}
+.si-wl-dialog{position:fixed;margin:auto;width:min(530px,calc(100% - 26px));max-height:90dvh;padding:0;overflow:auto;border:1px solid #c999ff49;border-radius:24px;background:#191120;color:#fff;box-shadow:0 30px 100px #0009}
+.si-wl-dialog[open]{animation:si-wl-in .23s ease-out}
+.si-wl-dialog::backdrop{background:#08050dc4}
+.si-wl-dialog form{padding:20px}
+.si-wl-dialog-head{align-items:flex-start;margin-bottom:16px}
+.si-wl-close{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid #ffffff22;border-radius:50%;font-size:1.3rem;color:#f2e6fa}
+.si-wl-label{display:grid;gap:7px;font-size:.8rem;color:#d1bfdc}
+.si-wl-input{width:100%;min-height:44px;padding:10px 14px;color:#fff;background:#ffffff08;border:1px solid #ffffff29;border-radius:13px;font-size:.91rem;outline-offset:2px}
+.si-wl-input::placeholder{color:#a79ab1}
+.si-wl-results{display:grid;gap:4px;max-height:min(290px,40dvh);margin-top:10px;overflow:auto}
+.si-wl-result{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:51px;padding:7px 10px;border:1px solid transparent;border-radius:11px}
+.si-wl-result:hover:not(:disabled){background:#ffffff0b}
+.si-wl-result[aria-pressed=true]:not(:disabled){background:#9b4cea2b;border-color:#c298ff45}
+.si-wl-result:disabled{opacity:.62}
+.si-wl-choice{color:#deb9ff;font-size:.72rem;min-width:60px;text-align:right}
+.si-wl-selection{display:flex;flex-wrap:wrap;gap:5px;max-height:65px;overflow:auto;margin-top:9px}
+.si-wl-selection button{padding:3px 8px;border:1px solid #b979f276;border-radius:100px;background:#884ac52a;color:#f1d9ff;font-size:.7rem}
+.si-wl-dialog-foot{justify-content:flex-end;margin-top:16px}
+.si-wl-no-results,.si-wl-error{padding:13px 4px;color:#e1b5d4;font-size:.82rem}
+@keyframes si-wl-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:740px){.si-wl{grid-template-columns:1fr;gap:12px}.si-wl-lists{display:flex;overflow-x:auto}.si-wl-lists button{flex:none;max-width:220px}.si-wl-panel-head{padding:16px}.si-wl-panel,.si-wl-rail{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.si-wl *{animation:none!important;transition:none!important}}
+
+@media(max-width:520px){.si-wl-table,.si-wl-table tbody{display:block;min-width:0}.si-wl-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.si-wl-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;padding:12px 14px;border-bottom:1px solid #ffffff12}.si-wl-table td,.si-wl-table td:first-child,.si-wl-table td:last-child{padding:0;border:0}.si-wl-table td:nth-child(3){text-align:left;padding-left:44px}.si-wl-stock small{max-width:100%}.si-wl-research{max-width:100%}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -888,132 +965,217 @@ function NseStockPicker({sym, setSym}) {
       : l.default.createElement("div",{className:"si-stock-menu",role:"status"},l.default.createElement("p",{className:"si-stock-empty"},"No matching stock with history."))));
 }
 
-function Eh(props) {
-  return nseCatalogue ? l.default.createElement(NseCatalogue,props) : l.default.createElement(CoreWatchlist,props);
-}
-
-function NseCatalogue({setSym, go}) {
-  const [query, setQuery] = l.useState("");
-  const [board, setBoard] = l.useState("All");
-  const [page, setPage] = l.useState(0);
-  const [busy, setBusy] = l.useState("");
-  const size = 40;
-  const needle = query.trim().toLowerCase();
-  const matches = nseSymbols.filter(symbol => {
-    const stock = nseCatalogue[symbol];
-    return (board === "All" || stock.board === board || stock.sector === board) &&
-      (symbol + " " + stock.name).toLowerCase().includes(needle);
+function PersonalWatchlists({owner,setSym}) {
+  const h = l.default.createElement;
+  const storageKey = "si_personal_watchlists_v1_" + owner;
+  const [model,setModel] = l.useState(() => Be.get(storageKey,null) || {
+    active:"default", groups:[{id:"default",name:"My Watchlist",symbols:[]}],
   });
-  const pages = Math.max(1, Math.ceil(matches.length / size));
-  const start = page * size;
-  const cell = "px-5 py-3 text-sm text-white/65";
+  const [dialog,setDialog] = l.useState(null);
+  const [name,setName] = l.useState("");
+  const [renaming,setRenaming] = l.useState(false);
+  const [renameError,setRenameError] = l.useState("");
+  const [query,setQuery] = l.useState("");
+  const [selected,setSelected] = l.useState([]);
+  const [notice,setNotice] = l.useState(null);
+  const [busy,setBusy] = l.useState(null);
+  const modal = l.useRef(null);
+  const firstField = l.useRef(null);
+  const openingButton = l.useRef(null);
+  const groupNameButton = l.useRef(null);
+  const renameField = l.useRef(null);
+  const group = model.groups.find(list=>list.id===model.active) || model.groups[0];
+  const saved = new Set(group.symbols);
+  const defaultPicks = ["RELIANCE","TCS","INFY","HDFCBANK","SBIN","ITC"];
+  const matches = query.trim() ? findNseStocks(query.trim().toLowerCase()) : defaultPicks.filter(symbol=>nseCatalogue[symbol]?.available);
+  const cleanName = name.trim().replace(/\s+/g," ");
+  const duplicate = model.groups.some(list=>list.id!==(renaming?group.id:null)&&list.name.toLocaleLowerCase()===cleanName.toLocaleLowerCase());
 
-  async function choose(symbol, trade) {
-    setBusy(symbol);
-    try {
-      if (await setSym(symbol) && trade) go("trade");
-    } finally {
-      setBusy("");
+  l.useEffect(()=>{Be.set(storageKey,model)},[storageKey,model]);
+  l.useEffect(()=>{
+    if(dialog && !modal.current.open){
+      modal.current.showModal();
+      firstField.current?.focus();
     }
-  }
+  },[dialog]);
+  l.useEffect(()=>{
+    if(renaming)renameField.current?.select();
+  },[renaming]);
 
-  return l.default.createElement(l.default.Fragment,null,
-    l.default.createElement("div",{className:"flex flex-wrap gap-3 mb-3"},
-      l.default.createElement("input",{"aria-label":"Search NSE stocks",value:query,onChange:event=>{setQuery(event.target.value);setPage(0)},
-        placeholder:"Search symbol or company",className:"rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm"}),
-      l.default.createElement("select",{"aria-label":"Sector or listing board",value:board,onChange:event=>{setBoard(event.target.value);setPage(0)},
-        className:"rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm"},
-        ["All","Mainboard","SME",...new Set(mt.map(symbol=>Y[symbol].cat))].map(name=>l.default.createElement("option",{key:name,value:name},name === "All" ? "All sectors and boards" : name)))),
-    l.default.createElement("p",{className:"text-sm text-white/60 mb-4"},
-      matches.length.toLocaleString("en-IN")," matching stocks · closes are from the date shown"),
-    l.default.createElement(ne,{className:"overflow-x-auto si-scroll"},
-      l.default.createElement("table",{className:"w-full min-w-[680px]"},
-        l.default.createElement("thead",null,l.default.createElement("tr",null,
-          ["Stock","Close","Change","Range","Volume",""].map((heading,index)=>l.default.createElement(G,{key:index,right:index>0},heading)))),
-        l.default.createElement("tbody",null,matches.slice(start,start + size).map(symbol=>{
-          const stock = nseCatalogue[symbol];
-          const color = Y[symbol]?.color || "#a78bfa";
-          const change = stock.available && stock.previousClose ? stock.bar[3]/stock.previousClose-1 : null;
-          const priceCell = cell + " text-right whitespace-nowrap";
-          return l.default.createElement("tr",{key:symbol,className:"border-b border-white/[0.06] last:border-0 hover:bg-white/[0.03]"},
-            l.default.createElement("td",{className:"py-4 px-6"},
-              l.default.createElement("div",{className:"flex items-center gap-3"},
-                l.default.createElement("span",{className:"w-9 h-9 shrink-0 rounded-full grid place-items-center f-head text-xs font-bold",style:{background:color+"26",color}},symbol[0]),
-                l.default.createElement("div",null,l.default.createElement("div",{className:"f-head font-bold"},symbol),
-                  l.default.createElement("div",{className:"text-white/45 text-xs"},stock.name)))),
-            l.default.createElement("td",{className:priceCell},stock.available ? U(stock.bar[3]) : "—",
-              stock.date && l.default.createElement("div",{className:"text-[10px] text-white/45"},ht(stock.date))),
-            l.default.createElement("td",{className:priceCell+(change==null?"":" "+$e(change))},change==null ? "—" : Ee(change)),
-            l.default.createElement("td",{className:priceCell},stock.bar ? U(stock.bar[2])+" – "+U(stock.bar[1]) : "—"),
-            l.default.createElement("td",{className:priceCell},stock.bar ? stock.bar[4].toLocaleString("en-IN") : "—"),
-            l.default.createElement("td",{className:priceCell},stock.available
-              ? l.default.createElement(l.default.Fragment,null,
-                l.default.createElement(z,{variant:"ghost",disabled:!!busy,onClick:()=>choose(symbol,false)},busy === symbol ? "Loading…" : "View"),
-                l.default.createElement(z,{disabled:!!busy,onClick:()=>choose(symbol,true)},"Trade"))
-              : stock.checked ? "Price history unavailable" : "History pending"));
-        })))),
-    l.default.createElement("div",{className:"flex items-center justify-end gap-3 mt-4 text-sm"},
-      l.default.createElement(z,{variant:"ghost",disabled:page === 0,onClick:()=>setPage(page - 1)},"Previous"),
-      l.default.createElement("span",{role:"status"},"Page ",page + 1," of ",pages),
-      l.default.createElement(z,{variant:"ghost",disabled:page + 1 >= pages,onClick:()=>setPage(page + 1)},"Next")));
+  function updateList(id, update) {
+    setModel(current=>({...current,groups:current.groups.map(list=>list.id===id?update(list):list)}));
+  }
+  function openDialog(mode,event) {
+    openingButton.current=event.currentTarget;
+    setName("");
+    setQuery("");
+    setSelected([]);
+    setDialog(mode);
+  }
+  function closeDialog() {
+    modal.current.close();
+  }
+  function resetDialog() {
+    setDialog(null);
+    const opener=openingButton.current;
+    if(opener?.isConnected) opener.focus();
+  }
+  function saveName(event) {
+    event.preventDefault();
+    if(!cleanName||duplicate)return;
+    const id=window.crypto?.randomUUID?.() || String(Date.now());
+    setModel(current=>({active:id,groups:[...current.groups,{id,name:cleanName,symbols:[]}]}));
+    setNotice({text:cleanName+" is ready for stocks."});
+    closeDialog();
+  }
+  function startRename() {
+    setName(group.name);
+    setRenameError("");
+    setRenaming(true);
+  }
+  function finishRename({save,returnFocus=false}) {
+    if(save&&(!cleanName||duplicate)){
+      if(returnFocus){
+        setRenameError(duplicate?"You already have a list with that name.":"Enter a watchlist name.");
+        return;
+      }
+      setNotice({text:duplicate?"Name kept. Another watchlist already uses that name.":"Name kept. Enter a name to rename this watchlist."});
+    }else if(save&&cleanName!==group.name){
+      updateList(group.id,list=>({...list,name:cleanName}));
+      setNotice({text:"Renamed to "+cleanName+"."});
+    }
+    setRenaming(false);
+    setRenameError("");
+    if(returnFocus)requestAnimationFrame(()=>groupNameButton.current?.focus());
+  }
+  function toggleStock(symbol) {
+    if(saved.has(symbol))return;
+    setSelected(current=>current.includes(symbol)?current.filter(value=>value!==symbol):[...current,symbol]);
+  }
+  function addStocks(event) {
+    event.preventDefault();
+    if(!selected.length)return;
+    updateList(group.id,list=>({...list,symbols:[...new Set([...list.symbols,...selected])]}));
+    setNotice({text:selected.length+" "+(selected.length===1?"stock":"stocks")+" added to "+group.name+"."});
+    closeDialog();
+  }
+  function removeStock(symbol) {
+    const index=group.symbols.indexOf(symbol);
+    updateList(group.id,list=>({...list,symbols:list.symbols.filter(value=>value!==symbol)}));
+    setNotice({text:symbol+" removed from "+group.name+".",undo:{id:group.id,symbol,index}});
+  }
+  function undoRemoval() {
+    const {id,symbol,index}=notice.undo;
+    updateList(id,list=>{
+      if(list.symbols.includes(symbol))return list;
+      const symbols=[...list.symbols];
+      symbols.splice(index,0,symbol);
+      return {...list,symbols};
+    });
+    setNotice({text:symbol+" restored."});
+  }
+  async function research(symbol) {
+    setBusy(symbol);
+    try{
+      if(!await setSym(symbol))setNotice({text:"Price history couldn’t load for "+symbol+". Try again."});
+    }catch{
+      setNotice({text:"Price history couldn’t load for "+symbol+". Try again."});
+    }finally{setBusy(null)}
+  }
+  function stockName(symbol) {
+    return h("span",{className:"si-wl-stock"},
+      h("span",{className:"si-wl-mark","aria-hidden":"true"},symbol[0]),
+      h("span",null,h("strong",null,symbol),h("small",null,nseCatalogue[symbol]?.name||symbol)));
+  }
+  function action(label,handler,primary=false) {
+    return h("button",{type:"button",className:primary?"si-wl-action si-wl-primary":"si-wl-action",onClick:handler},label);
+  }
+  return h("section",{className:"si-wl","aria-label":"Personal watchlists"},
+    h("aside",{className:"si-wl-rail"},
+      h("div",{className:"si-wl-rail-head"},h("h3",null,"Your lists"),action("New list",event=>openDialog("create",event))),
+      h("div",{className:"si-wl-lists"},model.groups.map(list=>h("button",{
+        key:list.id,type:"button","aria-pressed":list.id===group.id,
+        onClick:()=>{setModel(current=>({...current,active:list.id}));setNotice(null)},
+      },h("span",null,list.name),h("span",{className:"si-wl-count","aria-label":list.symbols.length+(list.symbols.length===1?" stock":" stocks")},list.symbols.length))))
+    ),
+    h("div",{className:"si-wl-panel"},
+      h("header",{className:"si-wl-panel-head"},
+        h("div",null,
+          renaming ? h("form",{className:"si-wl-inline-rename",onSubmit:event=>{event.preventDefault();finishRename({save:true,returnFocus:true})}},
+            h("input",{ref:renameField,value:name,maxLength:32,"aria-label":"Watchlist name",
+              "aria-invalid":!!renameError,"aria-describedby":renameError?"si-wl-rename-error":undefined,
+              onChange:event=>{setName(event.target.value);setRenameError("")},
+              onBlur:()=>finishRename({save:true}),
+              onKeyDown:event=>{if(event.key==="Escape"){event.preventDefault();finishRename({save:false,returnFocus:true})}}}),
+            renameError&&h("p",{id:"si-wl-rename-error",role:"status"},renameError))
+            :h("h3",null,h("button",{ref:groupNameButton,type:"button",className:"si-wl-list-name",
+              "aria-label":"Rename watchlist "+group.name,title:"Click to rename",onClick:startRename},group.name)),
+          h("p",null,group.symbols.length+" "+(group.symbols.length===1?"saved stock":"saved stocks"))),
+        h("div",{className:"si-wl-actions"},
+          action("+ Add stocks",event=>openDialog("stocks",event),true)
+        )
+      ),
+      h("div",{className:"si-wl-content",key:group.id},
+        group.symbols.length===0 ? h("div",{className:"si-wl-empty"},
+          h("h4",null,"Start with the stocks you follow"),
+          h("p",null,"Search by company or ticker and add several stocks at once."),
+          action("Find stocks",event=>openDialog("stocks",event),true)
+        ) : h("div",{className:"si-wl-table-wrap"},h("table",{className:"si-wl-table"},
+          h("thead",null,h("tr",null,["Stock","Last close","Daily change",""].map(label=>h("th",{key:label,scope:"col"},label)))),
+          h("tbody",null,group.symbols.map(symbol=>{
+            const stock=nseCatalogue[symbol];
+            const price=stock?.bar?.[3];
+            const change=price>0&&stock?.previousClose>0?price/stock.previousClose-1:null;
+            return h("tr",{key:symbol},
+              h("td",null,h("button",{type:"button",className:"si-wl-research",disabled:!!busy,onClick:()=>research(symbol),"aria-label":"Research "+symbol},stockName(symbol))),
+              h("td",null,price>0?U(price):"—",stock?.date&&h("small",null,ht(stock.date))),
+              h("td",{className:change==null?"":$e(change)},change==null?"—":Ee(change)),
+              h("td",null,h("button",{type:"button",className:"si-wl-remove","aria-label":"Remove "+symbol,onClick:()=>removeStock(symbol)},"Remove"))
+            );
+          }))
+        ))
+      ),
+      notice&&h("div",{className:"si-wl-notice",role:"status"},notice.text,
+        notice.undo&&h("button",{type:"button",onClick:undoRemoval},"Undo"))
+    ),
+    h("dialog",{ref:modal,className:"si-wl-dialog","aria-labelledby":"si-wl-dialog-title",onClose:resetDialog},
+      dialog&&h("form",{onSubmit:dialog==="stocks"?addStocks:saveName},
+        h("header",{className:"si-wl-dialog-head"},
+          h("h3",{id:"si-wl-dialog-title"},dialog==="stocks"?"Add stocks to "+group.name:"New watchlist"),
+          h("button",{type:"button",className:"si-wl-close","aria-label":"Close",onClick:closeDialog},"×")
+        ),
+        dialog==="stocks" ? h(l.default.Fragment,null,
+          h("input",{ref:firstField,type:"search",className:"si-wl-input","aria-label":"Search stock symbol or company",placeholder:"Search stock symbol or company",value:query,
+            onChange:event=>setQuery(event.target.value)}),
+          h("div",{className:"si-wl-results","aria-label":"Stock search results"},
+            matches.length ? matches.map(symbol=>h("button",{
+              key:symbol,type:"button",className:"si-wl-result",disabled:saved.has(symbol),
+              "aria-pressed":saved.has(symbol)||selected.includes(symbol),onClick:()=>toggleStock(symbol),
+            },stockName(symbol),h("span",{className:"si-wl-choice"},saved.has(symbol)?"Saved":selected.includes(symbol)?"Selected":"+ Add")))
+              :h("p",{className:"si-wl-no-results"},"No matching stocks.")
+          ),
+          selected.length>0&&h("div",{className:"si-wl-selection","aria-label":"Stocks selected to add"},
+            selected.map(symbol=>h("button",{key:symbol,type:"button","aria-label":"Deselect "+symbol,onClick:()=>toggleStock(symbol)},symbol," ×")))
+        ) : h(l.default.Fragment,null,
+          h("label",{className:"si-wl-label"},"List name",h("input",{
+            ref:firstField,value:name,onChange:event=>setName(event.target.value),required:true,maxLength:32,
+            placeholder:"e.g. Long-term ideas",className:"si-wl-input","aria-invalid":duplicate||undefined,
+          })),
+          duplicate&&h("p",{className:"si-wl-error",role:"status"},"You already have a list with that name.")
+        ),
+        h("footer",{className:"si-wl-dialog-foot"},
+          action("Cancel",closeDialog),
+          h("button",{type:"submit",className:"si-wl-action si-wl-primary",disabled:dialog==="stocks"?!selected.length:!cleanName||duplicate},
+            dialog==="stocks"?(selected.length?"Add "+selected.length+" "+(selected.length===1?"stock":"stocks"):"Add stocks"):
+              "Create watchlist")
+        )
+      )
+    )
+  );
 }
 
-function NseDailyHistory({symbol}) {
-  const stock = nseCatalogue[symbol];
-  const [rows,setRows] = l.useState(null);
-  const [error,setError] = l.useState("");
-  const [attempt,setAttempt] = l.useState(0);
-  const [through,setThrough] = l.useState(stock?.date || "");
-  const [page,setPage] = l.useState(0);
-  l.useEffect(()=>{
-    let current = true;
-    if (stock?.available) loadNseArchive(symbol).then(
-      result=>{if(current) setRows(result)},
-      failure=>{if(current) setError(failure.message)}
-    );
-    return ()=>{current=false};
-  },[symbol,stock,attempt]);
-  if (!stock?.available) return stockMessage("No Yahoo Finance daily history is available for this stock.");
-  if (error) return l.default.createElement(l.default.Fragment,null,stockMessage(error),
-    l.default.createElement(z,{onClick:()=>{setError("");setAttempt(attempt+1)}},"Retry"));
-  if (!rows) return stockMessage("Loading daily history…");
-  const from = rows[0].date;
-  const until = rows.at(-1).date;
-  let take = rows.findIndex(bar=>bar.date>through);
-  if (take<0) take=rows.length;
-  const size=40;
-  const end=Math.max(0,take-page*size);
-  const visible=rows.slice(Math.max(0,end-size),end).reverse();
-  const cell="px-6 py-3 f-mono text-sm text-right whitespace-nowrap";
-  let coverage = stock.listingQueried ? "" : " The listing-date backfill is still in progress.";
-  if (stock.listingQueried && stock.listed && from>stock.listed) {
-    coverage = " Available price history starts after the NSE listing date.";
-  }
-  return l.default.createElement(l.default.Fragment,null,
-    l.default.createElement(ne,{className:"p-6 md:p-8 mb-5"},
-      l.default.createElement("div",{className:"flex flex-wrap items-center justify-between gap-4 mb-4"},
-        l.default.createElement("div",null,
-          l.default.createElement("p",{className:"f-head text-white font-semibold"},stock.name),
-          l.default.createElement("p",{className:"text-white/60 text-sm mt-1"},
-            "NSE close · Yahoo Finance history · ",rows.length.toLocaleString("en-IN")," daily bars · ",ht(from)," – ",ht(until)),
-          stock.listed && l.default.createElement("p",{className:"text-white/60 text-sm mt-1"},
-            "NSE listing ",ht(stock.listed),".",coverage)),
-        l.default.createElement("label",{className:"text-sm text-white/65"},
-          "Show through ",l.default.createElement("input",{type:"date",value:through,min:from,max:until,
-            onChange:event=>{setThrough(event.target.value||until);setPage(0)},
-            className:"rounded-lg bg-white/5 border border-white/15 p-2 ml-2"}))),
-      end>0 && l.default.createElement(nn,{bars:rows.slice(Math.max(0,end-90),end),height:360})),
-    l.default.createElement(ne,{className:"overflow-x-auto si-scroll"},
-      l.default.createElement("table",{className:"w-full min-w-[650px]"},
-        l.default.createElement("thead",null,l.default.createElement("tr",null,
-          ["Date","Open","High","Low","Close","Volume"].map((name,index)=>l.default.createElement(G,{key:name,right:index>0},name)))),
-        l.default.createElement("tbody",null,visible.map(bar=>l.default.createElement("tr",{key:bar.date,className:"border-t border-white/[0.06]"},
-          l.default.createElement("td",{className:"px-6 py-3 text-sm whitespace-nowrap"},ht(bar.date)),
-          [bar.o,bar.h,bar.l,bar.c].map((value,index)=>l.default.createElement("td",{key:index,className:cell},U(value))),
-          l.default.createElement("td",{className:cell},bar.v.toLocaleString("en-IN"))))))),
-    l.default.createElement("div",{className:"flex items-center justify-end gap-3 mt-4"},
-      l.default.createElement(z,{variant:"ghost",disabled:page===0,onClick:()=>setPage(page-1)},"Newer"),
-      l.default.createElement(z,{variant:"ghost",disabled:end<=size,onClick:()=>setPage(page+1)},"Older")));
+function Eh(props) {
+  return nseCatalogue ? l.default.createElement(PersonalWatchlists,props) : l.default.createElement(CoreWatchlist,props);
 }
 
 function NseAccount(props) {
@@ -1033,7 +1195,7 @@ function NseAccount(props) {
     l.default.createElement(z,{variant:"ghost",onClick:props.onLogout},"Log out"));
 }
 
-function Oh({txns:e,compact:t}){return e.length?l.default.createElement(ne,{className:`overflow-x-auto si-scroll ${t?"":"max-h-[460px] overflow-y-auto"}`},l.default.createElement("table",{className:"w-full min-w-[820px]"},l.default.createElement("thead",{className:"sticky top-0 bg-white/[0.035]"},l.default.createElement("tr",{className:"border-b border-white/10"},l.default.createElement(G,null,"Date"),l.default.createElement(G,null,"Stock"),l.default.createElement(G,null,"Side"),l.default.createElement(G,{right:!0},"Qty"),l.default.createElement(G,{right:!0},"Price"),l.default.createElement(G,{right:!0},"Fee"),l.default.createElement(G,{right:!0},"Realized P&L"),l.default.createElement(G,{right:!0},"Cash after"))),l.default.createElement("tbody",null,e.map(a=>l.default.createElement("tr",{key:a.id,className:"border-b border-white/[0.06] last:border-0"},l.default.createElement("td",{className:"py-4 px-6 f-mono text-white/60 whitespace-nowrap"},ht(a.date)),l.default.createElement("td",{className:"px-6 f-mono font-bold text-white"},a.s),l.default.createElement("td",{className:"px-6"},l.default.createElement("span",{className:`f-head text-[11px] font-bold px-3 py-1.5 rounded-full ${a.side==="BUY"?"bg-emerald-400/15 text-emerald-300":"bg-purple-400/15 text-purple-300"}`},a.side)),l.default.createElement("td",{className:"text-right px-6 f-mono"},a.qty),l.default.createElement("td",{className:"text-right px-6 f-mono"},U(a.price)),l.default.createElement("td",{className:"text-right px-6 f-mono text-white/50"},U(a.fee??0)),l.default.createElement("td",{className:`text-right px-6 f-mono font-semibold ${a.pnl==null?"text-white/35":$e(a.pnl)}`},a.pnl==null?"\u2014":rt(a.pnl)),l.default.createElement("td",{className:"text-right px-6 f-mono"},a.cashAfter==null?"\u2014":U(a.cashAfter))))))):l.default.createElement(ne,{className:"p-10 text-center text-white/50"},l.default.createElement(Fa,{className:"mx-auto mb-3 text-white/70",size:34}),"No transactions yet \u2014 your orders will appear here.")}var Uh=[{d:"Jun 2024",tag:"Volatility",t:"Election-results day: Nifty 50 posts one of its steepest one-day drops in years, then regains the losses within weeks",l:"Event-day panic selling often locks in losses."},{d:"Jul 2024",tag:"Tax",t:"Union Budget lifts long-term capital gains tax on equity to 12.5% and short-term to 20%",l:"Always compare returns after tax and fees."},{d:"Sep 2024",tag:"Milestone",t:"Nifty 50 crosses the 26,000 mark for the first time",l:"Record highs are not buy or sell signals by themselves."},{d:"Sep 2024",tag:"Regulation",t:"SEBI study finds roughly 9 in 10 individual F&O traders lost money over three years; tighter derivative rules follow",l:"Beginners should learn cash-market basics first."},{d:"Oct 2024",tag:"Flows",t:"Foreign portfolio investors pull out a record amount in a single month; markets correct from their highs",l:"Big-money flows can move prices regardless of fundamentals."},{d:"Feb 2025",tag:"Rates",t:"RBI trims the repo rate by 25 bps to 6.25% \u2014 its first cut in nearly five years",l:"Interest rates affect bank stocks and valuations broadly."},{d:"Oct 2025",tag:"Safety",t:"SEBI's '@valid' UPI handles and 'SEBI Check' tool go live for safer payments to registered intermediaries",l:"Pay brokers only via verified @valid UPI IDs."}],Bc=["Promises 'guaranteed', 'fixed' or 'risk-free' high returns","Tips arrive through WhatsApp / Telegram groups or social-media 'gurus'","Adviser can't show a SEBI registration number you can verify","Pressure to act now \u2014 'limited slots', 'last chance today'","Asks for OTP, password, demat login or a screen-sharing app","Payment to a personal account / UPI ID that doesn't end in @valid","Fake trading app, 'institutional account' or guaranteed IPO allotment","Tiny, little-known stock hyped as the next multibagger (pump & dump)"];function zh({sym:e,setSym:t,idx:a,go:r}){let[o,n]=(0,l.useState)([]),[s,u]=(0,l.useState)("watch"),i={watch:nseCatalogue?"NSE stock catalogue":"NSE watchlist",research:Y[e].name,archive:"Daily price history",news:"Headlines",scam:"Scam red-flag checklist"},f=Y[e],m=ke[e],g=_[e][a],h=_[e][Math.max(Y[e].first||0,a-1)],v=Math.max(Y[e].first||0,a-89),x=o.length,w=x===0?["No red flags ticked","bg-white/[0.06] text-white/80"]:x<=2?["Caution \u2014 verify before acting","bg-amber-400/15 text-amber-200"]:["Likely a scam \u2014 stop & report","bg-rose-500/15 text-rose-300"];return l.default.createElement(l.default.Fragment,null,l.default.createElement(ea,{ghost:"Market",eyebrow:`Market hub \xB7 ${ht(de[a])}`,title:i[s],right:(s==="research"||s==="archive")&&l.default.createElement(Fu,{sym:e,setSym:t})},l.default.createElement(Du,{value:s,onChange:u,tabs:[["watch","Watchlist",la],["research","Research",Ua],...(nseCatalogue?[["archive","Daily history",Ua]]:[]),["news","Headlines",sa],["scam","Scam check",nt]]}),s==="watch"&&l.default.createElement(Eh,{idx:a,setSym:async y=>{if(await t(y)){u("research");return true}return false},go:r}),s==="research"&&(g.c==null?stockMessage("No history for this stock yet on the replay date. Advance the replay from Trade."):l.default.createElement(l.default.Fragment,null,l.default.createElement(ne,{className:"p-6 md:p-8 mb-5"},l.default.createElement("div",{className:"flex flex-wrap items-center gap-x-6 gap-y-3 mb-5"},l.default.createElement("div",{className:"f-mono text-4xl font-extrabold text-white"},U(g.c)),l.default.createElement("div",{className:`f-mono text-lg font-semibold ${$e(g.c-h.c)}`},rt(g.c-h.c)," (",Ee(g.c/h.c-1),")"),l.default.createElement(Bu,{v:m.rsi[a]}),l.default.createElement("span",{className:"f-head font-semibold text-[11px] tracking-wider uppercase border border-pink-400/30 bg-pink-400/10 text-pink-200 rounded-full px-3 py-1.5"},"SMA-20 ",(m.sma20[a]==null?"unavailable":m.sma20[a].toFixed(1))," \xB7 price ",g.c>m.sma20[a]?"above":"below"),l.default.createElement("span",{className:"f-mono text-xs text-white/50 ml-auto"},f.sector)),l.default.createElement(nn,{bars:_[e].slice(v,a+1),smaVals:m.sma20.slice(v,a+1),height:360}),l.default.createElement("div",{className:"f-mono text-[10px] tracking-wider text-white/35 mt-3"},"Daily OHLCV for NSE-listed stocks via Yahoo Finance, for learning \u2014 may contain errors.")),l.default.createElement("div",{className:"grid sm:grid-cols-2 lg:grid-cols-4 gap-4"},l.default.createElement(We,{label:"P/E ratio",value:f.pe==null?"n/a":f.pe.toFixed(1)+"\xD7",sub:"Price \xF7 earnings per share. Compare within the same sector."}),l.default.createElement(We,{label:"Return on equity",value:f.roe==null?"n/a":f.roe.toFixed(1)+"%",sub:"Profit generated per \u20B9100 of shareholder money."}),l.default.createElement(We,{label:"Debt / Equity",value:f.de==null?"n/a":f.de.toFixed(2),sub:f.de==null?"Banks borrow by design \u2014 look at capital adequacy instead.":f.de<.5?"Low leverage.":"Moderate leverage \u2014 check interest cover."}),l.default.createElement(We,{label:"Source & date",value:l.default.createElement(vr,{size:28,className:"text-white/35"}),sub:fh+". Verify current figures in the latest annual report."})))),s==="archive"&&l.default.createElement(NseDailyHistory,{symbol:e,key:e}),s==="news"&&l.default.createElement(HeadlineFeed,null),s==="scam"&&l.default.createElement("div",{className:"max-w-3xl"},l.default.createElement(ne,{className:"p-6 md:p-8"},l.default.createElement("p",{className:"text-white/60 mb-4"},'Got an "investment opportunity"? Tick everything that applies.'),Bc.map((y,p)=>{let d=o.includes(p);return l.default.createElement("button",{key:p,onClick:()=>n(d?o.filter(c=>c!==p):[...o,p]),className:`w-full text-left flex gap-3 items-start py-3 px-2 text-sm border-b border-white/[0.06] ${d?"text-rose-300 bg-rose-500/10":"text-white/80 hover:bg-white/[0.03]"}`},d?l.default.createElement(Xe,{size:19,className:"text-rose-400 shrink-0"}):l.default.createElement(xr,{size:19,className:"text-white/70 shrink-0"}),y)}),l.default.createElement("div",{className:`mt-5 px-5 py-3.5 rounded-full f-head font-bold text-xs tracking-wider uppercase flex items-center gap-2 ${w[1]}`},l.default.createElement(nt,{size:17}),x,"/8 \xB7 ",w[0]),l.default.createElement("p",{className:"text-xs text-white/50 mt-4 leading-relaxed"},"Verify advisers on SEBI's website, pay only to ",l.default.createElement("b",null,"@valid")," UPI IDs (check with SEBI Check), never share OTPs. Report fraud on the 1930 helpline / cybercrime.gov.in or via SEBI SCORES.")))))}
+function Oh({txns:e,compact:t}){return e.length?l.default.createElement(ne,{className:`overflow-x-auto si-scroll ${t?"":"max-h-[460px] overflow-y-auto"}`},l.default.createElement("table",{className:"w-full min-w-[820px]"},l.default.createElement("thead",{className:"sticky top-0 bg-white/[0.035]"},l.default.createElement("tr",{className:"border-b border-white/10"},l.default.createElement(G,null,"Date"),l.default.createElement(G,null,"Stock"),l.default.createElement(G,null,"Side"),l.default.createElement(G,{right:!0},"Qty"),l.default.createElement(G,{right:!0},"Price"),l.default.createElement(G,{right:!0},"Fee"),l.default.createElement(G,{right:!0},"Realized P&L"),l.default.createElement(G,{right:!0},"Cash after"))),l.default.createElement("tbody",null,e.map(a=>l.default.createElement("tr",{key:a.id,className:"border-b border-white/[0.06] last:border-0"},l.default.createElement("td",{className:"py-4 px-6 f-mono text-white/60 whitespace-nowrap"},ht(a.date)),l.default.createElement("td",{className:"px-6 f-mono font-bold text-white"},a.s),l.default.createElement("td",{className:"px-6"},l.default.createElement("span",{className:`f-head text-[11px] font-bold px-3 py-1.5 rounded-full ${a.side==="BUY"?"bg-emerald-400/15 text-emerald-300":"bg-purple-400/15 text-purple-300"}`},a.side)),l.default.createElement("td",{className:"text-right px-6 f-mono"},a.qty),l.default.createElement("td",{className:"text-right px-6 f-mono"},U(a.price)),l.default.createElement("td",{className:"text-right px-6 f-mono text-white/50"},U(a.fee??0)),l.default.createElement("td",{className:`text-right px-6 f-mono font-semibold ${a.pnl==null?"text-white/35":$e(a.pnl)}`},a.pnl==null?"\u2014":rt(a.pnl)),l.default.createElement("td",{className:"text-right px-6 f-mono"},a.cashAfter==null?"\u2014":U(a.cashAfter))))))):l.default.createElement(ne,{className:"p-10 text-center text-white/50"},l.default.createElement(Fa,{className:"mx-auto mb-3 text-white/70",size:34}),"No transactions yet \u2014 your orders will appear here.")}var Uh=[{d:"Jun 2024",tag:"Volatility",t:"Election-results day: Nifty 50 posts one of its steepest one-day drops in years, then regains the losses within weeks",l:"Event-day panic selling often locks in losses."},{d:"Jul 2024",tag:"Tax",t:"Union Budget lifts long-term capital gains tax on equity to 12.5% and short-term to 20%",l:"Always compare returns after tax and fees."},{d:"Sep 2024",tag:"Milestone",t:"Nifty 50 crosses the 26,000 mark for the first time",l:"Record highs are not buy or sell signals by themselves."},{d:"Sep 2024",tag:"Regulation",t:"SEBI study finds roughly 9 in 10 individual F&O traders lost money over three years; tighter derivative rules follow",l:"Beginners should learn cash-market basics first."},{d:"Oct 2024",tag:"Flows",t:"Foreign portfolio investors pull out a record amount in a single month; markets correct from their highs",l:"Big-money flows can move prices regardless of fundamentals."},{d:"Feb 2025",tag:"Rates",t:"RBI trims the repo rate by 25 bps to 6.25% \u2014 its first cut in nearly five years",l:"Interest rates affect bank stocks and valuations broadly."},{d:"Oct 2025",tag:"Safety",t:"SEBI's '@valid' UPI handles and 'SEBI Check' tool go live for safer payments to registered intermediaries",l:"Pay brokers only via verified @valid UPI IDs."}],Bc=["Promises 'guaranteed', 'fixed' or 'risk-free' high returns","Tips arrive through WhatsApp / Telegram groups or social-media 'gurus'","Adviser can't show a SEBI registration number you can verify","Pressure to act now \u2014 'limited slots', 'last chance today'","Asks for OTP, password, demat login or a screen-sharing app","Payment to a personal account / UPI ID that doesn't end in @valid","Fake trading app, 'institutional account' or guaranteed IPO allotment","Tiny, little-known stock hyped as the next multibagger (pump & dump)"];function zh({sym:e,setSym:t,idx:a,go:r,owner}){let[o,n]=(0,l.useState)([]),[s,u]=(0,l.useState)("watch"),i={watch:"Watchlists",research:Y[e].name,news:"Headlines",scam:"Scam red-flag checklist"},f=Y[e],m=ke[e],g=_[e][a],h=_[e][Math.max(Y[e].first||0,a-1)],v=Math.max(Y[e].first||0,a-89),x=o.length,w=x===0?["No red flags ticked","bg-white/[0.06] text-white/80"]:x<=2?["Caution \u2014 verify before acting","bg-amber-400/15 text-amber-200"]:["Likely a scam \u2014 stop & report","bg-rose-500/15 text-rose-300"];return l.default.createElement(l.default.Fragment,null,l.default.createElement(ea,{ghost:"Market",eyebrow:`Market hub \xB7 ${ht(de[a])}`,title:i[s],right:s==="research"&&l.default.createElement(Fu,{sym:e,setSym:t})},l.default.createElement(Du,{value:s,onChange:u,tabs:[["watch","Watchlist",la],["research","Research",Ua],["news","Headlines",sa],["scam","Scam check",nt]]}),s==="watch"&&l.default.createElement(Eh,{owner,idx:a,setSym:async y=>{if(await t(y)){u("research");return true}return false},go:r}),s==="research"&&(g.c==null?stockMessage("No history for this stock yet on the replay date. Advance the replay from Trade."):l.default.createElement(l.default.Fragment,null,l.default.createElement(ne,{className:"p-6 md:p-8 mb-5"},l.default.createElement("div",{className:"flex flex-wrap items-center gap-x-6 gap-y-3 mb-5"},l.default.createElement("div",{className:"f-mono text-4xl font-extrabold text-white"},U(g.c)),l.default.createElement("div",{className:`f-mono text-lg font-semibold ${$e(g.c-h.c)}`},rt(g.c-h.c)," (",Ee(g.c/h.c-1),")"),l.default.createElement(Bu,{v:m.rsi[a]}),l.default.createElement("span",{className:"f-head font-semibold text-[11px] tracking-wider uppercase border border-pink-400/30 bg-pink-400/10 text-pink-200 rounded-full px-3 py-1.5"},"SMA-20 ",(m.sma20[a]==null?"unavailable":m.sma20[a].toFixed(1))," \xB7 price ",g.c>m.sma20[a]?"above":"below"),l.default.createElement("span",{className:"f-mono text-xs text-white/50 ml-auto"},f.sector)),l.default.createElement(nn,{bars:_[e].slice(v,a+1),smaVals:m.sma20.slice(v,a+1),height:360}),l.default.createElement("div",{className:"f-mono text-[10px] tracking-wider text-white/35 mt-3"},"Daily OHLCV for NSE-listed stocks via Yahoo Finance, for learning \u2014 may contain errors.")),l.default.createElement("div",{className:"grid sm:grid-cols-2 lg:grid-cols-4 gap-4"},l.default.createElement(We,{label:"P/E ratio",value:f.pe==null?"n/a":f.pe.toFixed(1)+"\xD7",sub:"Price \xF7 earnings per share. Compare within the same sector."}),l.default.createElement(We,{label:"Return on equity",value:f.roe==null?"n/a":f.roe.toFixed(1)+"%",sub:"Profit generated per \u20B9100 of shareholder money."}),l.default.createElement(We,{label:"Debt / Equity",value:f.de==null?"n/a":f.de.toFixed(2),sub:f.de==null?"Banks borrow by design \u2014 look at capital adequacy instead.":f.de<.5?"Low leverage.":"Moderate leverage \u2014 check interest cover."}),l.default.createElement(We,{label:"Source & date",value:l.default.createElement(vr,{size:28,className:"text-white/35"}),sub:fh+". Verify current figures in the latest annual report."})))),s==="news"&&l.default.createElement(HeadlineFeed,null),s==="scam"&&l.default.createElement("div",{className:"max-w-3xl"},l.default.createElement(ne,{className:"p-6 md:p-8"},l.default.createElement("p",{className:"text-white/60 mb-4"},'Got an "investment opportunity"? Tick everything that applies.'),Bc.map((y,p)=>{let d=o.includes(p);return l.default.createElement("button",{key:p,onClick:()=>n(d?o.filter(c=>c!==p):[...o,p]),className:`w-full text-left flex gap-3 items-start py-3 px-2 text-sm border-b border-white/[0.06] ${d?"text-rose-300 bg-rose-500/10":"text-white/80 hover:bg-white/[0.03]"}`},d?l.default.createElement(Xe,{size:19,className:"text-rose-400 shrink-0"}):l.default.createElement(xr,{size:19,className:"text-white/70 shrink-0"}),y)}),l.default.createElement("div",{className:`mt-5 px-5 py-3.5 rounded-full f-head font-bold text-xs tracking-wider uppercase flex items-center gap-2 ${w[1]}`},l.default.createElement(nt,{size:17}),x,"/8 \xB7 ",w[0]),l.default.createElement("p",{className:"text-xs text-white/50 mt-4 leading-relaxed"},"Verify advisers on SEBI's website, pay only to ",l.default.createElement("b",null,"@valid")," UPI IDs (check with SEBI Check), never share OTPs. Report fraud on the 1930 helpline / cybercrime.gov.in or via SEBI SCORES.")))))}
 function qh(props) {
   const stock = Y[props.sym];
   if ((stock.last ?? Mt - 1) - (stock.first || 0) < 50) {
@@ -1236,7 +1398,7 @@ ${kc(x,u.current)}`,anim:!0}])}finally{o(!1)}},scan:async v=>{v.trim()&&(a(x=>[.
     }
     return {};
   }
-  let p=(0,l.useCallback)(()=>r(N=>N.idx>=Mt-1?N:{...N,idx:N.idx+1,equity:[...N.equity,Mc(N,N.idx+1)]}),[]);(0,l.useEffect)(()=>{if(!m)return;let N=setInterval(p,650);return()=>clearInterval(N)},[m,p]),(0,l.useEffect)(()=>{a.idx>=Mt-1&&g(!1)},[a.idx]);let d=N=>{n(N),window.scrollTo({top:0,behavior:"smooth"})},c=()=>{g(!1),r(N=>({...ln(),lessons:N.lessons}))},L=a.idx,S=Object.entries(a.holdings).filter(([,N])=>N.qty>0).map(([N,k])=>{let T=_[N][L].c;return{s:N,qty:k.qty,avg:k.avg,p:T,val:T*k.qty,pnl:(T-k.avg)*k.qty,pnlPct:T/k.avg-1}}),P=a.cash+S.reduce((N,k)=>N+k.val,0),b=a.txns.reduce((N,k)=>N+(k.pnl||0),0),M=(N,k,T)=>{let J=F(N,k,T);return y(J),J},F=(N,k,T)=>{if(!hasReplayPrice(k,L))return{ok:!1,msg:"No daily price on the replay date."};let J=_[k][L].c,Pe=a.holdings[k]||{qty:0,avg:0};if(!Number.isInteger(T)||T<=0)return{ok:!1,msg:"Enter a whole-number quantity above 0."};let {fee,total}=paperOrderAmounts(N,J,T),Eu={id:Date.now()+Math.random(),date:de[L],s:k,side:N,qty:T,price:J,fee};if(N==="BUY"){let Pa=total,remainingCash=Math.round((a.cash-Pa)*100)/100;return Pa>a.cash?{ok:!1,msg:`Insufficient virtual cash \u2014 need ${U(Pa)}, have ${U(a.cash)}.`}:(r({...a,cash:remainingCash,holdings:{...a.holdings,[k]:{qty:Pe.qty+T,avg:(Pe.qty*Pe.avg+Pa)/(Pe.qty+T)}},txns:[{...Eu,pnl:null,cashAfter:remainingCash},...a.txns]}),{ok:!0,msg:`\u2713 Bought ${T} ${k} @ ${U(J)} \xB7 total ${U(Pa)} incl. fee.`})}if(T>Pe.qty)return{ok:!1,msg:`You only hold ${Pe.qty} ${k}. Short-selling isn't allowed here.`};let Ou=Math.round((total-Pe.avg*T)*100)/100,Uu=Pe.qty-T,sn={...a.holdings},zu=Math.round((a.cash+total)*100)/100;return Uu?sn[k]={qty:Uu,avg:Pe.avg}:delete sn[k],r({...a,cash:zu,holdings:sn,txns:[{...Eu,pnl:Ou,cashAfter:zu},...a.txns]}),{ok:!0,msg:`\u2713 Sold ${T} ${k} @ ${U(J)} \xB7 realized ${rt(Ou)}.`}},D=(0,l.useMemo)(()=>({sym:s,name:Y[s].name,date:de[L],price:_[s][L].c,rsi:ke[s].rsi[L]??null,sma20:ke[s].sma20[L]??null,f:{pe:Y[s].pe,roe:Y[s].roe,de:Y[s].de},forecast:h,total:P,cash:a.cash,realized:b,holdings:S.map(N=>({s:N.s,qty:N.qty,pnl:Math.round(N.pnl)})),activeTab:o}),[s,L,h,P,a.cash,b,S,o]),ee=N=>r(k=>({...k,lessons:k.lessons.includes(N)?k.lessons.filter(T=>T!==N):[...k.lessons,N]})),ka=(0,l.useCallback)(N=>v(N),[]),Mo=Oc(D),Ao=N=>{d(N),window.innerWidth<640&&f(!1)};return l.default.createElement("div",{className:"si-bg min-h-screen text-white"},l.default.createElement("header",{className:"fixed top-4 inset-x-0 z-40 px-4"},l.default.createElement("div",{className:"max-w-[1320px] mx-auto h-16 rounded-full si-glass border border-white/10 flex items-center gap-3 pl-5 pr-2.5"},l.default.createElement("button",{onClick:()=>d("overview")},l.default.createElement(Tc,null)),l.default.createElement("nav",{className:"hidden xl:flex gap-0.5 mx-auto"},bc.map(N=>l.default.createElement("button",{key:N.id,onClick:()=>d(N.id),className:`relative f-head text-[13px] font-semibold px-3.5 py-2 transition flex items-center gap-1.5 ${o===N.id?"text-white":"text-white/50 hover:text-white"}`},N.label,o===N.id&&l.default.createElement("span",{className:"absolute left-1/2 -translate-x-1/2 -bottom-1 w-8 h-[3px] rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400"})))),l.default.createElement("div",{className:"ml-auto xl:ml-0 flex items-center gap-2"},l.default.createElement("div",{className:"text-right hidden sm:block pr-2"},l.default.createElement("div",{className:"f-head text-[10px] tracking-[0.2em] text-white/45 font-semibold"},"CASH"),l.default.createElement(Rt,{v:a.cash,className:"f-mono font-bold text-white text-[15px] px-1"},U(a.cash))),l.default.createElement(z,{className:"!px-4 !py-2.5",onClick:()=>f(!i)},l.default.createElement(xt,{size:15}),l.default.createElement("span",{className:"hidden md:inline"},"Ask AI")),l.default.createElement("div",{className:"hidden md:grid w-10 h-10 rounded-full bg-white/10 place-items-center f-head font-bold"},displayName[0].toUpperCase()),l.default.createElement("button",{onClick:t,title:"Log out",className:"w-10 h-10 rounded-full grid place-items-center border border-white/15 hover:bg-white/10"},l.default.createElement(Cr,{size:16})))),l.default.createElement("div",{className:"xl:hidden max-w-[1320px] mx-auto mt-2 flex gap-1 overflow-x-auto si-scroll rounded-full si-glass border border-white/10 p-1"},bc.map(N=>l.default.createElement("button",{key:N.id,onClick:()=>d(N.id),className:`f-head text-xs font-semibold px-3.5 py-2 rounded-full whitespace-nowrap flex items-center gap-1.5 ${o===N.id?"bg-white text-[#120a1c]":"text-white/55"}`},l.default.createElement(N.icon,{size:14}),N.label)))),l.default.createElement("div",{className:"max-w-[1320px] mx-auto px-5 md:px-8 pt-28 xl:pt-28"},l.default.createElement("div",{className:"mt-12 xl:mt-0 rounded-full border border-white/10 bg-white/[0.03] flex items-center overflow-hidden"},l.default.createElement("div",{className:"pl-5 pr-4 py-3 border-r border-white/10 shrink-0 hidden md:block"},l.default.createElement(Tu,{compact:!0})),l.default.createElement("span",{className:"px-4 py-3 shrink-0 flex items-center gap-2 f-head text-[11px] tracking-[0.15em] font-bold border-r border-white/10 text-white/70"},l.default.createElement("span",{className:`w-2 h-2 rounded-full ${m?"bg-emerald-400 si-blink":"bg-fuchsia-400"}`}),m?"REPLAY \u25B6":ht(de[L]).toUpperCase()),l.default.createElement(Dc,{items:mt.map(N=>({s:N,p:_[N][L].c,ch:_[N][L].c/_[N][Math.max(0,L-1)].c-1}))}))),l.default.createElement("main",{className:"max-w-[1320px] mx-auto px-5 md:px-8 pt-16 pb-16 si-fade",key:o},o==="overview"&&l.default.createElement(Bh,{user:displayName,acct:a,rows:S,total:P,realized:b,idx:L,go:d}),o==="hub"&&l.default.createElement(zh,{sym:s,setSym:u,idx:L,go:d}),o==="lab"&&l.default.createElement(qh,{sym:s,setSym:u,onForecast:ka}),o==="trade"&&l.default.createElement(Vh,{sym:s,setSym:u,acct:a,playing:m,setPlaying:g,onOrder:M,onStep:p,onReset:c,onJump:jumpReplay,jumpVersion}),o==="portfolio"&&l.default.createElement($h,{acct:a,rows:S,total:P,realized:b,go:d,setSym:u,onReset:c,user:e}),o==="learn"&&l.default.createElement(jh,{done:a.lessons,toggle:ee,go:d}),o==="copilot"&&l.default.createElement(ea,{ghost:"Copilot",eyebrow:"SmartInvest AI",title:"Ask your AI assistant"},l.default.createElement(Hc,{chat:Mo,ctx:D,go:d}))),l.default.createElement("footer",{className:"text-center f-head text-[11px] tracking-[0.15em] text-white/30 pb-8 px-5"},"Educational simulator \xB7 NSE final close · Yahoo Finance history \xB7 not investment advice \xB7 signed in as ",displayName),!i&&o!=="copilot"&&l.default.createElement(qc,{onClick:()=>f(!0)}),i&&l.default.createElement("div",{className:"fixed inset-0 bg-black/50 z-40 sm:hidden",onClick:()=>f(!1)}),l.default.createElement(zc,{open:i,onClose:()=>f(!1),chat:Mo,ctx:D,go:Ao}),l.default.createElement(Ph,{items:x,dismiss:N=>w(k=>k.filter(T=>T.id!==N))}))}function ex() {
+  let p=(0,l.useCallback)(()=>r(N=>N.idx>=Mt-1?N:{...N,idx:N.idx+1,equity:[...N.equity,Mc(N,N.idx+1)]}),[]);(0,l.useEffect)(()=>{if(!m)return;let N=setInterval(p,650);return()=>clearInterval(N)},[m,p]),(0,l.useEffect)(()=>{a.idx>=Mt-1&&g(!1)},[a.idx]);let d=N=>{n(N),window.scrollTo({top:0,behavior:"smooth"})},c=()=>{g(!1),r(N=>({...ln(),lessons:N.lessons}))},L=a.idx,S=Object.entries(a.holdings).filter(([,N])=>N.qty>0).map(([N,k])=>{let T=_[N][L].c;return{s:N,qty:k.qty,avg:k.avg,p:T,val:T*k.qty,pnl:(T-k.avg)*k.qty,pnlPct:T/k.avg-1}}),P=a.cash+S.reduce((N,k)=>N+k.val,0),b=a.txns.reduce((N,k)=>N+(k.pnl||0),0),M=(N,k,T)=>{let J=F(N,k,T);return y(J),J},F=(N,k,T)=>{if(!hasReplayPrice(k,L))return{ok:!1,msg:"No daily price on the replay date."};let J=_[k][L].c,Pe=a.holdings[k]||{qty:0,avg:0};if(!Number.isInteger(T)||T<=0)return{ok:!1,msg:"Enter a whole-number quantity above 0."};let {fee,total}=paperOrderAmounts(N,J,T),Eu={id:Date.now()+Math.random(),date:de[L],s:k,side:N,qty:T,price:J,fee};if(N==="BUY"){let Pa=total,remainingCash=Math.round((a.cash-Pa)*100)/100;return Pa>a.cash?{ok:!1,msg:`Insufficient virtual cash \u2014 need ${U(Pa)}, have ${U(a.cash)}.`}:(r({...a,cash:remainingCash,holdings:{...a.holdings,[k]:{qty:Pe.qty+T,avg:(Pe.qty*Pe.avg+Pa)/(Pe.qty+T)}},txns:[{...Eu,pnl:null,cashAfter:remainingCash},...a.txns]}),{ok:!0,msg:`\u2713 Bought ${T} ${k} @ ${U(J)} \xB7 total ${U(Pa)} incl. fee.`})}if(T>Pe.qty)return{ok:!1,msg:`You only hold ${Pe.qty} ${k}. Short-selling isn't allowed here.`};let Ou=Math.round((total-Pe.avg*T)*100)/100,Uu=Pe.qty-T,sn={...a.holdings},zu=Math.round((a.cash+total)*100)/100;return Uu?sn[k]={qty:Uu,avg:Pe.avg}:delete sn[k],r({...a,cash:zu,holdings:sn,txns:[{...Eu,pnl:Ou,cashAfter:zu},...a.txns]}),{ok:!0,msg:`\u2713 Sold ${T} ${k} @ ${U(J)} \xB7 realized ${rt(Ou)}.`}},D=(0,l.useMemo)(()=>({sym:s,name:Y[s].name,date:de[L],price:_[s][L].c,rsi:ke[s].rsi[L]??null,sma20:ke[s].sma20[L]??null,f:{pe:Y[s].pe,roe:Y[s].roe,de:Y[s].de},forecast:h,total:P,cash:a.cash,realized:b,holdings:S.map(N=>({s:N.s,qty:N.qty,pnl:Math.round(N.pnl)})),activeTab:o}),[s,L,h,P,a.cash,b,S,o]),ee=N=>r(k=>({...k,lessons:k.lessons.includes(N)?k.lessons.filter(T=>T!==N):[...k.lessons,N]})),ka=(0,l.useCallback)(N=>v(N),[]),Mo=Oc(D),Ao=N=>{d(N),window.innerWidth<640&&f(!1)};return l.default.createElement("div",{className:"si-bg min-h-screen text-white"},l.default.createElement("header",{className:"fixed top-4 inset-x-0 z-40 px-4"},l.default.createElement("div",{className:"max-w-[1320px] mx-auto h-16 rounded-full si-glass border border-white/10 flex items-center gap-3 pl-5 pr-2.5"},l.default.createElement("button",{onClick:()=>d("overview")},l.default.createElement(Tc,null)),l.default.createElement("nav",{className:"hidden xl:flex gap-0.5 mx-auto"},bc.map(N=>l.default.createElement("button",{key:N.id,onClick:()=>d(N.id),className:`relative f-head text-[13px] font-semibold px-3.5 py-2 transition flex items-center gap-1.5 ${o===N.id?"text-white":"text-white/50 hover:text-white"}`},N.label,o===N.id&&l.default.createElement("span",{className:"absolute left-1/2 -translate-x-1/2 -bottom-1 w-8 h-[3px] rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400"})))),l.default.createElement("div",{className:"ml-auto xl:ml-0 flex items-center gap-2"},l.default.createElement("div",{className:"text-right hidden sm:block pr-2"},l.default.createElement("div",{className:"f-head text-[10px] tracking-[0.2em] text-white/45 font-semibold"},"CASH"),l.default.createElement(Rt,{v:a.cash,className:"f-mono font-bold text-white text-[15px] px-1"},U(a.cash))),l.default.createElement(z,{className:"!px-4 !py-2.5",onClick:()=>f(!i)},l.default.createElement(xt,{size:15}),l.default.createElement("span",{className:"hidden md:inline"},"Ask AI")),l.default.createElement("div",{className:"hidden md:grid w-10 h-10 rounded-full bg-white/10 place-items-center f-head font-bold"},displayName[0].toUpperCase()),l.default.createElement("button",{onClick:t,title:"Log out",className:"w-10 h-10 rounded-full grid place-items-center border border-white/15 hover:bg-white/10"},l.default.createElement(Cr,{size:16})))),l.default.createElement("div",{className:"xl:hidden max-w-[1320px] mx-auto mt-2 flex gap-1 overflow-x-auto si-scroll rounded-full si-glass border border-white/10 p-1"},bc.map(N=>l.default.createElement("button",{key:N.id,onClick:()=>d(N.id),className:`f-head text-xs font-semibold px-3.5 py-2 rounded-full whitespace-nowrap flex items-center gap-1.5 ${o===N.id?"bg-white text-[#120a1c]":"text-white/55"}`},l.default.createElement(N.icon,{size:14}),N.label)))),l.default.createElement("div",{className:"max-w-[1320px] mx-auto px-5 md:px-8 pt-28 xl:pt-28"},l.default.createElement("div",{className:"mt-12 xl:mt-0 rounded-full border border-white/10 bg-white/[0.03] flex items-center overflow-hidden"},l.default.createElement("div",{className:"pl-5 pr-4 py-3 border-r border-white/10 shrink-0 hidden md:block"},l.default.createElement(Tu,{compact:!0})),l.default.createElement("span",{className:"px-4 py-3 shrink-0 flex items-center gap-2 f-head text-[11px] tracking-[0.15em] font-bold border-r border-white/10 text-white/70"},l.default.createElement("span",{className:`w-2 h-2 rounded-full ${m?"bg-emerald-400 si-blink":"bg-fuchsia-400"}`}),m?"REPLAY \u25B6":ht(de[L]).toUpperCase()),l.default.createElement(Dc,{items:mt.map(N=>({s:N,p:_[N][L].c,ch:_[N][L].c/_[N][Math.max(0,L-1)].c-1}))}))),l.default.createElement("main",{className:"max-w-[1320px] mx-auto px-5 md:px-8 pt-16 pb-16 si-fade",key:o},o==="overview"&&l.default.createElement(Bh,{user:displayName,acct:a,rows:S,total:P,realized:b,idx:L,go:d}),o==="hub"&&l.default.createElement(zh,{sym:s,setSym:u,idx:L,go:d,owner:e}),o==="lab"&&l.default.createElement(qh,{sym:s,setSym:u,onForecast:ka}),o==="trade"&&l.default.createElement(Vh,{sym:s,setSym:u,acct:a,playing:m,setPlaying:g,onOrder:M,onStep:p,onReset:c,onJump:jumpReplay,jumpVersion}),o==="portfolio"&&l.default.createElement($h,{acct:a,rows:S,total:P,realized:b,go:d,setSym:u,onReset:c,user:e}),o==="learn"&&l.default.createElement(jh,{done:a.lessons,toggle:ee,go:d}),o==="copilot"&&l.default.createElement(ea,{ghost:"Copilot",eyebrow:"SmartInvest AI",title:"Ask your AI assistant"},l.default.createElement(Hc,{chat:Mo,ctx:D,go:d}))),l.default.createElement("footer",{className:"text-center f-head text-[11px] tracking-[0.15em] text-white/30 pb-8 px-5"},"Educational simulator \xB7 NSE final close · Yahoo Finance history \xB7 not investment advice \xB7 signed in as ",displayName),!i&&o!=="copilot"&&l.default.createElement(qc,{onClick:()=>f(!0)}),i&&l.default.createElement("div",{className:"fixed inset-0 bg-black/50 z-40 sm:hidden",onClick:()=>f(!1)}),l.default.createElement(zc,{open:i,onClose:()=>f(!1),chat:Mo,ctx:D,go:Ao}),l.default.createElement(Ph,{items:x,dismiss:N=>w(k=>k.filter(T=>T.id!==N))}))}function ex() {
   const [localUser,setLocalUser] = l.useState(()=>Be.get("si_session",null));
   const [form,setForm] = l.useState(null);
   const social = useGoogleAuth();
