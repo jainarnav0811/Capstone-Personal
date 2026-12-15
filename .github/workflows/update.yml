@@ -2,8 +2,8 @@ name: Update SmartInvest
 
 on:
   schedule:
-    - cron: '0 16 * * 1-5'
-      timezone: 'Asia/Kolkata'
+    - cron: '30 10 * * 1-5' # 4:00 p.m. IST
+    - cron: '55 11,13,16 * * 1-5' # Recovery checks at 5:25, 7:25 and 10:25 p.m. IST
   workflow_dispatch: {}           # lets you run it by hand from the Actions tab
   workflow_run:
     workflows: ["Sync expanded NSE data"]
@@ -19,12 +19,16 @@ on:
       - 'previews/order-ticket.html'
       - 'sync_yf.py'
       - 'nse_final.py'
+      - 'verify_nse_publish.py'
       - 'requirements-nse.txt'
 
 permissions:
   contents: write
   pages: write
   id-token: write
+
+env:
+  SMARTINVEST_PAGES_URL: https://jainarnav0811.github.io/Capstone-Personal/
 
 jobs:
   update:
@@ -37,12 +41,14 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      published: ${{ steps.deployment.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: One-time move of data files into data/
+      - name: Move legacy root data into data/
         run: |
           if [ -f prices.json ] && [ ! -f data/prices.json ]; then
             mkdir -p data
@@ -53,15 +59,23 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check whether the scheduled close is already live
+        id: close-check
+        if: github.event_name == 'schedule'
+        run: python -u verify_nse_publish.py check
+
       - name: Install yfinance
+        if: steps.close-check.outputs.publish != 'false'
         run: python -m pip install -r requirements-nse.txt
 
       - name: Fetch latest prices
+        if: steps.close-check.outputs.publish != 'false'
         env:
           NSE_WAIT_FOR_FINAL: ${{ github.event_name == 'schedule' && '1' || '0' }}
-        run: python sync_yf.py
+        run: python -u sync_yf.py
 
       - name: Restore expanded NSE prices
+        if: steps.close-check.outputs.publish != 'false'
         uses: actions/cache/restore@v4
         with:
           path: .nse-cache
@@ -71,11 +85,13 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Build the page
+        if: steps.close-check.outputs.publish != 'false'
         env:
           SMARTINVEST_GOOGLE_AUTH: ${{ vars.SMARTINVEST_GOOGLE_AUTH }}
         run: python build_html.py --all-nse
 
       - name: Save confirmed daily prices
+        if: steps.close-check.outputs.publish != 'false'
         run: |
           git add data
           if ! git diff --cached --quiet; then
@@ -86,16 +102,23 @@ jobs:
           fi
 
       - uses: actions/configure-pages@v5
+        if: steps.close-check.outputs.publish != 'false'
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.close-check.outputs.publish != 'false'
         with:
           path: site
 
       - id: deployment
+        if: steps.close-check.outputs.publish != 'false'
         uses: actions/deploy-pages@v4
 
+      - name: Verify published NSE closing prices
+        if: steps.deployment.outcome == 'success'
+        run: python -u verify_nse_publish.py verify
+
   refresh-expanded-history:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' && needs.update.outputs.published == 'true'
     needs: update
     permissions:
       contents: read
