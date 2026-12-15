@@ -12,9 +12,9 @@ Open the repository in VS Code and run these commands in its terminal with Pytho
 
 ```powershell
 python -m pip install -r requirements-nse.txt
-python -u sync_all_nse.py
+python -u scripts/sync_all_nse.py
 ```
 
-For a quick check, run `python -u sync_all_nse.py --symbols YESBANK SUZLON`. For just the stock list, run `python sync_all_nse.py --catalogue-only`. The catalogue and downloaded histories are stored in `.nse-cache/`.
+For a quick check, run `python -u scripts/sync_all_nse.py --symbols YESBANK SUZLON`. For just the stock list, run `python scripts/sync_all_nse.py --catalogue-only`. The catalogue and downloaded histories are stored in `.nse-cache/`.
 
-To preview the combined site, run `python build_html.py --all-nse` then `python -m http.server --directory site`, and open `http://localhost:8000/`.
+To preview the combined site, run `python scripts/build_html.py --all-nse` then `python -m http.server --directory site`, and open `http://localhost:8000/`.
