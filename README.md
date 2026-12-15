@@ -1,4 +1,6 @@
-# Capstone-Personal
+# Capstone-Personal 
+See the [NSE data guide](docs/NSE_DATA.md) for how stock prices are synced.
+
 
 ## Google sign-in
 
