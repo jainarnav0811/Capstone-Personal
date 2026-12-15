@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 SNAPSHOT_FILE = Path("data/final-session.json")
 EXCHANGE_TIME = ZoneInfo("Asia/Kolkata")
-FINAL_CHECK_TIME = time(16)
+FINAL_CHECK_TIME = time(16, 30)
 # NSE capital-market holiday circular 71775.
 MARKET_HOLIDAYS = frozenset({
     "2026-01-26", "2026-03-03", "2026-03-26", "2026-03-31", "2026-04-03",

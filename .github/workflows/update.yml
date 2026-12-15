@@ -2,7 +2,7 @@ name: Update SmartInvest
 
 on:
   schedule:
-    - cron: '30 10 * * 1-5' # 4:00 p.m. IST
+    - cron: '0 11 * * 1-5' # 4:30 p.m. IST
     - cron: '55 11,13,16 * * 1-5' # Recovery checks at 5:25, 7:25 and 10:25 p.m. IST
   workflow_dispatch: {}           # lets you run it by hand from the Actions tab
   workflow_run:
