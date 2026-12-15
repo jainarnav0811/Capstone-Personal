@@ -69,7 +69,7 @@ if jumps: print("CHECK - one-day moves over 30% (real crash, or an unadjusted sp
 newer = {s: U[s]["first"] for s in order if U[s]["first"]}
 print("newer listings (data starts later):", {s: dates[i] for s, i in newer.items()} or "none")
 asof = fj.get("as_of"); label = "Yahoo Finance trailing figures" + (f" \u00b7 Snapshot {dt.date.fromisoformat(asof).strftime('%d %b %Y')}" if asof else "")
-t = Path("SmartInvest.template.html").read_text(encoding="utf-8")
+t = Path("app/SmartInvest.template.html").read_text(encoding="utf-8")
 dump = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=True).replace("<", "\\u003c")
 meta = {"fundLabel": label}
 if raw_auth := os.environ.get("SMARTINVEST_GOOGLE_AUTH", "").strip():
@@ -90,8 +90,8 @@ if args.all_nse:
     output = Path("site/index.html")
     catalogue = export_history(output.parent, prices, U, final)
     data_script += "window.SI_CATALOGUE=" + dump(catalogue) + ";"
-    order_desk = Path("previews/order-ticket.html")
-    published_order_desk = output.parent / order_desk
+    order_desk = Path("app/order-ticket.html")
+    published_order_desk = output.parent / "previews" / "order-ticket.html"
     published_order_desk.parent.mkdir(parents=True, exist_ok=True)
     published_order_desk.write_bytes(order_desk.read_bytes())
 t = t.replace("window.SI_PRICES=null;", data_script, 1)
