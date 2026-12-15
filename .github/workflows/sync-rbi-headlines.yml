@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/sync-rbi-headlines.yml"
-      - "sync_rbi_headlines.py"
+      - "scripts/sync_rbi_headlines.py"
 
 permissions:
   contents: write
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python sync_rbi_headlines.py > "$RUNNER_TEMP/rbi-news.json"
+          python scripts/sync_rbi_headlines.py > "$RUNNER_TEMP/rbi-news.json"
 
           branch=refs/heads/headlines-data
           previous=$(git ls-remote origin "$branch" | cut -f1)

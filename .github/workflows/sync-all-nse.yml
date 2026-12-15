@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/sync-all-nse.yml'
-      - 'sync_all_nse.py'
+      - 'scripts/sync_all_nse.py'
       - 'requirements-nse.txt'
       - 'data/nse-listings/**'
 
@@ -44,7 +44,7 @@ jobs:
             nse-data-v1-
 
       - name: Update NSE listings and Yahoo Finance daily prices
-        run: python -u sync_all_nse.py --max-minutes 25
+        run: python -u scripts/sync_all_nse.py --max-minutes 25
 
       - name: Save resumable data for the next run
         if: ${{ always() && !cancelled() && hashFiles('.nse-cache/catalogue.json') != '' }}
