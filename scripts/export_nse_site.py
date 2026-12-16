@@ -8,6 +8,12 @@ from sync_all_nse import CACHE, HISTORY, SYMBOL, load_history
 
 def export_history(site, original_prices, original_universe, final):
     final_date = final["date"]
+    previous_session = max(
+        (bar["date"] for bars in original_prices.values() for bar in bars if bar["date"] < final_date),
+        default=None,
+    )
+    sectors = json.loads(Path("data/heatmap-sectors.json").read_text(encoding="utf-8"))
+    heatmap_rows = []
     listing_path = CACHE / "catalogue.json"
     if not listing_path.is_file():
         raise SystemExit("The NSE sync cache is missing. Keep the last deployed site until data is available.")
@@ -39,6 +45,14 @@ def export_history(site, original_prices, original_universe, final):
         old.update((bar[0], bar) for bar in cached["bars"] if listing <= bar[0] < final_date)
         if final_date >= listing and (bar := final["bars"].get(symbol)):
             old[final_date] = [final_date, *bar]
+        if symbol in active:
+            close = old.get(final_date)
+            previous = old.get(previous_session)
+            sector = sectors.get(symbol) or original_universe.get(symbol, {}).get("sector") or "Sector unclassified"
+            heatmap_rows.append([
+                symbol, stock.get("name") or symbol, sector, close[4] if close else None,
+                previous[4] if previous else None, close[5] if close else None,
+            ])
         rows = [old[session] for session in sorted(old)]
         stock["checked"] = bool(cached["checked"])
         stock["listingQueried"] = bool(listing and cached.get("listed") == listing)
@@ -69,6 +83,11 @@ def export_history(site, original_prices, original_universe, final):
     }
     (site / "latest-close.json").write_text(
         json.dumps({"date": final_date, "stocks": latest_closes}, separators=(",", ":"), ensure_ascii=True),
+        encoding="ascii",
+    )
+    (site / "heatmap.json").write_text(
+        json.dumps({"date": final_date, "previous": previous_session, "stocks": heatmap_rows},
+                   separators=(",", ":"), ensure_ascii=True),
         encoding="ascii",
     )
     print(f"NSE: {len(active):,} active stocks, {available:,} with history, {bytes_written / 1e6:.1f} MB of per-stock data")

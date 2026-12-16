@@ -17,6 +17,8 @@ on:
       - 'scripts/export_nse_site.py'
       - 'app/SmartInvest.template.html'
       - 'app/order-ticket.html'
+      - 'app/heatmap.html'
+      - 'data/heatmap-sectors.json'
       - 'scripts/sync_yf.py'
       - 'scripts/nse_final.py'
       - 'scripts/verify_nse_publish.py'
