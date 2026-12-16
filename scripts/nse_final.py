@@ -23,9 +23,10 @@ MARKET_HOLIDAYS = frozenset({
 })
 EQUITY_SERIES = ("EQ", "BE", "BZ", "SM", "ST", "SZ")
 PRICE_FIELDS = ("OpnPric", "HghPric", "LwPric", "ClsPric")
+MIN_EQUITY_SYMBOLS = 1000
 
 
-def parse_report(payload, session):
+def _parse_report_rows(payload, session, validate_ohlc):
     with ZipFile(io.BytesIO(payload)) as archive:
         files = [name for name in archive.namelist() if name.lower().endswith(".csv")]
         if len(files) != 1:
@@ -39,22 +40,55 @@ def parse_report(payload, session):
             for row in reader:
                 if row["TradDt"] != session:
                     raise ValueError("The NSE report contains a different trading date.")
-                symbol, series = row["TckrSymb"], row["SctySrs"]
+                if validate_ohlc:
+                    symbol, series = row["TckrSymb"].strip().upper(), row["SctySrs"].strip().upper()
+                else:
+                    symbol, series = row["TckrSymb"], row["SctySrs"]
                 if not symbol or series not in EQUITY_SERIES:
+                    continue
+                if validate_ohlc and "FinInstrmTp" in reader.fieldnames and row["FinInstrmTp"] != "STK":
                     continue
                 prices = [float(row[field] or 0) for field in PRICE_FIELDS]
                 volume = int(row["TtlTradgVol"] or 0)
-                if volume > 0 and all(math.isfinite(price) and price > 0 for price in prices):
-                    candidates = by_symbol.setdefault(symbol, {})
-                    candidates[series] = [*prices, volume]
-    if len(by_symbol) < 1000:
+                if volume < 0 and validate_ohlc:
+                    raise ValueError(f"Invalid NSE volume for {symbol} on {session}.")
+                if volume <= 0:
+                    continue
+                if not all(math.isfinite(price) and price > 0 for price in prices):
+                    if validate_ohlc:
+                        raise ValueError(f"Invalid NSE prices for {symbol} on {session}.")
+                    continue
+                opening, high, low, close = prices
+                if validate_ohlc and not (low <= min(opening, close) <= max(opening, close) <= high):
+                    raise ValueError(f"Invalid NSE OHLC range for {symbol} on {session}.")
+                candidates = by_symbol.setdefault(symbol, {})
+                bar = [*prices, volume]
+                if validate_ohlc and series in candidates and candidates[series] != bar:
+                    raise ValueError(f"Conflicting NSE rows for {symbol}/{series} on {session}.")
+                candidates[series] = bar
+    if len(by_symbol) < MIN_EQUITY_SYMBOLS:
         raise ValueError("The NSE final report has too few traded equity symbols.")
+    return by_symbol
+
+
+def parse_report(payload, session):
+    by_symbol = _parse_report_rows(payload, session, validate_ohlc=False)
     bars = {symbol: next(rows[series] for series in EQUITY_SERIES if series in rows)
             for symbol, rows in by_symbol.items()}
     return {"date": session, "bars": bars}
 
 
-def fetch_report(day):
+def parse_report_by_series(payload, session):
+    by_symbol = _parse_report_rows(payload, session, validate_ohlc=True)
+    bars = {
+        (symbol, series): bar
+        for symbol, rows in by_symbol.items()
+        for series, bar in rows.items()
+    }
+    return {"date": session, "bars": bars}
+
+
+def _fetch_report(day, parser):
     session = day.isoformat()
     filename = f"BhavCopy_NSE_CM_0_0_0_{day:%Y%m%d}_F_0000.csv.zip"
     failures = []
@@ -63,7 +97,7 @@ def fetch_report(day):
         request = Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.nseindia.com/"})
         try:
             with urlopen(request, timeout=12) as response:
-                return parse_report(response.read(), session)
+                return parser(response.read(), session)
         except HTTPError as error:
             if error.code != 404:
                 failures.append(f"HTTP {error.code} from {host}")
@@ -72,6 +106,14 @@ def fetch_report(day):
     if failures:
         raise RuntimeError("; ".join(failures))
     return None
+
+
+def fetch_report(day):
+    return _fetch_report(day, parse_report)
+
+
+def fetch_report_by_series(day):
+    return _fetch_report(day, parse_report_by_series)
 
 
 def load_snapshot():

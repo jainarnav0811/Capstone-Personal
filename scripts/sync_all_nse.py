@@ -16,7 +16,7 @@ import re
 import time
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
-from nse_final import refresh_final_snapshot
+from nse_final import MARKET_HOLIDAYS, fetch_report_by_series, refresh_final_snapshot
 
 CACHE = Path(".nse-cache")
 HISTORY = CACHE / "history"
@@ -32,6 +32,7 @@ LISTINGS = (
 )
 SYMBOL = re.compile(r"[A-Z0-9][A-Z0-9&_.-]*")
 SEED_LISTINGS = Path(__file__).resolve().parents[1] / "data" / "nse-listings"
+BHAVCOPY_LOOKBACK_DAYS = 7
 
 
 def yahoo_tickers(symbol, board):
@@ -144,6 +145,46 @@ def get_bars(ticker, start, end):
     return bars
 
 
+def add_missing_bhavcopy_bars(bars, symbol, series, start, through, reports):
+    added = 0
+    has_session_report = has_matching_bar = False
+    for session, report in sorted(reports.items()):
+        session_date = date.fromisoformat(session)
+        if not start <= session_date < through:
+            continue
+        has_session_report = True
+        values = report.get((symbol, series))
+        if values is None:
+            continue
+        has_matching_bar = True
+        if session not in bars:
+            bars[session] = [session, *values]
+            added += 1
+    return added, has_session_report, has_matching_bar
+
+
+def report_bhavcopy_recovery(added_bars, added_symbols, no_matching_symbols, unavailable_reports):
+    lines = [
+        f"Official NSE bhavcopy added {added_bars} verified missing bars across "
+        f"{len(added_symbols)} symbols.",
+    ]
+    if no_matching_symbols:
+        lines.append(
+            f"No matching positive-volume NSE row in fetched sessions for "
+            f"{len(no_matching_symbols)} symbols: {', '.join(sorted(no_matching_symbols))}."
+        )
+    if unavailable_reports:
+        lines.append(
+            "NSE bhavcopy reports could not be verified and will be retried: "
+            + ", ".join(f"{session} ({error})" for session, error in sorted(unavailable_reports.items()))
+        )
+    print("\n".join(lines))
+    if summary := os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as stream:
+            stream.write("\n### Official NSE bhavcopy recovery\n\n")
+            stream.write("".join(f"- {line}\n" for line in lines))
+
+
 def report(catalogue, attempted, failures, unavailable, retry_symbols, unresolved_symbols, note):
     available = checked = backfilled = at_listing = 0
     for symbol in catalogue:
@@ -241,6 +282,32 @@ def main():
             ]
             yield symbol, listed, backfill, bars
 
+    jobs = list(islice(pending(), args.limit))
+    through_date = date.fromisoformat(through)
+    bhavcopy_start = {}
+    bhavcopy_days = set()
+    for job in jobs:
+        symbol, listed = job[:2]
+        recent_start = max(date.fromisoformat(listed), through_date - timedelta(days=BHAVCOPY_LOOKBACK_DAYS))
+        bhavcopy_start[symbol] = recent_start
+        day = recent_start
+        while day < through_date:
+            bhavcopy_days.add(day)
+            day += timedelta(days=1)
+
+    bhavcopy_reports = {}
+    bhavcopy_report_failures = {}
+    for day in sorted(bhavcopy_days):
+        try:
+            report_data = fetch_report_by_series(day)
+        except RuntimeError as error:
+            bhavcopy_report_failures[day.isoformat()] = str(error)
+        else:
+            if report_data:
+                bhavcopy_reports[day.isoformat()] = report_data["bars"]
+            elif day.weekday() < 5 and day.isoformat() not in MARKET_HOLIDAYS:
+                bhavcopy_report_failures[day.isoformat()] = "no official archive found on either NSE host"
+
     def download(job):
         symbol, listed, backfill, bars = job
         old = {bar[0]: bar for bar in bars if listed <= bar[0] < through}
@@ -250,6 +317,7 @@ def main():
         fresh = []
         ticker_symbols = yahoo_tickers(symbol, catalogue[symbol].get("board"))
         timezone_error = False
+        yahoo_error = None
         for ticker_symbol in ticker_symbols:
             try:
                 candidate_bars = get_bars(yf.Ticker(ticker_symbol), start, end)
@@ -259,19 +327,31 @@ def main():
                 timezone_error = True
                 continue
             except Exception as error:
-                return symbol, listed, None, False, error, False
+                yahoo_error = error
+                break
             candidate_bars = [
                 bar for bar in candidate_bars if listed <= bar[0] < through
             ]
             if len(candidate_bars) > len(fresh):
                 fresh = candidate_bars
         lookup_unresolved = not fresh and (timezone_error or len(ticker_symbols) > 1)
-        old.update((bar[0], bar) for bar in fresh if listed <= bar[0] < through)
+        if yahoo_error is None:
+            old.update((bar[0], bar) for bar in fresh if listed <= bar[0] < through)
+        bhavcopy_added, has_session_report, has_matching_bar = add_missing_bhavcopy_bars(
+            old,
+            symbol,
+            catalogue[symbol].get("series"),
+            bhavcopy_start[symbol],
+            through_date,
+            bhavcopy_reports,
+        )
         if bar := final["bars"].get(symbol):
             old[through] = [through, *bar]
-        return symbol, listed, sorted(old.values()), bool(fresh), None, lookup_unresolved
+        return (
+            symbol, listed, sorted(old.values()), bool(fresh), yahoo_error, lookup_unresolved,
+            bhavcopy_added, has_session_report, has_matching_bar,
+        )
 
-    jobs = islice(pending(), args.limit)
     attempted = 0
     failures = 0
     unavailable = 0
@@ -279,27 +359,59 @@ def main():
     failed_symbols = set()
     resolved_symbols = set()
     unresolved_symbols = set()
+    bhavcopy_added_bars = 0
+    bhavcopy_added_symbols = set()
+    bhavcopy_no_matching_symbols = set()
+
+    def save_bhavcopy_progress(symbol, listed, bars):
+        historical_bars = [bar for bar in bars if bar[0] < through]
+        if historical_bars:
+            snapshot = {
+                "checked": now.isoformat(timespec="seconds"),
+                "through": through,
+                "listed": listed,
+                "bars": historical_bars,
+            }
+            atomic_json(HISTORY / f"{symbol}.json.gz", snapshot, compressed=True)
+
     with ThreadPoolExecutor(args.workers) as pool:
-        while time.monotonic() < deadline and (batch := list(islice(jobs, args.workers))):
-            for symbol, listed, bars, has_fresh, error, lookup_unresolved in pool.map(download, batch):
+        jobs_iter = iter(jobs)
+        while time.monotonic() < deadline and (batch := list(islice(jobs_iter, args.workers))):
+            for (
+                symbol, listed, bars, has_fresh, error, lookup_unresolved,
+                added_bars, has_session_report, has_matching_bar,
+            ) in pool.map(download, batch):
                 attempted += 1
+                bhavcopy_added_bars += added_bars
+                if added_bars:
+                    bhavcopy_added_symbols.add(symbol)
+                if (error or lookup_unresolved) and has_session_report and not has_matching_bar:
+                    bhavcopy_no_matching_symbols.add(symbol)
                 if isinstance(error, YFRateLimitError):
                     print(f"{symbol}: Yahoo Finance rate limit")
                     rate_limited = True
                     failed_symbols.add(symbol)
+                    if added_bars:
+                        save_bhavcopy_progress(symbol, listed, bars)
                 elif error:
                     failures += 1
                     failed_symbols.add(symbol)
                     print(f"{symbol}: {error!s}")
+                    if added_bars:
+                        save_bhavcopy_progress(symbol, listed, bars)
                 else:
                     unavailable += not has_fresh
                     if lookup_unresolved:
                         unresolved_symbols.add(symbol)
-                        print(
-                            f"{symbol}: Yahoo returned no history for any of "
-                            f"{', '.join(yahoo_tickers(symbol, catalogue[symbol].get('board')))}; "
-                            "no Yahoo bars added; cached history left unchanged"
-                        )
+                        if added_bars:
+                            save_bhavcopy_progress(symbol, listed, bars)
+                            print(f"{symbol}: Yahoo remains unresolved; added {added_bars} verified NSE bhavcopy bar(s)")
+                        else:
+                            print(
+                                f"{symbol}: Yahoo returned no history for any of "
+                                f"{', '.join(yahoo_tickers(symbol, catalogue[symbol].get('board')))}; "
+                                "no Yahoo bars added; cached history left unchanged"
+                            )
                         continue
                     resolved_symbols.add(symbol)
                     snapshot = {"checked": now.isoformat(timespec="seconds"), "through": through, "listed": listed, "bars": bars}
@@ -317,6 +429,10 @@ def main():
     atomic_json(CACHE / "retry.json", sorted(retry_symbols))
     if rate_limited:
         report(catalogue, attempted, failures, unavailable, retry_symbols, unresolved_symbols, "Yahoo rate-limited the run. Saved progress will carry into the next scheduled run.")
+        report_bhavcopy_recovery(
+            bhavcopy_added_bars, bhavcopy_added_symbols, bhavcopy_no_matching_symbols,
+            bhavcopy_report_failures,
+        )
         return 2
     if time.monotonic() >= deadline:
         note = "The run reached its time budget. The next scheduled run will continue from the cache."
@@ -325,6 +441,10 @@ def main():
     else:
         note = f"Refresh target: {through} (IST). Individual tickers can have earlier last-traded dates."
     report(catalogue, attempted, failures, unavailable, retry_symbols, unresolved_symbols, note)
+    report_bhavcopy_recovery(
+        bhavcopy_added_bars, bhavcopy_added_symbols, bhavcopy_no_matching_symbols,
+        bhavcopy_report_failures,
+    )
     return int(bool(failed_symbols))
 
 
