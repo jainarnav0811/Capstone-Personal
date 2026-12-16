@@ -265,7 +265,7 @@ def main():
                         print(f"{symbol}: {len(bars):,} cached daily bars through {bars[-1][0]}")
                     else:
                         print(f"{symbol}: Yahoo returned no history")
-            if rate_limited or failures >= 5:
+            if rate_limited:
                 break
             time.sleep(0.4)
     retry_symbols.update(failed_symbols)

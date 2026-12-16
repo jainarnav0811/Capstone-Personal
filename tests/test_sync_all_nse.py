@@ -32,10 +32,9 @@ class SyncYahooPartialFailureTest(unittest.TestCase):
             with gzip.open(history / "FAIL.json.gz", "wt", encoding="utf-8") as stream:
                 json.dump(original_snapshot, stream)
 
-            catalogue = {
-                "FAIL": {"listed": "2025-01-01"},
-                "GOOD": {"listed": "2025-01-01"},
-            }
+            failed_symbols = ["FAIL", "FAIL2", "FAIL3", "FAIL4", "FAIL5"]
+            catalogue = {symbol: {"listed": "2025-01-01"} for symbol in failed_symbols}
+            catalogue["GOOD"] = {"listed": "2025-01-01"}
             yfinance = types.ModuleType("yfinance")
             yfinance.config = types.SimpleNamespace(debug=types.SimpleNamespace(hide_exceptions=True))
             yfinance.Ticker = lambda symbol: symbol
@@ -45,16 +44,14 @@ class SyncYahooPartialFailureTest(unittest.TestCase):
             exceptions.YFTzMissingError = type("YFTzMissingError", (Exception,), {})
             final_snapshot = {
                 "date": "2025-01-03",
-                "bars": {
-                    "FAIL": [12, 13, 11, 12, 200],
-                    "GOOD": [12, 13, 11, 12, 200],
-                },
+                "bars": {symbol: [12, 13, 11, 12, 200] for symbol in catalogue},
             }
             calls = []
 
             def get_bars(ticker, start, end):
                 calls.append(ticker)
-                if ticker == "FAIL.NS" and calls.count(ticker) == 1:
+                symbol = ticker.removesuffix(".NS")
+                if symbol in failed_symbols and calls.count(ticker) == 1:
                     raise ValueError("temporary Yahoo lookup failure")
                 return [["2025-01-03", 12, 13, 11, 12, 200]]
 
@@ -68,7 +65,7 @@ class SyncYahooPartialFailureTest(unittest.TestCase):
                 patch.object(sync_all_nse.time, "sleep"),
                 patch.dict(sys.modules, {"yfinance": yfinance, "yfinance.exceptions": exceptions}),
                 patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary_path)}),
-                patch("sys.argv", ["sync_all_nse.py", "--symbols", "FAIL", "GOOD"]),
+                patch("sys.argv", ["sync_all_nse.py", "--workers", "1", "--symbols", *failed_symbols, "GOOD"]),
             ):
                 original_cwd = Path.cwd()
                 try:
@@ -76,12 +73,13 @@ class SyncYahooPartialFailureTest(unittest.TestCase):
                     self.assertEqual(sync_all_nse.main(), 1)
                     with gzip.open(history / "FAIL.json.gz", "rt", encoding="utf-8") as stream:
                         self.assertEqual(json.load(stream), original_snapshot)
-                    self.assertEqual(json.loads((cache / "retry.json").read_text(encoding="utf-8")), ["FAIL"])
-                    self.assertIn("FAIL", summary_path.read_text(encoding="utf-8"))
+                    self.assertEqual(json.loads((cache / "retry.json").read_text(encoding="utf-8")), failed_symbols)
+                    self.assertEqual(calls.count("GOOD.NS"), 1)
+                    self.assertTrue(all(symbol in summary_path.read_text(encoding="utf-8") for symbol in failed_symbols))
                     self.assertIn("queued for retry", summary_path.read_text(encoding="utf-8"))
 
                     self.assertEqual(sync_all_nse.main(), 0)
-                    self.assertEqual(calls.count("FAIL.NS"), 2)
+                    self.assertTrue(all(calls.count(f"{symbol}.NS") == 2 for symbol in failed_symbols))
                     self.assertEqual(json.loads((cache / "retry.json").read_text(encoding="utf-8")), [])
                     with gzip.open(history / "FAIL.json.gz", "rt", encoding="utf-8") as stream:
                         self.assertEqual(json.load(stream)["bars"][-1][0], "2025-01-03")
