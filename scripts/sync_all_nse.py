@@ -104,6 +104,16 @@ def load_history(symbol):
     return {"checked": "", "bars": []}
 
 
+def load_retries(catalogue):
+    path = CACHE / "retry.json"
+    if not path.exists():
+        return set()
+    symbols = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(symbols, list) or any(not isinstance(symbol, str) for symbol in symbols):
+        raise ValueError(f"Invalid Yahoo retry list in {path}")
+    return set(symbols) & catalogue.keys()
+
+
 def get_bars(ticker, start, end):
     result = ticker.history(start=start, end=end, interval="1d", auto_adjust=False, timeout=12)
     bars = []
@@ -120,7 +130,7 @@ def get_bars(ticker, start, end):
     return bars
 
 
-def report(catalogue, attempted, failures, unavailable, note):
+def report(catalogue, attempted, failures, unavailable, retry_symbols, note):
     available = checked = backfilled = at_listing = 0
     for symbol in catalogue:
         snapshot = load_history(symbol)
@@ -137,6 +147,7 @@ def report(catalogue, attempted, failures, unavailable, note):
         f"**{checked - available:,}** checked but have no price history",
         f"**{len(catalogue) - checked:,}** awaiting their first Yahoo Finance result",
         f"This run made **{attempted:,}** symbol requests, with **{failures:,}** errors and **{unavailable:,}** empty responses",
+        f"Symbols queued for retry: **{', '.join(sorted(retry_symbols)) or 'none'}**",
     ]
     print("\n".join(lines).replace("**", ""))
     print(note)
@@ -178,6 +189,7 @@ def main():
     for symbol in symbols:
         if symbol not in catalogue:
             parser.error(f"{symbol} does not appear in the current NSE list")
+    retry_symbols = load_retries(catalogue)
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
     final = refresh_final_snapshot(now)
     through = final["date"]
@@ -186,7 +198,7 @@ def main():
         def last_check(symbol):
             path = HISTORY / f"{symbol}.json.gz"
             return path.stat().st_mtime if path.exists() else 0
-        symbols.sort(key=last_check)
+        symbols.sort(key=lambda symbol: (symbol not in retry_symbols, last_check(symbol)))
 
     def pending():
         for symbol in symbols:
@@ -196,7 +208,7 @@ def main():
                 continue
             bars = cached["bars"]
             backfill = cached.get("listed") != listed
-            if not backfill and not args.refresh and cached.get("through") == through and bars and bars[-1][0] >= through:
+            if symbol not in retry_symbols and not backfill and not args.refresh and cached.get("through") == through and bars and bars[-1][0] >= through:
                 continue
             bars = bars or [
                 [bar[key] for key in ("date", "o", "h", "l", "c", "v")]
@@ -230,6 +242,8 @@ def main():
     failures = 0
     unavailable = 0
     rate_limited = False
+    failed_symbols = set()
+    resolved_symbols = set()
     with ThreadPoolExecutor(args.workers) as pool:
         while time.monotonic() < deadline and (batch := list(islice(jobs, args.workers))):
             for symbol, listed, bars, has_fresh, error in pool.map(download, batch):
@@ -237,10 +251,13 @@ def main():
                 if isinstance(error, YFRateLimitError):
                     print(f"{symbol}: Yahoo Finance rate limit")
                     rate_limited = True
+                    failed_symbols.add(symbol)
                 elif error:
                     failures += 1
+                    failed_symbols.add(symbol)
                     print(f"{symbol}: {error!s}")
                 else:
+                    resolved_symbols.add(symbol)
                     unavailable += not has_fresh
                     snapshot = {"checked": now.isoformat(timespec="seconds"), "through": through, "listed": listed, "bars": bars}
                     atomic_json(HISTORY / f"{symbol}.json.gz", snapshot, compressed=True)
@@ -248,11 +265,14 @@ def main():
                         print(f"{symbol}: {len(bars):,} cached daily bars through {bars[-1][0]}")
                     else:
                         print(f"{symbol}: Yahoo returned no history")
-            if rate_limited or failures >= 5:
+            if rate_limited:
                 break
             time.sleep(0.4)
+    retry_symbols.update(failed_symbols)
+    retry_symbols.difference_update(resolved_symbols)
+    atomic_json(CACHE / "retry.json", sorted(retry_symbols))
     if rate_limited:
-        report(catalogue, attempted, failures, unavailable, "Yahoo rate-limited the run. Saved progress will carry into the next scheduled run.")
+        report(catalogue, attempted, failures, unavailable, retry_symbols, "Yahoo rate-limited the run. Saved progress will carry into the next scheduled run.")
         return 2
     if time.monotonic() >= deadline:
         note = "The run reached its time budget. The next scheduled run will continue from the cache."
@@ -260,8 +280,8 @@ def main():
         note = "Some requests failed. Cached prices were preserved and failed requests can be retried on the next run."
     else:
         note = f"Refresh target: {through} (IST). Individual tickers can have earlier last-traded dates."
-    report(catalogue, attempted, failures, unavailable, note)
-    return int(bool(failures))
+    report(catalogue, attempted, failures, unavailable, retry_symbols, note)
+    return int(bool(failed_symbols))
 
 
 if __name__ == "__main__":
