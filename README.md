@@ -1,5 +1,25 @@
-# Capstone-Personal 
-See the [NSE data guide](docs/NSE_DATA.md) for how stock prices are synced.
+# SmartInvest
+
+SmartInvest is published at [the live site](https://jainarnav0811.github.io/Capstone-Personal/).
+
+## Where things live
+
+| Folder or file | Purpose |
+| --- | --- |
+| `app/` | Website source and paper order ticket. Edit these for website changes. |
+| `data/` | Saved stock lists, confirmed closing prices, and other data used to build the site. |
+| `scripts/` | Python jobs that fetch data, build the site, and verify publication. |
+| `tests/` | Checks for the NSE data sync. |
+| `docs/NSE_DATA.md` | Details of the price sources, automatic schedule, and local sync commands. |
+| `.github/workflows/` | GitHub Actions that publish the site and refresh stock and RBI news data. |
+
+The generated `site/`, `SmartInvest.html`, and `.nse-cache/` are local outputs. They are ignored by Git and do not need to be committed.
+
+## Everyday work
+
+Work from the repository root in VS Code. To preview the site locally, follow the build commands in the [NSE data guide](docs/NSE_DATA.md). Changes to `app/`, `scripts/`, or `data/` should be reviewed in a pull request before merging into `main`.
+
+The `headlines-data` branch holds automatically refreshed RBI headlines. Keep that branch: the news workflow writes to it. The live website is built and published from `main` by the **Update SmartInvest** workflow. The expanded NSE price cache is refreshed by **Sync expanded NSE data**.
 
 
 ## Google sign-in
