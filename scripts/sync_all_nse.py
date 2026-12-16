@@ -31,7 +31,7 @@ LISTINGS = (
     )),
 )
 SYMBOL = re.compile(r"[A-Z0-9][A-Z0-9&_.-]*")
-SEED_LISTINGS = Path(__file__).resolve().parent / "data" / "nse-listings"
+SEED_LISTINGS = Path(__file__).resolve().parents[1] / "data" / "nse-listings"
 
 
 def yahoo_tickers(symbol, board):
