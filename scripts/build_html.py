@@ -94,6 +94,11 @@ if args.all_nse:
     published_order_desk = output.parent / "previews" / "order-ticket.html"
     published_order_desk.parent.mkdir(parents=True, exist_ok=True)
     published_order_desk.write_bytes(order_desk.read_bytes())
+    heatmap = Path("app/heatmap.html").read_text(encoding="utf-8")
+    snapshot = json.loads((output.parent / "heatmap.json").read_text(encoding="ascii"))
+    (output.parent / "heatmap.html").write_text(
+        heatmap.replace('{"date":"","previous":"","stocks":[]}', dump(snapshot), 1), encoding="utf-8"
+    )
 t = t.replace("window.SI_PRICES=null;", data_script, 1)
 output.write_text(t, encoding="utf-8")
 print(f"built: {len(order)} stocks x {len(dates)} sessions, {dates[0]} -> {dates[-1]}, {len(t)/1e6:.1f} MB")

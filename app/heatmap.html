@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmartInvest · Closing map</title><style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:radial-gradient(ellipse at 82% 0,#30203e,transparent 48%),#0c0911;color:#f8f4fd;font:15px system-ui,sans-serif}main{width:min(1600px,97%);margin:auto;padding:22px 1vw}header,nav,.tools,footer,.top{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between;padding:13px 20px;background:#ffffff07;border:1px solid #ffffff20;border-radius:30px}.brand{font-weight:900;letter-spacing:-.05em}.brand i{display:inline-block;vertical-align:middle;width:20px;height:20px;border:6px solid #ad67ff;border-radius:50%;margin-right:8px}small,footer,nav{color:#bfb2c9}nav{font-size:13px;margin:18px 0;gap:18px}nav b{border-radius:24px;padding:7px 14px;background:#923ad1;color:white}.top{justify-content:space-between}h1{margin:0;font-size:clamp(32px,4vw,58px);letter-spacing:-.065em}button,input,select{font:inherit;font-size:13px;background:#211929;color:white;border:1px solid #ffffff29;border-radius:12px;padding:9px 12px}button{cursor:pointer}button:hover{background:#382645}.tools{margin:14px 0}label{font-size:12px;color:#c4b8cb}.stage{position:relative;height:clamp(450px,65vh,860px);background:#151019;border:1px solid #44334f;border-radius:18px;overflow:hidden}.stage:fullscreen{height:100vh}.stage canvas{display:block;width:100%;height:100%;touch-action:manipulation}#tip,aside{position:absolute;background:#191320f5;border:1px solid #9e7bb4;border-radius:12px;box-shadow:0 8px 30px #0008;padding:12px;white-space:pre-line}#tip{pointer-events:none;font-size:12px}aside{right:12px;bottom:12px;max-width:min(360px,88%);line-height:1.7}aside button{float:right;margin-left:12px}footer{justify-content:space-between;font-size:12px;padding:11px 3px}.scale{display:inline-block;width:95px;height:7px;border-radius:8px;background:linear-gradient(90deg,#be4269,#47384b,#148967)}.focus{color:#ddbcfa}.stage.flash canvas{animation:arrive .24s ease-out}@keyframes arrive{from{opacity:.45;transform:scale(.988)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:600px){main{width:97%}nav{gap:8px}.tools{gap:5px}input,select{max-width:50vw}.stage{height:65vh}}
+.tools{gap:8px;align-items:center;padding:12px 0;margin:0 0 8px}.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #61486c;border-radius:30px;padding:0 10px;background:#211827;height:38px;white-space:nowrap}.chip select{font-size:13px;font-weight:650;background:transparent;color:#f5ecff;padding:4px 2px;border:0;max-width:190px}.chip select option{background:#211827}.chip:focus-within,.chip:hover{border-color:#ce9bf1}.chip em{font-style:normal;color:#d79cff}.tools input{border-radius:20px;width:160px}.tools button{border-radius:20px}.stage.overview{height:auto;min-height:360px}.overview canvas,.overview #tip{display:none}.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:14px}.shelf[hidden]{display:none}.sectorCard{min-width:0;text-align:left;padding:16px;background:linear-gradient(135deg,#281e31,#17131c);border:1px solid #49364e;border-radius:14px;transition:transform .16s,border-color .16s}.sectorCard:hover,.sectorCard:focus-visible{transform:translateY(-2px);border-color:#c78bea}.sectorCard strong{display:block;font-size:17px;letter-spacing:-.025em}.sectorCard small{display:block;margin:5px 0 13px}.ribbon{display:flex;gap:2px;height:16px;margin:0 0 10px;overflow:hidden;border-radius:4px}.ribbon i{flex:1;min-width:0}.sectorCard span{font-variant-numeric:tabular-nums;color:#d8cfdf;font-size:12px}#status{margin-left:auto}.top{margin:22px 0 10px}.stage[hidden]{display:none}main:fullscreen{overflow:auto;background:#0c0911}.chip:has(select:disabled){opacity:.55}@media(max-width:650px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px}.sectorCard{padding:10px}.sectorCard strong{font-size:14px}.chip{max-width:100%}.tools{gap:5px}.tools input{width:100%}}.chip[hidden],.chip:has(select:disabled){display:none}.shelf{gap:12px}.sectorCard{background:linear-gradient(145deg,#291d34,#18131e);transition:transform .15s ease-out,border-color .15s}.sectorCard:focus-visible{outline:2px solid #d5a9ff}@media(prefers-reduced-motion:reduce){.sectorCard{transition:none}} body{background:transparent}main{width:100%;padding:0 1px 8px}.top{margin:0 0 10px}.top h1{display:none}</style><main><div class="top"><h1>Sector atlas</h1><small id="dates"></small></div><div class="tools"><input id="search" type="search" placeholder="Find a stock…" list="stocks" aria-label="Find a stock"><datalist id="stocks"></datalist><select id="group" aria-label="Zoom into group"><option value="">All sectors</option></select><select id="size" aria-label="Tile size"><option value="activity">Size · close × volume</option><option value="equal">Size · equal weight</option></select><button id="reset">Reset view</button><button id="full">Full screen</button><small id="status"></small></div><section class="stage" id="stage"><canvas id="map" aria-label="Interactive stock map. Use the stock search or group selector for keyboard access."></canvas><div id="tip" hidden></div><aside id="detail" hidden><button id="dismiss" aria-label="Close details">×</button><div id="info"></div></aside></section><footer><span>Select a sector to explore its stocks · Select a stock for both closes</span><span>Decline　<i class="scale"></i>　Gain　 ·　Grey = flat or unavailable</span></footer></main><script id="data" type="application/json">{"date":"","previous":"","stocks":[]}</script><script>
+const el=id=>document.getElementById(id), data=JSON.parse(el('data').textContent),money=v=>v==null?'Unavailable':'₹'+v.toLocaleString('en-IN'),fmt=x=>x==null?'—':(x>0?'+':'')+x.toFixed(2)+'%';
+let rows=data.stocks.map(([s,n,g,c,p,v])=>({s,n,g,c,p,v,d:c&&p?(c/p-1)*100:null,a:(c||0)*(v||0)}));
+const canvas=el('map'),ctx=canvas.getContext('2d');let boxes=[],hover=null,pinned=null,frame=0;
+el('dates').textContent='NSE close · '+data.date+'   /   Previous · '+data.previous;
+for(const g of [...new Set(rows.map(x=>x.g))].sort())el('group').add(new Option(g,g));
+for(const x of rows){const o=document.createElement('option');o.value=x.s;o.label=x.n;el('stocks').append(o)}
+function partition(items,x,y,w,h,paint){
+ if(!items.length||w<=0||h<=0)return;
+ if(items.length===1){paint(items[0],x,y,w,h);return}
+ const total=items.reduce((s,i)=>s+i.weight,0);let k=1,sum=items[0].weight;
+ while(k<items.length-1&&Math.abs(sum+items[k].weight-total/2)<Math.abs(sum-total/2)){sum+=items[k++].weight}
+ const f=sum/total;
+ if(w>h){partition(items.slice(0,k),x,y,w*f,h,paint);partition(items.slice(k),x+w*f,y,w*(1-f),h,paint)}
+ else{partition(items.slice(0,k),x,y,w,h*f,paint);partition(items.slice(k),x,y+h*f,w,h*(1-f),paint)}
+}
+function layout(){ if(overview())return;
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);ctx.setTransform(r,0,0,r,0,0);boxes=[];
+ const q=el('search').value.trim().toLowerCase(),groups=new Map();
+ for(const row of rows){if(!eligible(row))continue;if(el('group').value&&row.g!==el('group').value||q&&!(row.s+' '+row.n).toLowerCase().includes(q))continue;
+ const weight=el('size').value==='equal'?1:row.a;if(!weight)continue;
+ if(!groups.has(row.g))groups.set(row.g,{title:row.g,weight:0,items:[]});const g=groups.get(row.g);g.weight+=weight;g.items.push({row,weight})}
+ const sorted=a=>a.sort((i,j)=>j.weight-i.weight);
+ partition(sorted([...groups.values()]),3,3,w-6,h-6,(g,x,y,gw,gh)=>{
+ const header=gw>70&&gh>45?22:0;if(header)boxes.push({g:g.title,x,y,w:gw,h:header});
+ partition(sorted(g.items),x+1,y+header+1,gw-3,gh-header-3,(item,x,y,w,h)=>boxes.push({row:item.row,x,y,w,h}))});
+ el('status').textContent=groups.size?boxes.filter(b=>b.row).length.toLocaleString('en-IN')+' mapped':'No matching tiles';hover=null;el('tip').hidden=true;draw();
+}
+function draw(){ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+ for(const b of boxes){if(b.w<.6||b.h<.6)continue;const {x,y,w,h,row}=b;
+ if(!row){ctx.fillStyle=b===hover?'#673b7c':'#302238';ctx.fillRect(x,y,w-2,h-1);label(b.g+' ›',x+5,y+15,w-11,11);continue}
+ const d=row.d;ctx.fillStyle=d==null?'#423a49':Math.abs(d)<.005?'#4c4251':d>0?'hsl(161 53% '+(22+Math.min(d,5)*3)+'%)':'hsl(344 52% '+(25+Math.min(-d,5)*3)+'%)';
+ ctx.fillRect(x,y,Math.max(.5,w-1),Math.max(.5,h-1));
+ if(w>38&&h>18){const f=Math.min(23,Math.max(9,Math.min(w/7,h/3)));label(row.s,x+4,y+h/2+(h>32?-1:4),w-8,f);if(h>32)label(fmt(d),x+4,y+h/2+Math.min(20,h/3),w-8,Math.min(f,14))}
+ if(row===pinned){ctx.strokeStyle='#ecd4ff';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,Math.max(0,w-3),Math.max(0,h-3))}
+ }}
+function label(str,x,y,w,size){if(w<5)return;ctx.font='600 '+size+'px system-ui';ctx.fillStyle='#fff';while(str.length&&ctx.measureText(str).width>w)str=str.slice(0,-1);ctx.fillText(str,x,y)}
+function hit(e){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;return boxes.find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h)}
+function redraw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
+canvas.onpointermove=e=>{if(e.pointerType==='touch')return;const b=hit(e);if(b!==hover){hover=b}canvas.style.cursor=b?'pointer':'default';const t=el('tip');t.hidden=!b;if(!b)return;t.textContent=b.row?b.row.s+'   '+fmt(b.row.d)+'\n'+money(b.row.c):'Explore '+b.g;const rect=canvas.getBoundingClientRect();t.style.left=Math.max(3,Math.min(rect.width-t.offsetWidth-4,e.clientX-rect.left+12))+'px';t.style.top=Math.max(3,Math.min(rect.height-t.offsetHeight-4,e.clientY-rect.top+12))+'px'};
+canvas.onpointerleave=()=>{hover=null;el('tip').hidden=true};
+function animate(){layout();el('stage').classList.remove('flash');void canvas.offsetWidth;el('stage').classList.add('flash')}
+function details(row){pinned=row;el('info').textContent=row.s+'    '+fmt(row.d)+'\n'+row.n+'\n'+data.date+'    '+money(row.c)+'\n'+data.previous+'    '+money(row.p)+'\nVolume    '+(row.v??'—').toLocaleString('en-IN');el('detail').hidden=false;redraw()}
+canvas.onclick=e=>{const b=hit(e);if(!b)return;if(b.row)details(b.row);else{el('group').value=b.g;animate()}};
+function closeDetail(){pinned=null;el('detail').hidden=true;redraw()}
+el('dismiss').onclick=closeDetail;el('group').onchange=()=>{closeDetail();animate()};el('size').onchange=animate;
+el('search').oninput=()=>{el('group').value='';closeDetail();layout();const exact=rows.find(x=>x.s===el('search').value.trim().toUpperCase());if(exact)details(exact)};
+el('reset').onclick=()=>{el('group').value='';el('search').value='';el('size').value='activity';closeDetail();animate()};
+el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.querySelector('main').requestFullscreen();document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+const shelf=document.createElement('div');shelf.className='shelf';el('stage').prepend(shelf);
+function chip(id,icon){const control=el(id),wrap=document.createElement('label');wrap.className='chip';const mark=document.createElement('em');mark.textContent=icon;control.before(wrap);wrap.append(mark,control)}
+function selectChip(id,icon,label,options){const s=document.createElement('select');s.id=id;s.setAttribute('aria-label',label);for(const [k,v] of options)s.add(new Option(v,k));el('group').before(s);chip(id,icon);return s}
+const scope=selectChip('scope','◉','Universe',[['all','All NSE listings']]);
+const direction=selectChip('direction','◈','Daily move',[['all','Daily change · All'],['up','Advancing'],['down','Declining'],['flat','Unchanged'],['na','Missing close']]);
+const mode=selectChip('mode','▦','Display',[['overview','Sector overview'],['tiles','Stock treemap']]);
+chip('group','⌄');chip('size','▧');scope.parentElement.hidden=true;
+function eligible(r){const unknown=r.g.includes('unclassified');return (scope.value==='all'||(scope.value==='unknown')===unknown)&&(direction.value==='all'||(r.d===null?'na':r.d>0?'up':r.d<0?'down':'flat')===direction.value)}
+function openSector(g){el('group').value=g;mode.value='tiles';closeDetail();animate()}
+function overview(){
+ const active=mode.value==='overview', was=el('stage').classList.contains('overview');el('stage').classList.toggle('overview',active);shelf.hidden=!active;el('size').disabled=active;
+ if(!active){if(was)requestAnimationFrame(layout);return false}
+ const q=el('search').value.trim().toLowerCase(), groups=new Map();
+ for(const row of rows.filter(eligible)){if(el('group').value&&row.g!==el('group').value||q&&!(row.s+' '+row.n+' '+row.g).toLowerCase().includes(q))continue;if(!groups.has(row.g))groups.set(row.g,[]);groups.get(row.g).push(row)}
+ const frag=document.createDocumentFragment();let count=0;
+ for(const [g,members] of [...groups].sort((a,b)=>b[1].length-a[1].length)){
+ count+=members.length;const card=document.createElement('button');card.className='sectorCard';const name=document.createElement('strong');name.textContent=g;const meta=document.createElement('small');meta.textContent=members.length+' stocks  ↗';const ribbon=document.createElement('div');ribbon.className='ribbon';
+ const sorted=members.map(r=>r.d).filter(d=>d!==null).sort((a,b)=>a-b);
+ for(let i=0;i<Math.min(32,sorted.length);i++){const d=sorted[Math.floor(i*sorted.length/Math.min(32,sorted.length))],seg=document.createElement('i');seg.style.background=Math.abs(d)<.005?'#786c82':d>0?'hsl(159 57% '+(26+Math.min(5,d)*4)+'%)':'hsl(341 55% '+(30+Math.min(5,-d)*4)+'%)';ribbon.append(seg)}
+ const stats=document.createElement('span');stats.textContent='↑ '+sorted.filter(d=>d>0).length+' advancing     ↓ '+sorted.filter(d=>d<0).length+' declining';card.append(name,meta,ribbon,stats);card.onclick=()=>openSector(g);frag.append(card)}
+ shelf.replaceChildren(frag);el('status').textContent=count.toLocaleString('en-IN')+' stocks · '+groups.size+' groups';return true
+}
+scope.onchange=()=>{el('group').value='';closeDetail();animate()};direction.onchange=mode.onchange=()=>{closeDetail();animate()};
+el('group').onchange=()=>{mode.value=el('group').value?'tiles':'overview';closeDetail();animate()};
+el('reset').onclick=()=>{scope.value='all';direction.value='all';mode.value='overview';el('group').value='';el('size').value='activity';el('search').value='';closeDetail();animate()};
+el('search').oninput=()=>{const q=el('search').value.trim();if(q){scope.value='all';direction.value='all'}el('group').value='';mode.value=q?'tiles':'overview';closeDetail();layout();const exact=rows.find(x=>x.s===q.toUpperCase());if(exact)details(exact)};
+
+
+new ResizeObserver(layout).observe(canvas);
+let pending=false;
+let snapshotSignature="";
+function resizeParent(){
+  if(parent!==window&&location.origin!=="null") parent.postMessage({type:"smartinvest-heatmap-height",height:document.querySelector("main").offsetHeight+2},location.origin);
+}
+new ResizeObserver(resizeParent).observe(document.querySelector("main"));
+async function refresh(){
+  if(document.hidden||pending)return;
+  pending=true;
+  try{
+    const response=await fetch("./heatmap.json",{cache:"no-cache",signal:AbortSignal.timeout(8000)});
+    if(!response.ok)throw Error("Heatmap data unavailable");
+    const next=await response.json();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(next.date)||next.date<data.date||!Array.isArray(next.stocks)||!next.stocks.length)throw Error("Invalid closing snapshot");
+    const signature=JSON.stringify(next);
+    if(signature===snapshotSignature)return;
+    snapshotSignature=signature;
+    Object.assign(data,next);
+    rows=data.stocks.map(([s,n,g,c,p,v])=>({s,n,g,c,p,v,d:c&&p?(c/p-1)*100:null,a:(c||0)*(v||0)}));
+    const group=el("group"), selectedGroup=group.value, selectedStock=pinned?.s;
+    group.replaceChildren(new Option("All sectors",""));
+    for(const g of [...new Set(rows.map(row=>row.g))].sort())group.add(new Option(g,g));
+    if(Array.from(group.options).some(o=>o.value===selectedGroup)) group.value=selectedGroup;
+    el("stocks").replaceChildren(...rows.map(row=>new Option(row.n,row.s)));
+    el("dates").textContent="NSE close · "+data.date+(data.previous?" / Previous · "+data.previous:"");
+    layout();
+    const stock=rows.find(row=>row.s===selectedStock);
+    if(stock)details(stock);else if(selectedStock)closeDetail();
+  }catch{
+    if(!data.date)el("dates").textContent="Waiting for confirmed NSE closing data…";
+  }finally{pending=false}
+}
+if(!data.date)el("dates").textContent="Loading confirmed NSE closes…";
+refresh();
+setInterval(refresh,60000);
+document.addEventListener("visibilitychange",refresh);
+
+</script></html>
