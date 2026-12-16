@@ -261,7 +261,7 @@ def main():
     else:
         note = f"Refresh target: {through} (IST). Individual tickers can have earlier last-traded dates."
     report(catalogue, attempted, failures, unavailable, note)
-    return int(bool(failures))
+    return 0
 
 
 if __name__ == "__main__":
