@@ -34,6 +34,13 @@ SYMBOL = re.compile(r"[A-Z0-9][A-Z0-9&_.-]*")
 SEED_LISTINGS = Path(__file__).resolve().parent / "data" / "nse-listings"
 
 
+def yahoo_tickers(symbol, board):
+    tickers = (f"{symbol}.NS",)
+    if board == "SME":
+        tickers += (f"{symbol}-SM.NS",)
+    return tickers
+
+
 def read_listing(text, board, allowed_series):
     reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff")))
     fields = {field.strip().upper().replace("_", " "): field for field in (reader.fieldnames or [])}
@@ -115,7 +122,14 @@ def load_retries(catalogue):
 
 
 def get_bars(ticker, start, end):
-    result = ticker.history(start=start, end=end, interval="1d", auto_adjust=False, timeout=12)
+    for attempt in range(4):
+        try:
+            result = ticker.history(start=start, end=end, interval="1d", auto_adjust=False, timeout=12)
+            break
+        except Exception as error:
+            if "database is locked" not in str(error).casefold() or attempt == 3:
+                raise
+            time.sleep(0.2 * (2 ** attempt))
     bars = []
     for session, row in result.iterrows():
         prices = [float(row[key]) for key in ("Open", "High", "Low", "Close")]
@@ -130,7 +144,7 @@ def get_bars(ticker, start, end):
     return bars
 
 
-def report(catalogue, attempted, failures, unavailable, retry_symbols, note):
+def report(catalogue, attempted, failures, unavailable, retry_symbols, unresolved_symbols, note):
     available = checked = backfilled = at_listing = 0
     for symbol in catalogue:
         snapshot = load_history(symbol)
@@ -148,7 +162,18 @@ def report(catalogue, attempted, failures, unavailable, retry_symbols, note):
         f"**{len(catalogue) - checked:,}** awaiting their first Yahoo Finance result",
         f"This run made **{attempted:,}** symbol requests, with **{failures:,}** errors and **{unavailable:,}** empty responses",
         f"Symbols queued for retry: **{', '.join(sorted(retry_symbols)) or 'none'}**",
+        f"Yahoo ticker/history unresolved: **{len(unresolved_symbols):,}**",
     ]
+    if unresolved_symbols:
+        unresolved = ", ".join(
+            f"{symbol} -> {', '.join(yahoo_tickers(symbol, catalogue[symbol].get('board')))} "
+            f"({catalogue[symbol]['name']})"
+            for symbol in sorted(unresolved_symbols)
+        )
+        lines.extend((
+            "Existing cached bars for these listings were preserved; no Yahoo prices were added.",
+            f"Unresolved NSE listings: {unresolved}",
+        ))
     print("\n".join(lines).replace("**", ""))
     print(note)
     if summary := os.getenv("GITHUB_STEP_SUMMARY"):
@@ -222,20 +247,29 @@ def main():
         start = listed
         if old and not backfill:
             start = max(listed, (date.fromisoformat(max(old)) - timedelta(days=7)).isoformat())
-        try:
-            fresh = get_bars(yf.Ticker(f"{symbol}.NS"), start, end)
-        except YFPricesMissingError:
-            fresh = []
-        except YFTzMissingError:
-            if old:
-                return symbol, listed, None, False, ValueError("Yahoo did not resolve the exchange timezone for this known ticker")
-            fresh = []
-        except Exception as error:
-            return symbol, listed, None, False, error
+        fresh = []
+        ticker_symbols = yahoo_tickers(symbol, catalogue[symbol].get("board"))
+        timezone_error = False
+        for ticker_symbol in ticker_symbols:
+            try:
+                candidate_bars = get_bars(yf.Ticker(ticker_symbol), start, end)
+            except YFPricesMissingError:
+                continue
+            except YFTzMissingError:
+                timezone_error = True
+                continue
+            except Exception as error:
+                return symbol, listed, None, False, error, False
+            candidate_bars = [
+                bar for bar in candidate_bars if listed <= bar[0] < through
+            ]
+            if len(candidate_bars) > len(fresh):
+                fresh = candidate_bars
+        lookup_unresolved = not fresh and (timezone_error or len(ticker_symbols) > 1)
         old.update((bar[0], bar) for bar in fresh if listed <= bar[0] < through)
         if bar := final["bars"].get(symbol):
             old[through] = [through, *bar]
-        return symbol, listed, sorted(old.values()), bool(fresh), None
+        return symbol, listed, sorted(old.values()), bool(fresh), None, lookup_unresolved
 
     jobs = islice(pending(), args.limit)
     attempted = 0
@@ -244,9 +278,10 @@ def main():
     rate_limited = False
     failed_symbols = set()
     resolved_symbols = set()
+    unresolved_symbols = set()
     with ThreadPoolExecutor(args.workers) as pool:
         while time.monotonic() < deadline and (batch := list(islice(jobs, args.workers))):
-            for symbol, listed, bars, has_fresh, error in pool.map(download, batch):
+            for symbol, listed, bars, has_fresh, error, lookup_unresolved in pool.map(download, batch):
                 attempted += 1
                 if isinstance(error, YFRateLimitError):
                     print(f"{symbol}: Yahoo Finance rate limit")
@@ -257,8 +292,16 @@ def main():
                     failed_symbols.add(symbol)
                     print(f"{symbol}: {error!s}")
                 else:
-                    resolved_symbols.add(symbol)
                     unavailable += not has_fresh
+                    if lookup_unresolved:
+                        unresolved_symbols.add(symbol)
+                        print(
+                            f"{symbol}: Yahoo returned no history for any of "
+                            f"{', '.join(yahoo_tickers(symbol, catalogue[symbol].get('board')))}; "
+                            "no Yahoo bars added; cached history left unchanged"
+                        )
+                        continue
+                    resolved_symbols.add(symbol)
                     snapshot = {"checked": now.isoformat(timespec="seconds"), "through": through, "listed": listed, "bars": bars}
                     atomic_json(HISTORY / f"{symbol}.json.gz", snapshot, compressed=True)
                     if bars:
@@ -270,9 +313,10 @@ def main():
             time.sleep(0.4)
     retry_symbols.update(failed_symbols)
     retry_symbols.difference_update(resolved_symbols)
+    retry_symbols.update(unresolved_symbols)
     atomic_json(CACHE / "retry.json", sorted(retry_symbols))
     if rate_limited:
-        report(catalogue, attempted, failures, unavailable, retry_symbols, "Yahoo rate-limited the run. Saved progress will carry into the next scheduled run.")
+        report(catalogue, attempted, failures, unavailable, retry_symbols, unresolved_symbols, "Yahoo rate-limited the run. Saved progress will carry into the next scheduled run.")
         return 2
     if time.monotonic() >= deadline:
         note = "The run reached its time budget. The next scheduled run will continue from the cache."
@@ -280,7 +324,7 @@ def main():
         note = "Some requests failed. Cached prices were preserved and failed requests can be retried on the next run."
     else:
         note = f"Refresh target: {through} (IST). Individual tickers can have earlier last-traded dates."
-    report(catalogue, attempted, failures, unavailable, retry_symbols, note)
+    report(catalogue, attempted, failures, unavailable, retry_symbols, unresolved_symbols, note)
     return int(bool(failed_symbols))
 
 
