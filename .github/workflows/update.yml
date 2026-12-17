@@ -2,8 +2,7 @@ name: Update SmartInvest
 
 on:
   schedule:
-    - cron: '*/10 11-23 * * 1-5' # 4:30 p.m. IST, then every 10 minutes overnight
-    - cron: '*/10 0-3 * * 2-6' # Continue until 9:20 a.m. IST the next day
+    - cron: '*/10 * * * *' # Check every 10 minutes; NSE polling is IST/session-aware.
   workflow_dispatch: {}           # lets you run it by hand from the Actions tab
   workflow_run:
     workflows: ["Sync expanded NSE data"]
@@ -60,18 +59,21 @@ jobs:
         if: github.event_name == 'schedule'
         run: python -u scripts/verify_nse_publish.py check
 
+      - name: Poll NSE for the expected final close
+        id: nse-poll
+        if: github.event_name == 'schedule' && steps.close-check.outputs.publish != 'false'
+        run: python -u scripts/verify_nse_publish.py poll
+
       - name: Install yfinance
-        if: steps.close-check.outputs.publish != 'false'
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         run: python -m pip install -r requirements-nse.txt
 
       - name: Fetch latest prices
-        if: steps.close-check.outputs.publish != 'false'
-        env:
-          NSE_WAIT_FOR_FINAL: ${{ github.event_name == 'schedule' && '1' || '0' }}
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         run: python -u scripts/sync_yf.py
 
       - name: Restore expanded NSE prices
-        if: steps.close-check.outputs.publish != 'false'
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         uses: actions/cache/restore@v4
         with:
           path: .nse-cache
@@ -81,13 +83,13 @@ jobs:
           fail-on-cache-miss: true
 
       - name: Build the page
-        if: steps.close-check.outputs.publish != 'false'
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         env:
           SMARTINVEST_GOOGLE_AUTH: ${{ vars.SMARTINVEST_GOOGLE_AUTH }}
         run: python scripts/build_html.py --all-nse
 
       - name: Save confirmed daily prices
-        if: steps.close-check.outputs.publish != 'false'
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         run: |
           git add data
           if ! git diff --cached --quiet; then
@@ -98,15 +100,15 @@ jobs:
           fi
 
       - uses: actions/configure-pages@v5
-        if: steps.close-check.outputs.publish != 'false'
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
 
       - uses: actions/upload-pages-artifact@v3
-        if: steps.close-check.outputs.publish != 'false'
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         with:
           path: site
 
       - name: Wait for Pages artifact indexing
-        if: steps.close-check.outputs.publish != 'false'
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -121,7 +123,7 @@ jobs:
           exit 1
 
       - id: deployment
-        if: steps.close-check.outputs.publish != 'false'
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
@@ -145,6 +147,29 @@ jobs:
       - name: Verify published NSE closing prices
         if: steps.deployment.outcome == 'success' || steps.deployment-retry.outcome == 'success' || steps.deployment-final.outcome == 'success'
         run: python -u scripts/verify_nse_publish.py verify
+
+  notify-failure:
+    if: failure()
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Create or update the price-publishing alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_SHA: ${{ github.sha }}
+          RUN_EVENT: ${{ github.event_name }}
+        run: |
+          title="Automated NSE price publishing failed"
+          body="$(printf 'The automated NSE price publish failed.\n\n- Workflow run: %s\n- Trigger: %s\n- Commit: %s\n\nIf the live site is stale, check the run logs and rerun the workflow after resolving the reported failure.\n' "$RUN_URL" "$RUN_EVENT" "$RUN_SHA")"
+          issue_number="$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[] | select(.title == "Automated NSE price publishing failed") | .number' | head -n 1)"
+          if [ -n "$issue_number" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}/comments" -f body="$body"
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="$title" -f body="$body"
+          fi
 
   refresh-expanded-history:
     if: github.event_name == 'schedule' && needs.update.outputs.published == 'true'

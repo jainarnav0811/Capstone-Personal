@@ -1,6 +1,6 @@
 """Check the published close before a scheduled build and after deployment."""
 
-from datetime import datetime, timedelta
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -8,7 +8,13 @@ import sys
 from time import sleep, time_ns
 from urllib.request import Request, urlopen
 
-from nse_final import EXCHANGE_TIME, FINAL_CHECK_TIME, MARKET_HOLIDAYS
+from nse_final import (
+    EXCHANGE_TIME,
+    fetch_report,
+    latest_expected_session,
+    load_snapshot,
+    save_snapshot,
+)
 
 
 def read_published_close(filename="latest-close.json"):
@@ -27,12 +33,7 @@ def read_published_close(filename="latest-close.json"):
 
 
 def should_publish(now):
-    session = now.date()
-    if now.time() < FINAL_CHECK_TIME:
-        session -= timedelta(days=1)
-    while session.weekday() >= 5 or session.isoformat() in MARKET_HOLIDAYS:
-        session -= timedelta(days=1)
-    day = session.isoformat()
+    day = latest_expected_session(now).isoformat()
     try:
         live = read_published_close()
         heatmap = read_published_close("heatmap.json")
@@ -43,6 +44,24 @@ def should_publish(now):
         print(f"Already live: NSE close for {live['date']} ({len(live['stocks']):,} symbols).")
         return False
     print(f"Pages still shows {live['date']}. Checking NSE for the {day} close.")
+    return True
+
+
+def poll_nse_close(now):
+    day = latest_expected_session(now)
+    saved = load_snapshot()
+    if saved and saved["date"] >= day.isoformat():
+        print(f"NSE close already verified locally for {saved['date']}.")
+        return True
+    try:
+        snapshot = fetch_report(day)
+    except RuntimeError as error:
+        print(f"NSE final report for {day} is not ready: {error}.")
+        return False
+    if not snapshot:
+        print(f"NSE final report for {day} has not been published yet.")
+        return False
+    save_snapshot(snapshot)
     return True
 
 
@@ -66,9 +85,13 @@ if __name__ == "__main__":
         publish = should_publish(datetime.now(EXCHANGE_TIME))
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
             print("publish=" + str(publish).lower(), file=output)
+    elif sys.argv[1:] == ["poll"]:
+        ready = poll_nse_close(datetime.now(EXCHANGE_TIME))
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+            print("ready=" + str(ready).lower(), file=output)
     elif sys.argv[1:] == ["verify"]:
         with Path("site/latest-close.json").open(encoding="utf-8") as built:
             heatmap = json.loads(Path("site/heatmap.json").read_text(encoding="ascii"))
             verify_deployment(json.load(built), heatmap)
     else:
-        sys.exit("Usage: python verify_nse_publish.py check|verify")
+        sys.exit("Usage: python verify_nse_publish.py check|poll|verify")

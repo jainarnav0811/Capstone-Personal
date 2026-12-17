@@ -26,6 +26,15 @@ PRICE_FIELDS = ("OpnPric", "HghPric", "LwPric", "ClsPric")
 MIN_EQUITY_SYMBOLS = 1000
 
 
+def latest_expected_session(now):
+    session = now.date()
+    if now.time() < FINAL_CHECK_TIME:
+        session -= timedelta(days=1)
+    while session.weekday() >= 5 or session.isoformat() in MARKET_HOLIDAYS:
+        session -= timedelta(days=1)
+    return session
+
+
 def _parse_report_rows(payload, session, validate_ohlc):
     with ZipFile(io.BytesIO(payload)) as archive:
         files = [name for name in archive.namelist() if name.lower().endswith(".csv")]
@@ -142,7 +151,7 @@ def save_snapshot(snapshot):
     return snapshot
 
 
-def wait_for_final_snapshot(day, timeout=60 * 60, retry_interval=120):
+def wait_for_final_snapshot(day, timeout=60 * 60, retry_interval=600):
     deadline = monotonic() + timeout
     while True:
         try:
@@ -161,15 +170,12 @@ def wait_for_final_snapshot(day, timeout=60 * 60, retry_interval=120):
 
 def refresh_final_snapshot(now=None, wait_for_today=False):
     now = now or datetime.now(EXCHANGE_TIME)
-    candidate = now.date() if now.time() >= FINAL_CHECK_TIME else now.date() - timedelta(days=1)
+    candidate = latest_expected_session(now)
     saved = load_snapshot()
-    if (wait_for_today and candidate == now.date() and candidate.weekday() < 5
-            and candidate.isoformat() not in MARKET_HOLIDAYS):
-        if saved and saved["date"] == candidate.isoformat():
+    if wait_for_today:
+        if saved and saved["date"] >= candidate.isoformat():
             return saved
         return wait_for_final_snapshot(candidate)
-    if wait_for_today and candidate.isoformat() in MARKET_HOLIDAYS:
-        candidate -= timedelta(days=1)
     for offset in range(8):
         day = candidate - timedelta(days=offset)
         if saved and day.isoformat() <= saved["date"]:
