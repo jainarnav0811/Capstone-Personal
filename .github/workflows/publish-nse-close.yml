@@ -2,7 +2,8 @@ name: Publish NSE close API
 
 on:
   schedule:
-    - cron: '7,17,27,37,47,57 * * * *'
+    - cron: '*/10 11-23 * * 1-5' # 4:30 p.m. IST, then every 10 minutes overnight
+    - cron: '*/10 0-3 * * 2-6' # Continue until 9:20 a.m. IST the next day
   workflow_run:
     workflows: ["Update SmartInvest"]
     types: [completed]

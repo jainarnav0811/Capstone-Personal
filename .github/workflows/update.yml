@@ -2,7 +2,8 @@ name: Update SmartInvest
 
 on:
   schedule:
-    - cron: '1,16,31,46 * * * *' # Check every 15 minutes for an unpublished NSE close
+    - cron: '*/10 11-23 * * 1-5' # 4:30 p.m. IST, then every 10 minutes overnight
+    - cron: '*/10 0-3 * * 2-6' # Continue until 9:20 a.m. IST the next day
   workflow_dispatch: {}           # lets you run it by hand from the Actions tab
   workflow_run:
     workflows: ["Sync expanded NSE data"]

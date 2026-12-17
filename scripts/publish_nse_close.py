@@ -2,10 +2,10 @@
 
 import argparse
 import json
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
-from nse_final import EXCHANGE_TIME, MARKET_HOLIDAYS, fetch_report, load_snapshot
+from nse_final import EXCHANGE_TIME, FINAL_CHECK_TIME, MARKET_HOLIDAYS, fetch_report, load_snapshot
 from sync_all_nse import LISTINGS, SEED_LISTINGS, read_listing
 
 
@@ -66,7 +66,7 @@ def main():
         current = saved
     else:
         now = datetime.now(EXCHANGE_TIME)
-        target = latest_session(now.date() - timedelta(days=now.time() < time(15, 30)))
+        target = latest_session(now.date() - timedelta(days=now.time() < FINAL_CHECK_TIME))
         if published.get("date", "") > target.isoformat() or (
                 published.get("date") == target.isoformat() and "coverage" in published):
             print(f"Already published: {published['date']}")
