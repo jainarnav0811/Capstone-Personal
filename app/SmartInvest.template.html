@@ -1593,9 +1593,22 @@ const LatestMarketTicker = l.default.memo(function LatestMarketTicker() {
       request = new AbortController();
       const timer = setTimeout(()=>request?.abort(),8000);
       try {
-        const response = await fetch("./latest-close.json",{cache:"no-cache",signal:request.signal});
-        if (!response.ok) return;
-        const next = await response.json();
+        let next;
+        try {
+          const api = await fetch("https://raw.githubusercontent.com/jainarnav0811/Capstone-Personal/nse-close-data/nse-close.json",{cache:"no-cache",signal:AbortSignal.timeout(3500)});
+          if (api.ok) {
+            const data = await api.json();
+            if (data.date >= initialMarketTicker().date && Array.isArray(data.stocks) && data.stocks.length) {
+              next = {date:data.date,stocks:Object.fromEntries(data.stocks
+                .filter(row=>row[3]>0).map(([symbol,,,close,previous])=>[symbol,[data.date,close,previous]]))};
+            }
+          }
+        } catch {}
+        if (!next) {
+          const response = await fetch("./latest-close.json",{cache:"no-cache",signal:request.signal});
+          if (!response.ok) return;
+          next = await response.json();
+        }
         if (!active || !/^\d{4}-\d{2}-\d{2}$/.test(next?.date) || !next.stocks) return;
         const ticker = marketTicker(next);
         if (ticker.items.length) setSnapshot(current=>ticker.date>=current.date &&

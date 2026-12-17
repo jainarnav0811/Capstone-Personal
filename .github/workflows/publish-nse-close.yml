@@ -1,0 +1,57 @@
+name: Publish NSE close API
+
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-nse-close.yml'
+      - 'scripts/publish_nse_close.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nse-close-api
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Publish only a newly confirmed NSE close
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=refs/heads/nse-close-data
+          dest="$RUNNER_TEMP/nse-close"
+          mkdir -p "$dest"
+          previous=$(git ls-remote origin "$branch" | cut -f1)
+          if [[ -n "$previous" ]]; then
+            git fetch --no-tags origin "$branch"
+            git show "$previous:nse-close.json" > "$dest/nse-close.json"
+            git show "$previous:final-session.json" > "$dest/final-session.json"
+          fi
+          python scripts/publish_nse_close.py "$dest"
+          [[ -s "$dest/nse-close.json" ]] || exit 0
+          snapshot=$(git hash-object -w "$dest/nse-close.json")
+          if [[ -n "$previous" && "$snapshot" == "$(git rev-parse "$previous:nse-close.json")" ]]; then
+            exit 0
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/nse-close-index"
+          git update-index --add --cacheinfo "100644,$snapshot,nse-close.json"
+          report=$(git hash-object -w "$dest/final-session.json")
+          git update-index --add --cacheinfo "100644,$report,final-session.json"
+          tree=$(git write-tree)
+          parents=()
+          if [[ -n "$previous" ]]; then parents=(-p "$previous"); fi
+          git config user.name smartinvest-bot
+          git config user.email bot@users.noreply.github.com
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish verified NSE close")
+          git push origin "$commit:$branch"
