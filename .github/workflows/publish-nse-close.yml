@@ -3,6 +3,10 @@ name: Publish NSE close API
 on:
   schedule:
     - cron: '7,17,27,37,47,57 * * * *'
+  workflow_run:
+    workflows: ["Update SmartInvest"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -18,10 +22,13 @@ concurrency:
 
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -54,4 +61,18 @@ jobs:
           git config user.name smartinvest-bot
           git config user.email bot@users.noreply.github.com
           commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish verified NSE close")
-          git push origin "$commit:$branch"
+          for attempt in 1 2 3; do
+            if git push origin "$commit:$branch"; then
+              exit 0
+            fi
+            head=$(git ls-remote origin "$branch" | cut -f1) || head="$previous"
+            if [[ "$head" == "$commit" ]]; then
+              exit 0
+            fi
+            if [[ "$head" != "$previous" ]]; then
+              echo "::error::The data branch advanced. The next run will read the newer snapshot."
+              exit 1
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 10; fi
+          done
+          exit 1

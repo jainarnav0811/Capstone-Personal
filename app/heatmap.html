@@ -91,7 +91,7 @@ async function refresh(){
   try{
     let next;
     try {
-      const api=await fetch("https://raw.githubusercontent.com/jainarnav0811/Capstone-Personal/nse-close-data/nse-close.json",{cache:"no-cache",signal:AbortSignal.timeout(3500)});
+      const api=await fetch("https://raw.githubusercontent.com/jainarnav0811/Capstone-Personal/nse-close-data/nse-close.json?v="+Math.floor(Date.now()/15000),{cache:"no-store",signal:AbortSignal.timeout(3500)});
       if(api.ok) {
         const candidate=await api.json();
         if(candidate.date>=data.date&&Array.isArray(candidate.stocks)&&candidate.stocks.length) next=candidate;
@@ -125,5 +125,6 @@ if(!data.date)el("dates").textContent="Loading confirmed NSE closes…";
 refresh();
 setInterval(refresh,60000);
 document.addEventListener("visibilitychange",refresh);
+    window.addEventListener("focus",refresh);
 
 </script></html>
