@@ -2,7 +2,7 @@ name: Update SmartInvest
 
 on:
   schedule:
-    - cron: '0 11 * * 1-5' # 4:30 p.m. IST
+    - cron: '1,16,31,46 11-12 * * 1-5' # Every 15 minutes from 4:31 to 6:16 p.m. IST
     - cron: '55 11,13,16 * * 1-5' # Recovery checks at 5:25, 7:25 and 10:25 p.m. IST
   workflow_dispatch: {}           # lets you run it by hand from the Actions tab
   workflow_run:
@@ -25,6 +25,7 @@ on:
       - 'requirements-nse.txt'
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -42,9 +43,9 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url || steps.deployment-final.outputs.page_url }}
     outputs:
-      published: ${{ steps.deployment.outcome == 'success' }}
+      published: ${{ steps.deployment.outcome == 'success' || steps.deployment-retry.outcome == 'success' || steps.deployment-final.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,12 +105,45 @@ jobs:
         with:
           path: site
 
+      - name: Wait for Pages artifact indexing
+        if: steps.close-check.outputs.publish != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 12); do
+            if artifact_id="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '.artifacts[] | select(.name == "github-pages") | .id')" && [ -n "$artifact_id" ]; then
+              echo "Pages artifact is available: $artifact_id"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::GitHub did not index the Pages artifact within 60 seconds."
+          exit 1
+
       - id: deployment
         if: steps.close-check.outputs.publish != 'false'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before deployment retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+
+      - id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before final deployment retry
+        if: steps.deployment.outcome == 'failure' && steps.deployment-retry.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment-final
+        if: steps.deployment.outcome == 'failure' && steps.deployment-retry.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       - name: Verify published NSE closing prices
-        if: steps.deployment.outcome == 'success'
+        if: steps.deployment.outcome == 'success' || steps.deployment-retry.outcome == 'success' || steps.deployment-final.outcome == 'success'
         run: python -u scripts/verify_nse_publish.py verify
 
   refresh-expanded-history:
