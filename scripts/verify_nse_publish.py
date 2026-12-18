@@ -33,7 +33,10 @@ def read_published_close(filename="latest-close.json"):
 
 
 def should_publish(now):
-    day = latest_expected_session(now).isoformat()
+    return should_publish_date(latest_expected_session(now).isoformat())
+
+
+def should_publish_date(day):
     try:
         live = read_published_close()
         heatmap = read_published_close("heatmap.json")
@@ -45,6 +48,19 @@ def should_publish(now):
         return False
     print(f"Pages still shows {live['date']}. Checking NSE for the {day} close.")
     return True
+
+
+def check_feed(path, seed=False):
+    if not path.is_file():
+        print("No confirmed NSE feed is available yet.")
+        return False
+    snapshot = json.loads(path.read_text(encoding="ascii"))
+    publish = should_publish_date(snapshot["date"])
+    if publish and seed:
+        saved = load_snapshot()
+        if not saved or saved["date"] < snapshot["date"]:
+            save_snapshot(snapshot)
+    return publish
 
 
 def poll_nse_close(now):
@@ -85,6 +101,10 @@ if __name__ == "__main__":
         publish = should_publish(datetime.now(EXCHANGE_TIME))
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
             print("publish=" + str(publish).lower(), file=output)
+    elif len(sys.argv) in (3, 4) and sys.argv[1] == "check-feed":
+        publish = check_feed(Path(sys.argv[2]), seed=sys.argv[3:] == ["--seed"])
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+            print("publish=" + str(publish).lower(), file=output)
     elif sys.argv[1:] == ["poll"]:
         ready = poll_nse_close(datetime.now(EXCHANGE_TIME))
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
@@ -94,4 +114,4 @@ if __name__ == "__main__":
             heatmap = json.loads(Path("site/heatmap.json").read_text(encoding="ascii"))
             verify_deployment(json.load(built), heatmap)
     else:
-        sys.exit("Usage: python verify_nse_publish.py check|poll|verify")
+        sys.exit("Usage: python verify_nse_publish.py check|check-feed PATH [--seed]|poll|verify")

@@ -3,9 +3,9 @@ name: Update SmartInvest
 on:
   schedule:
     - cron: '*/10 * * * *' # Check every 10 minutes; NSE polling is IST/session-aware.
-  workflow_dispatch: {}           # lets you run it by hand from the Actions tab
+  workflow_dispatch: {}
   workflow_run:
-    workflows: ["Sync expanded NSE data"]
+    workflows: ["Sync expanded NSE data", "Publish NSE close API"]
     types: [completed]
     branches: [main]
   push:
@@ -54,10 +54,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Check whether the scheduled close is already live
+      - name: Check whether the confirmed close is already live
         id: close-check
-        if: github.event_name == 'schedule'
-        run: python -u scripts/verify_nse_publish.py check
+        if: github.event_name == 'schedule' || github.event.workflow_run.name == 'Publish NSE close API'
+        env:
+          VERIFIED_CLOSE: ${{ github.event.workflow_run.name == 'Publish NSE close API' }}
+        run: |
+          if [[ "$VERIFIED_CLOSE" == "true" ]]; then
+            git fetch --no-tags --depth=1 origin refs/heads/nse-close-data
+            git show FETCH_HEAD:final-session.json > "$RUNNER_TEMP/nse-final-session.json"
+            python -u scripts/verify_nse_publish.py check-feed "$RUNNER_TEMP/nse-final-session.json" --seed
+          else
+            python -u scripts/verify_nse_publish.py check
+          fi
 
       - name: Poll NSE for the expected final close
         id: nse-poll
@@ -172,8 +181,15 @@ jobs:
           fi
 
   refresh-expanded-history:
-    if: github.event_name == 'schedule' && needs.update.outputs.published == 'true'
+    if: (github.event_name == 'schedule' || github.event.workflow_run.name == 'Publish NSE close API') && needs.update.outputs.published == 'true'
     needs: update
     permissions:
       contents: read
     uses: ./.github/workflows/sync-all-nse.yml
+
+  publish-close-backup:
+    if: always() && (github.event_name != 'workflow_run' || (github.event.workflow_run.name != 'Publish NSE close API' && github.event.workflow_run.head_repository.full_name == github.repository))
+    needs: update
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish-nse-close.yml

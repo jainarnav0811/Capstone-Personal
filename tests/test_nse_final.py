@@ -2,6 +2,8 @@ from datetime import date, datetime
 from pathlib import Path
 import sys
 import unittest
+import tempfile
+import json
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
@@ -76,6 +78,33 @@ class NSEClosePollTest(unittest.TestCase):
 
         self.assertTrue(ready)
         save.assert_called_once_with(snapshot)
+
+
+class ConfirmedFeedReplayTest(unittest.TestCase):
+    def test_new_feed_date_seeds_replay_build(self):
+        snapshot = {"date": "2026-12-18", "bars": {"ABC": [1, 2, 1, 2, 1000]}}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "final-session.json"
+            path.write_text(json.dumps(snapshot), encoding="ascii")
+            with (
+                patch.object(verify_nse_publish, "read_published_close", return_value={"date": "2026-12-17", "stocks": {"ABC": 1}}),
+                patch.object(verify_nse_publish, "load_snapshot", return_value={"date": "2026-12-17"}),
+                patch.object(verify_nse_publish, "save_snapshot") as save,
+            ):
+                self.assertTrue(verify_nse_publish.check_feed(path, seed=True))
+                save.assert_called_once_with(snapshot)
+
+    def test_current_pages_does_not_rebuild_or_seed(self):
+        snapshot = {"date": "2026-12-18", "bars": {"ABC": [1, 2, 1, 2, 1000]}}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "final-session.json"
+            path.write_text(json.dumps(snapshot), encoding="ascii")
+            with (
+                patch.object(verify_nse_publish, "read_published_close", return_value={"date": "2026-12-18", "stocks": {"ABC": 2}}),
+                patch.object(verify_nse_publish, "save_snapshot") as save,
+            ):
+                self.assertFalse(verify_nse_publish.check_feed(path, seed=True))
+                save.assert_not_called()
 
 
 if __name__ == "__main__":

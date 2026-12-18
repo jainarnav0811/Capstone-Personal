@@ -5,10 +5,7 @@ on:
     - cron: '*/10 11-23 * * 1-5' # 4:30 p.m. IST, then every 10 minutes overnight
     - cron: '*/10 0-3 * * 2-6' # Continue until 9:20 a.m. IST the next day
   workflow_dispatch: {} # Independent scheduler trigger
-  workflow_run:
-    workflows: ["Update SmartInvest"]
-    types: [completed]
-    branches: [main]
+  workflow_call:
   push:
     branches: [main]
     paths:
@@ -24,7 +21,6 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
