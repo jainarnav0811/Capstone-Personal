@@ -1,6 +1,7 @@
-"""Check the published close before a scheduled build and after deployment."""
+"""Check the published close before a scheduled build, at the 7 p.m. deadline, and after deployment."""
 
-from datetime import datetime
+import argparse
+from datetime import datetime, time
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,11 @@ from nse_final import (
     save_snapshot,
 )
 
+DEFAULT_CLOSE_API_URL = (
+    "https://raw.githubusercontent.com/jainarnav0811/Capstone-Personal/nse-close-data/nse-close.json"
+)
+ALERT_TIME = time(19, 0)
+
 
 def read_published_close(filename="latest-close.json"):
     site = os.environ["SMARTINVEST_PAGES_URL"].rstrip("/")
@@ -30,6 +36,92 @@ def read_published_close(filename="latest-close.json"):
             or not isinstance(snapshot.get("stocks"), expected_type) or not snapshot["stocks"]):
         raise ValueError("Pages did not serve a complete close snapshot.")
     return snapshot
+
+
+def read_close_api(snapshot_path=None):
+    if snapshot_path is not None:
+        path = Path(snapshot_path)
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValueError("Local close API snapshot is missing or empty.")
+        snapshot = json.loads(path.read_text(encoding="ascii"))
+    else:
+        url = os.environ.get("SMARTINVEST_CLOSE_API_URL", DEFAULT_CLOSE_API_URL)
+        separator = "&" if "?" in url else "?"
+        request = Request(
+            f"{url}{separator}check={time_ns()}",
+            headers={"Cache-Control": "no-cache", "Accept": "application/json"},
+        )
+        with urlopen(request, timeout=12) as response:
+            snapshot = json.load(response)
+    if (not isinstance(snapshot, dict) or not isinstance(snapshot.get("date"), str)
+            or not isinstance(snapshot.get("stocks"), list) or not snapshot["stocks"]):
+        raise ValueError("Close API did not serve a complete close snapshot.")
+    return snapshot
+
+
+def _probe_feed(label, reader):
+    try:
+        snapshot = reader()
+        return {"label": label, "date": snapshot["date"], "count": len(snapshot["stocks"]), "error": None}
+    except (OSError, ValueError, KeyError) as error:
+        return {"label": label, "date": None, "count": 0, "error": str(error)}
+
+
+def evaluate_deadline(now, api_snapshot_path=None, alert_time=ALERT_TIME):
+    expected_day = latest_expected_session(now)
+    expected = expected_day.isoformat()
+    deadline_passed = (
+        now.date() > expected_day
+        or (now.date() == expected_day and now.time() >= alert_time)
+    )
+    feeds = {
+        "api": _probe_feed("Close API (ticker & live heatmap)", lambda: read_close_api(api_snapshot_path)),
+        "pages": _probe_feed("Pages latest-close (Trade/Replay build)", lambda: read_published_close("latest-close.json")),
+        "heatmap": _probe_feed("Pages heatmap", lambda: read_published_close("heatmap.json")),
+    }
+    pages_date = feeds["pages"]["date"]
+    heatmap_date = feeds["heatmap"]["date"]
+    all_current = (
+        all(feed["date"] and feed["date"] >= expected for feed in feeds.values())
+        and pages_date == heatmap_date
+    )
+    if all_current:
+        state = "ok"
+    elif deadline_passed:
+        state = "stale"
+    else:
+        state = "pending"
+    parts = [f"{key}={feed['date'] or 'error'}" for key, feed in feeds.items()]
+    marker = f"<!-- nse-deadline-alert:{expected}:{'|'.join(parts)} -->"
+    lines = [
+        f"Expected NSE closing session: **{expected}** (checked at {now.strftime('%Y-%m-%d %H:%M IST')}).",
+        "",
+        "| Surface | Live Date | Rows | Status |",
+        "| --- | --- | --- | --- |",
+    ]
+    for key, feed in feeds.items():
+        if feed["error"]:
+            status = f"Error: {feed['error']}"
+            date_cell = "unreadable"
+        elif feed["date"] < expected:
+            status = "Stale"
+            date_cell = feed["date"]
+        elif key in ("pages", "heatmap") and pages_date != heatmap_date:
+            status = "Date mismatch between Pages close and heatmap"
+            date_cell = feed["date"]
+        else:
+            status = "Current"
+            date_cell = feed["date"]
+        lines.append(f"| {feed['label']} | `{date_cell}` | {feed['count']} | {status} |")
+    return {
+        "expected_date": expected,
+        "deadline_passed": deadline_passed,
+        "all_current": all_current,
+        "stale": state == "stale",
+        "state": state,
+        "marker": marker,
+        "report": "\n".join(lines) + "\n",
+    }
 
 
 def should_publish(now):
@@ -96,22 +188,47 @@ def verify_deployment(expected, expected_heatmap, attempts=12, interval=10):
     raise RuntimeError("Pages did not serve the expected NSE close file within the verification window.")
 
 
+def _write_outputs(pairs):
+    output_path = os.environ.get("GITHUB_OUTPUT")
+    if not output_path:
+        return
+    with Path(output_path).open("a", encoding="utf-8") as output:
+        for key, value in pairs.items():
+            print(f"{key}={value}", file=output)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["check"]:
         publish = should_publish(datetime.now(EXCHANGE_TIME))
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
-            print("publish=" + str(publish).lower(), file=output)
+        _write_outputs({"publish": str(publish).lower()})
     elif len(sys.argv) in (3, 4) and sys.argv[1] == "check-feed":
         publish = check_feed(Path(sys.argv[2]), seed=sys.argv[3:] == ["--seed"])
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
-            print("publish=" + str(publish).lower(), file=output)
+        _write_outputs({"publish": str(publish).lower()})
     elif sys.argv[1:] == ["poll"]:
         ready = poll_nse_close(datetime.now(EXCHANGE_TIME))
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
-            print("ready=" + str(ready).lower(), file=output)
+        _write_outputs({"ready": str(ready).lower()})
     elif sys.argv[1:] == ["verify"]:
         with Path("site/latest-close.json").open(encoding="utf-8") as built:
             heatmap = json.loads(Path("site/heatmap.json").read_text(encoding="ascii"))
             verify_deployment(json.load(built), heatmap)
+    elif sys.argv[1:2] == ["deadline"]:
+        parser = argparse.ArgumentParser()
+        parser.add_argument("deadline")
+        parser.add_argument("--api-snapshot", type=Path)
+        parser.add_argument("--report-file", type=Path)
+        args = parser.parse_args()
+        result = evaluate_deadline(datetime.now(EXCHANGE_TIME), api_snapshot_path=args.api_snapshot)
+        print(result["report"])
+        print(f"Deadline state: {result['state']} ({result['marker']})")
+        if args.report_file:
+            args.report_file.parent.mkdir(parents=True, exist_ok=True)
+            args.report_file.write_text(result["report"], encoding="utf-8")
+        _write_outputs({
+            "expected_date": result["expected_date"],
+            "state": result["state"],
+            "stale": str(result["stale"]).lower(),
+            "all_current": str(result["all_current"]).lower(),
+            "marker": result["marker"],
+        })
     else:
-        sys.exit("Usage: python verify_nse_publish.py check|check-feed PATH [--seed]|poll|verify")
+        sys.exit("Usage: python verify_nse_publish.py check|check-feed PATH [--seed]|poll|verify|deadline [--api-snapshot PATH] [--report-file PATH]")

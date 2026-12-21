@@ -625,7 +625,7 @@ function loadNseArchive(symbol) {
   const stock = nseCatalogue?.[symbol];
   if (!stock?.available) return Promise.reject(new Error("No price history is available for " + symbol + "."));
   if (pendingHistories.has(symbol)) return pendingHistories.get(symbol);
-  const request = fetch("./history/" + encodeURIComponent(symbol) + ".json")
+  const request = fetch("./history/" + encodeURIComponent(symbol) + ".json?d=" + encodeURIComponent(stock.date || ""), {cache: "no-cache"})
     .then(response => {
       if (!response.ok) throw new Error("Could not load " + symbol + " history.");
       return response.json();

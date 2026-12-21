@@ -31,7 +31,7 @@ def load_nifty():
 def get(tk, end):
     for _ in range(3):
         try:
-            df = yf.Ticker(tk).history(start=FIXED_START, end=end, interval="1d", auto_adjust=False)
+            df = yf.Ticker(tk).history(start=FIXED_START, end=end, interval="1d", auto_adjust=False, timeout=12)
             bars = []
             for ts, r in df.iterrows():
                 if any(x != x for x in (r["Open"], r["High"], r["Low"], r["Close"])): continue
