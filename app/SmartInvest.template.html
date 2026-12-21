@@ -314,7 +314,7 @@ html{scroll-behavior:smooth;scroll-padding-top:110px;background:#050307;color-sc
 const analyticsLocal = ["localhost","127.0.0.1","[::1]"].includes(location.hostname);
 const analyticsDebug = analyticsLocal && new URLSearchParams(location.search).get("ga_debug")==="1";
 const analyticsLive = location.origin==="https://jainarnav0811.github.io" &&
-  location.pathname.startsWith("/Capstone-Personal/");
+  location.pathname.startsWith("/SmartInvest-Capstone/");
 const analyticsEvents = new Set([
   "watchlist_created","watchlist_stocks_added","research_opened","headlines_opened",
   "headline_source_opened","scam_check_opened","replay_started","replay_stepped",
@@ -1322,7 +1322,7 @@ function IndiaHeadlines() {
       request=controller;
       const timeout=setTimeout(()=>controller.abort(),12000);
       const market=get("https://www.oquilia.com/api/v1/news?category=markets&limit=50",controller.signal).then(feed=>parseMarket(feed.items));
-      const rbi=canLoadRbi?get("https://raw.githubusercontent.com/jainarnav0811/Capstone-Personal/headlines-data/rbi-news.json",controller.signal).then(feed=>parseRbi(feed.items)):Promise.resolve([]);
+      const rbi=canLoadRbi?get("https://raw.githubusercontent.com/jainarnav0811/SmartInvest-Capstone/headlines-data/rbi-news.json",controller.signal).then(feed=>parseRbi(feed.items)):Promise.resolve([]);
       try{
         function applyFeed(result,setLive){
           return result.then(next=>{
@@ -1615,7 +1615,7 @@ const LatestMarketTicker = l.default.memo(function LatestMarketTicker() {
       try {
         let next;
         try {
-          const api = await fetch("https://raw.githubusercontent.com/jainarnav0811/Capstone-Personal/nse-close-data/nse-close.json?v="+Math.floor(Date.now()/15000),{cache:"no-store",signal:AbortSignal.timeout(3500)});
+          const api = await fetch("https://raw.githubusercontent.com/jainarnav0811/SmartInvest-Capstone/nse-close-data/nse-close.json?v="+Math.floor(Date.now()/15000),{cache:"no-store",signal:AbortSignal.timeout(3500)});
           if (api.ok) {
             const data = await api.json();
             if (data.date >= initialMarketTicker().date && Array.isArray(data.stocks) && data.stocks.length) {
