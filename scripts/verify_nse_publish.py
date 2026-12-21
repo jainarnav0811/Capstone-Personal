@@ -18,7 +18,7 @@ from nse_final import (
 )
 
 DEFAULT_CLOSE_API_URL = (
-    "https://raw.githubusercontent.com/jainarnav0811/Capstone-Personal/nse-close-data/nse-close.json"
+    "https://raw.githubusercontent.com/jainarnav0811/SmartInvest-Capstone/nse-close-data/nse-close.json"
 )
 ALERT_TIME = time(19, 0)
 

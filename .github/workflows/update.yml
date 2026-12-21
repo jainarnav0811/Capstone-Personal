@@ -32,7 +32,7 @@ permissions:
 
 env:
   GIT_TERMINAL_PROMPT: "0"
-  SMARTINVEST_PAGES_URL: https://jainarnav0811.github.io/Capstone-Personal/
+  SMARTINVEST_PAGES_URL: https://jainarnav0811.github.io/SmartInvest-Capstone/
 
 jobs:
   update:

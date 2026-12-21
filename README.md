@@ -1,6 +1,6 @@
 # SmartInvest
 
-SmartInvest is published at [the live site](https://jainarnav0811.github.io/Capstone-Personal/).
+SmartInvest is published at [the live site](https://jainarnav0811.github.io/SmartInvest-Capstone/).
 
 ## Where things live
 
