@@ -107,5 +107,100 @@ class ConfirmedFeedReplayTest(unittest.TestCase):
                 save.assert_not_called()
 
 
+class DeadlineAlertTest(unittest.TestCase):
+    def _mock_pages(self, close_date, heatmap_date=None):
+        heatmap_date = heatmap_date or close_date
+
+        def reader(filename="latest-close.json"):
+            if filename == "heatmap.json":
+                return {"date": heatmap_date, "stocks": [["ABC"]]}
+            return {"date": close_date, "stocks": {"ABC": [close_date, 10, 9]}}
+
+        return reader
+
+    def test_before_7pm_is_pending_not_stale(self):
+        now = datetime(2026, 12, 21, 18, 59, tzinfo=ZoneInfo("Asia/Kolkata"))
+        with (
+            patch.object(verify_nse_publish, "read_close_api", return_value={"date": "2026-12-18", "stocks": [["ABC"]]}),
+            patch.object(verify_nse_publish, "read_published_close", side_effect=self._mock_pages("2026-12-18")),
+        ):
+            result = verify_nse_publish.evaluate_deadline(now)
+
+        self.assertEqual(result["expected_date"], "2026-12-21")
+        self.assertEqual(result["state"], "pending")
+        self.assertFalse(result["stale"])
+
+    def test_at_7pm_alerts_when_api_and_pages_are_stale(self):
+        now = datetime(2026, 12, 21, 19, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+        with (
+            patch.object(verify_nse_publish, "read_close_api", return_value={"date": "2026-12-18", "stocks": [["ABC"]]}),
+            patch.object(verify_nse_publish, "read_published_close", side_effect=self._mock_pages("2026-12-18")),
+        ):
+            result = verify_nse_publish.evaluate_deadline(now)
+
+        self.assertEqual(result["state"], "stale")
+        self.assertTrue(result["stale"])
+        self.assertIn("api=2026-12-18|pages=2026-12-18|heatmap=2026-12-18", result["marker"])
+        self.assertIn("Stale", result["report"])
+
+    def test_alerts_when_api_updated_but_pages_trade_replay_lags(self):
+        now = datetime(2026, 12, 21, 19, 10, tzinfo=ZoneInfo("Asia/Kolkata"))
+        with tempfile.TemporaryDirectory() as directory:
+            snap = Path(directory) / "nse-close.json"
+            snap.write_text(json.dumps({"date": "2026-12-21", "stocks": [["ABC"]]}), encoding="ascii")
+            with patch.object(verify_nse_publish, "read_published_close", side_effect=self._mock_pages("2026-12-18")):
+                result = verify_nse_publish.evaluate_deadline(now, api_snapshot_path=snap)
+
+        self.assertTrue(result["stale"])
+        self.assertIn("api=2026-12-21|pages=2026-12-18|heatmap=2026-12-18", result["marker"])
+
+    def test_alerts_on_pages_heatmap_date_mismatch(self):
+        now = datetime(2026, 12, 21, 19, 20, tzinfo=ZoneInfo("Asia/Kolkata"))
+        with (
+            patch.object(verify_nse_publish, "read_close_api", return_value={"date": "2026-12-21", "stocks": [["ABC"]]}),
+            patch.object(verify_nse_publish, "read_published_close", side_effect=self._mock_pages("2026-12-21", "2026-12-18")),
+        ):
+            result = verify_nse_publish.evaluate_deadline(now)
+
+        self.assertTrue(result["stale"])
+        self.assertIn("Date mismatch", result["report"])
+
+    def test_overnight_check_keeps_alerting_until_previous_session_recovers(self):
+        now = datetime(2026, 12, 22, 1, 30, tzinfo=ZoneInfo("Asia/Kolkata"))
+        with (
+            patch.object(verify_nse_publish, "read_close_api", side_effect=OSError("network timeout")),
+            patch.object(verify_nse_publish, "read_published_close", side_effect=self._mock_pages("2026-12-18")),
+        ):
+            result = verify_nse_publish.evaluate_deadline(now)
+
+        self.assertEqual(result["expected_date"], "2026-12-21")
+        self.assertTrue(result["stale"])
+        self.assertIn("api=error", result["marker"])
+
+    def test_all_surfaces_current_marks_ok_for_auto_close(self):
+        now = datetime(2026, 12, 21, 19, 30, tzinfo=ZoneInfo("Asia/Kolkata"))
+        with (
+            patch.object(verify_nse_publish, "read_close_api", return_value={"date": "2026-12-21", "stocks": [["ABC"]]}),
+            patch.object(verify_nse_publish, "read_published_close", side_effect=self._mock_pages("2026-12-21")),
+        ):
+            result = verify_nse_publish.evaluate_deadline(now)
+
+        self.assertEqual(result["state"], "ok")
+        self.assertTrue(result["all_current"])
+        self.assertFalse(result["stale"])
+
+    def test_weekend_stays_ok_when_friday_close_is_live(self):
+        now = datetime(2026, 12, 20, 20, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+        with (
+            patch.object(verify_nse_publish, "read_close_api", return_value={"date": "2026-12-18", "stocks": [["ABC"]]}),
+            patch.object(verify_nse_publish, "read_published_close", side_effect=self._mock_pages("2026-12-18")),
+        ):
+            result = verify_nse_publish.evaluate_deadline(now)
+
+        self.assertEqual(result["expected_date"], "2026-12-18")
+        self.assertEqual(result["state"], "ok")
+        self.assertFalse(result["stale"])
+
+
 if __name__ == "__main__":
     unittest.main()

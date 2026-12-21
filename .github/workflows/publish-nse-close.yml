@@ -4,16 +4,22 @@ on:
   schedule:
     - cron: '*/10 11-23 * * 1-5' # 4:30 p.m. IST, then every 10 minutes overnight
     - cron: '*/10 0-3 * * 2-6' # Continue until 9:20 a.m. IST the next day
-  workflow_dispatch: {} # Independent scheduler trigger
+  workflow_dispatch: {} # Independent scheduler trigger (cron-job.org)
   workflow_call:
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-nse-close.yml'
       - 'scripts/publish_nse_close.py'
+      - 'scripts/verify_nse_publish.py'
 
 permissions:
   contents: write
+  issues: write
+
+env:
+  GIT_TERMINAL_PROMPT: "0"
+  SMARTINVEST_PAGES_URL: https://jainarnav0811.github.io/Capstone-Personal/
 
 concurrency:
   group: nse-close-api
@@ -22,7 +28,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,16 +40,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git_net() {
+            local attempt
+            for attempt in 1 2 3; do
+              if timeout 30 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 "$@"; then
+                return 0
+              fi
+              echo "git $* failed (attempt $attempt/3)" >&2
+              if [[ "$attempt" != 3 ]]; then sleep $((attempt * 5)); fi
+            done
+            return 1
+          }
           branch=refs/heads/nse-close-data
           dest="$RUNNER_TEMP/nse-close"
           mkdir -p "$dest"
-          previous=$(git ls-remote origin "$branch" | cut -f1)
+          previous="$(git_net ls-remote origin "$branch" | cut -f1)"
           if [[ -n "$previous" ]]; then
-            git fetch --no-tags origin "$branch"
+            git_net fetch --no-tags --depth=1 origin "$branch"
             git show "$previous:nse-close.json" > "$dest/nse-close.json"
             git show "$previous:final-session.json" > "$dest/final-session.json"
           fi
-          python scripts/publish_nse_close.py "$dest"
+          python -u scripts/publish_nse_close.py "$dest"
           [[ -s "$dest/nse-close.json" ]] || exit 0
           snapshot=$(git hash-object -w "$dest/nse-close.json")
           if [[ -n "$previous" && "$snapshot" == "$(git rev-parse "$previous:nse-close.json")" ]]; then
@@ -60,10 +77,10 @@ jobs:
           git config user.email bot@users.noreply.github.com
           commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish verified NSE close")
           for attempt in 1 2 3; do
-            if git push origin "$commit:$branch"; then
+            if timeout 30 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 push origin "$commit:$branch"; then
               exit 0
             fi
-            head=$(git ls-remote origin "$branch" | cut -f1) || head="$previous"
+            head="$(git_net ls-remote origin "$branch" | cut -f1 || echo "$previous")"
             if [[ "$head" == "$commit" ]]; then
               exit 0
             fi
@@ -74,3 +91,103 @@ jobs:
             if [[ "$attempt" != 3 ]]; then sleep 10; fi
           done
           exit 1
+
+  check-deadline:
+    if: always() && !cancelled() && github.event_name != 'workflow_call'
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check whether all closing data surfaces are live after 7:00 PM IST
+        id: deadline
+        run: |
+          set -euo pipefail
+          api_snapshot=""
+          for attempt in 1 2 3; do
+            if timeout 30 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 fetch --no-tags --depth=1 origin refs/heads/nse-close-data; then
+              git show FETCH_HEAD:nse-close.json > "$RUNNER_TEMP/nse-close.json"
+              api_snapshot="$RUNNER_TEMP/nse-close.json"
+              break
+            fi
+            if [[ "$attempt" != 3 ]]; then sleep 5; fi
+          done
+          if [[ -n "$api_snapshot" ]]; then
+            python -u scripts/verify_nse_publish.py deadline --api-snapshot "$api_snapshot" --report-file "$RUNNER_TEMP/deadline-report.md"
+          else
+            python -u scripts/verify_nse_publish.py deadline --report-file "$RUNNER_TEMP/deadline-report.md"
+          fi
+      - name: Open, update, or close the 7:00 PM IST alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.deadline.outputs.state }}
+          EXPECTED_DATE: ${{ steps.deadline.outputs.expected_date }}
+          MARKER: ${{ steps.deadline.outputs.marker }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="NSE closing data missing past 7:00 PM IST"
+          issue_number="$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[] | select(.title == "NSE closing data missing past 7:00 PM IST") | .number' | head -n 1)"
+          if [[ "$STATE" == "ok" ]]; then
+            if [[ -n "$issue_number" ]]; then
+              body="$(printf 'Recovered: all NSE closing data surfaces are now live for **%s**.\n\n%s\n- Workflow run: %s\n' "$EXPECTED_DATE" "$(cat "$RUNNER_TEMP/deadline-report.md")" "$RUN_URL")"
+              gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}/comments" -f body="$body"
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/${issue_number}" -f state=closed
+            fi
+            exit 0
+          fi
+          if [[ "$STATE" != "stale" ]]; then
+            exit 0
+          fi
+          body="$(printf 'NSE closing data for **%s** is still not fully live past **7:00 PM IST**.\n\n%s\n- Workflow run: %s\n\n%s\n' "$EXPECTED_DATE" "$(cat "$RUNNER_TEMP/deadline-report.md")" "$RUN_URL" "$MARKER")"
+          if [[ -n "$issue_number" ]]; then
+            existing_body="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}" --jq '.body // ""')"
+            existing_comments="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}/comments?per_page=100" --jq '.[].body' || true)"
+            if grep -Fq -- "$MARKER" <<< "$existing_body" || grep -Fq -- "$MARKER" <<< "$existing_comments"; then
+              echo "Alert already recorded for $MARKER; skipping duplicate comment."
+              exit 0
+            fi
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}/comments" -f body="$body"
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="$title" -f body="$body"
+          fi
+
+  notify-failure:
+    if: failure() && github.event_name != 'workflow_call'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Create or update the NSE close API failure alert
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_SHA: ${{ github.sha }}
+          RUN_EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          title="Automated NSE close API publish failed"
+          day="$(TZ=Asia/Kolkata date +%F)"
+          marker="<!-- nse-api-failure:${day} -->"
+          body="$(printf 'The automated NSE close API publish failed.\n\n- Workflow run: %s\n- Trigger: %s\n- Commit: %s\n\nCheck the run logs if today'\''s close does not appear automatically on the next 10-minute retry.\n\n%s\n' "$RUN_URL" "$RUN_EVENT" "$RUN_SHA" "$marker")"
+          issue_number="$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq '.[] | select(.title == "Automated NSE close API publish failed") | .number' | head -n 1)"
+          if [[ -n "$issue_number" ]]; then
+            existing_body="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}" --jq '.body // ""')"
+            existing_comments="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}/comments?per_page=100" --jq '.[].body' || true)"
+            if grep -Fq -- "$marker" <<< "$existing_body" || grep -Fq -- "$marker" <<< "$existing_comments"; then
+              echo "Failure alert already logged for $day; skipping duplicate comment."
+              exit 0
+            fi
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${issue_number}/comments" -f body="$body"
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="$title" -f body="$body"
+          fi
