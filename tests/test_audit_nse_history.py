@@ -119,6 +119,47 @@ class NSEHistoryAuditTest(unittest.TestCase):
         self.assertEqual(anomaly["move_type"], "overnight and close-to-close")
         self.assertEqual(anomaly["overnight_gap_pct"], -50)
 
+    def test_anomalies_are_classified_and_markdown_breaks_down_counts(self):
+        catalogue = {
+            "SPLIT": {"board": "Mainboard", "listed": "2020-01-01"},
+            "PHANTOM_A": {"board": "Mainboard", "listed": "2020-01-01"},
+            "PHANTOM_B": {"board": "SME", "listed": "2020-01-01"},
+            "MOVE": {"board": "SME", "listed": "2020-01-01"},
+        }
+        write_history(self.cache, "SPLIT", [
+            bar("2020-01-01", 100, 100), bar("2020-01-02", 50, 50),
+            bar("2020-01-03", 50, 50), bar("2020-01-04", 51, 51),
+        ], "2020-01-01")
+        for symbol in ("PHANTOM_A", "PHANTOM_B"):
+            write_history(self.cache, symbol, [
+                bar("2020-01-01", 100, 100),
+                ["2020-01-02", 149, 151, 148, 150, 500],
+                bar("2020-01-03", 101, 101),
+                bar("2020-01-04", 102, 102),
+            ], "2020-01-01")
+        write_history(self.cache, "MOVE", [
+            bar("2020-01-01", 100, 100),
+            ["2020-01-02", 140, 146, 139, 145, 500],
+            bar("2020-01-03", 149, 151),
+            bar("2020-01-04", 150, 150),
+        ], "2020-01-01")
+
+        report = self.make_report(catalogue, "2020-01-04")
+        by_symbol = {item["symbol"]: item for item in report["jumps"]}
+
+        self.assertEqual(by_symbol["SPLIT"]["kind"], "potential_split")
+        self.assertEqual(by_symbol["PHANTOM_A"]["kind"], "phantom_spike")
+        self.assertEqual(by_symbol["PHANTOM_B"]["kind"], "phantom_spike")
+        self.assertEqual(by_symbol["MOVE"]["kind"], "large_move")
+        self.assertEqual(report["anomaly_classification"], {
+            "phantom_spike": 2, "potential_split": 1, "large_move": 1,
+        })
+        markdown = audit_nse_history.render_markdown(report)
+        self.assertIn("Phantom holiday spikes (filtered on export): **2**", markdown)
+        self.assertIn("Remaining potential splits: **1**", markdown)
+        self.assertIn("Other large moves: **1**", markdown)
+        self.assertLess(markdown.index("### Remaining potential splits"), markdown.index("### Phantom holiday spikes"))
+
     def test_existing_adjustments_file_marks_matching_anomaly_as_known(self):
         adjustments_path = audit_nse_history.ROOT / "data" / "adjustments.json"
         adjustments = json.loads(adjustments_path.read_text(encoding="utf-8"))
@@ -231,6 +272,7 @@ class NSEHistoryAuditTest(unittest.TestCase):
             "compressed_cache": {"mb": 0},
             "stale_symbols": [],
             "jumps": [],
+            "anomaly_classification": {"phantom_spike": 0, "potential_split": 0, "large_move": 0},
             "history_errors": [],
             "invalid_bar_count": 0,
         }

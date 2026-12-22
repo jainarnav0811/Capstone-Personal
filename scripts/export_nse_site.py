@@ -1,8 +1,14 @@
 """Export daily price history in small static files for GitHub Pages."""
 
 import json
+from collections import Counter
 from pathlib import Path
 
+from bar_hygiene import (
+    filter_phantom_bars,
+    find_cross_market_phantom_dates,
+    find_phantom_bar_dates,
+)
 from sync_all_nse import CACHE, HISTORY, SYMBOL, load_history
 
 
@@ -30,8 +36,7 @@ def export_history(site, original_prices, original_universe, final):
 
     history_dir = site / "history"
     history_dir.mkdir(parents=True, exist_ok=True)
-    available = bytes_written = 0
-    files_written = set()
+    rows_by_symbol = {}
     for symbol, stock in catalogue.items():
         if not SYMBOL.fullmatch(symbol):
             raise SystemExit(f"Unexpected NSE symbol: {symbol!r}")
@@ -45,18 +50,41 @@ def export_history(site, original_prices, original_universe, final):
         old.update((bar[0], bar) for bar in cached["bars"] if listing <= bar[0] < final_date)
         if final_date >= listing and (bar := final["bars"].get(symbol)):
             old[final_date] = [final_date, *bar]
+        rows_by_symbol[symbol] = [old[session] for session in sorted(old)]
+        stock["checked"] = bool(cached["checked"])
+        stock["listingQueried"] = bool(listing and cached.get("listed") == listing)
+        stock["sector"] = original_universe.get(symbol, {}).get("sector", stock.get("board", "NSE"))
+
+    cross_market_dates = find_cross_market_phantom_dates(
+        rows_by_symbol, final_date=final_date,
+    )
+    available = bytes_written = removed_count = 0
+    affected_symbols = set()
+    cross_date_counts = Counter()
+    files_written = set()
+    for symbol, stock in catalogue.items():
+        raw_rows = rows_by_symbol[symbol]
+        phantom_dates = find_phantom_bar_dates(
+            raw_rows,
+            final_date=final_date,
+            cross_market_dates=cross_market_dates,
+        )
+        rows, removed = filter_phantom_bars(raw_rows, phantom_dates)
+        removed_count += len(removed)
+        if removed:
+            affected_symbols.add(symbol)
+            cross_date_counts.update(
+                row[0] for row in removed if row[0] in cross_market_dates
+            )
+        raw_by_date = {row[0]: row for row in raw_rows}
         if symbol in active:
-            close = old.get(final_date)
-            previous = old.get(previous_session)
+            close = raw_by_date.get(final_date)
+            previous = raw_by_date.get(previous_session)
             sector = sectors.get(symbol) or original_universe.get(symbol, {}).get("sector") or "Sector unclassified"
             heatmap_rows.append([
                 symbol, stock.get("name") or symbol, sector, close[4] if close else None,
                 previous[4] if previous else None, close[5] if close else None,
             ])
-        rows = [old[session] for session in sorted(old)]
-        stock["checked"] = bool(cached["checked"])
-        stock["listingQueried"] = bool(listing and cached.get("listed") == listing)
-        stock["sector"] = original_universe.get(symbol, {}).get("sector", stock.get("board", "NSE"))
         if not rows:
             continue
         payload = json.dumps(rows, separators=(",", ":"), ensure_ascii=True)
@@ -91,4 +119,10 @@ def export_history(site, original_prices, original_universe, final):
         encoding="ascii",
     )
     print(f"NSE: {len(active):,} active stocks, {available:,} with history, {bytes_written / 1e6:.1f} MB of per-stock data")
+    top_cross_dates = sorted(cross_date_counts.items(), key=lambda item: (-item[1], item[0]))[:5]
+    formatted_dates = ", ".join(f"{day} ({count})" for day, count in top_cross_dates) or "none"
+    print(
+        f"NSE phantom-bar hygiene: removed {removed_count:,} bars across "
+        f"{len(affected_symbols):,} symbols; top cross-market dates: {formatted_dates}"
+    )
     return dict(sorted(catalogue.items()))
