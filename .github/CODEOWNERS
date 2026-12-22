@@ -1,0 +1,6 @@
+# Default review owners for core app, pipeline, and automation files.
+# Teammates can freely collaborate in their own data/company-research/ folders.
+
+/.github/workflows/ @jainarnav0811
+/scripts/ @jainarnav0811
+/app/ @jainarnav0811
