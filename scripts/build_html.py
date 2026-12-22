@@ -72,6 +72,10 @@ asof = fj.get("as_of"); label = "Yahoo Finance trailing figures" + (f" \u00b7 Sn
 t = Path("app/SmartInvest.template.html").read_text(encoding="utf-8")
 dump = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=True).replace("<", "\\u003c")
 meta = {"fundLabel": label}
+if args.all_nse:
+    fund_cache = jl(".nse-cache/fundamentals.json", {})
+    cache_as_of = fund_cache.get("as_of") if isinstance(fund_cache, dict) else None
+    meta["fundamentalsAsOf"] = cache_as_of or asof
 if raw_auth := os.environ.get("SMARTINVEST_GOOGLE_AUTH", "").strip():
     try:
         config = json.loads(raw_auth)

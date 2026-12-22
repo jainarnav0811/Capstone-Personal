@@ -13,6 +13,64 @@ import export_nse_site
 import sync_all_nse
 
 
+class NSEFundamentalsExportTest(unittest.TestCase):
+    def test_exports_compact_fundamentals_overlay_and_seed_fallback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed_path = root / "seed.json"
+            cache_path = root / ".nse-cache" / "fundamentals.json"
+            site = root / "site"
+            seed_path.write_text(json.dumps({
+                "as_of": "2026-12-01",
+                "data": {
+                    "NIFTY": {"pe": 12.5, "roe": 15, "de": None},
+                    "SEEDONLY": {"pe": 20, "pb": None},
+                },
+            }), encoding="utf-8")
+            cache_path.parent.mkdir()
+            cache_path.write_text(json.dumps({
+                "as_of": "2026-12-22",
+                "data": {
+                    "NIFTY": {"checked": "2026-12-22T10:00:00+00:00", "pe": 13, "pb": 2.5, "de": None},
+                    "EXPANDED": {
+                        "pe": None, "mktCapCr": 123.4, "sector": "Industrials",
+                        "longBusinessSummary": "Do not export this text",
+                    },
+                },
+            }), encoding="utf-8")
+
+            as_of = export_nse_site.export_fundamentals(site, seed_path, cache_path)
+            payload = json.loads((site / "fundamentals.json").read_text(encoding="utf-8"))
+
+            self.assertEqual(as_of, "2026-12-22")
+            self.assertEqual(payload["as_of"], "2026-12-22")
+            self.assertEqual(payload["data"]["NIFTY"], {"pe": 13, "roe": 15, "pb": 2.5})
+            self.assertEqual(payload["data"]["SEEDONLY"], {"pe": 20})
+            self.assertEqual(payload["data"]["EXPANDED"], {"mktCapCr": 123.4})
+            self.assertNotIn("checked", payload["data"]["NIFTY"])
+            self.assertNotIn("None", (site / "fundamentals.json").read_text(encoding="utf-8"))
+
+    def test_falls_back_to_seed_when_cache_is_absent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed_path = root / "seed.json"
+            seed_path.write_text(json.dumps({
+                "as_of": "2026-12-01",
+                "data": {"NIFTY": {"pe": 12.5, "roe": None}},
+            }), encoding="utf-8")
+            site = root / "site"
+
+            as_of = export_nse_site.export_fundamentals(
+                site, seed_path, root / "missing-cache.json",
+            )
+
+            self.assertEqual(as_of, "2026-12-01")
+            self.assertEqual(
+                json.loads((site / "fundamentals.json").read_text(encoding="utf-8")),
+                {"as_of": "2026-12-01", "data": {"NIFTY": {"pe": 12.5}}},
+            )
+
+
 class NSEHistoryExportHygieneTest(unittest.TestCase):
     def test_export_filters_phantom_bars_without_mutating_cache_or_final_close(self):
         with tempfile.TemporaryDirectory() as directory:
