@@ -9,7 +9,7 @@
   :root{color-scheme:dark;--bg:#09060d;--panel:#130d1c;--line:#ffffff20;--ink:#faf6ff;--muted:#b6a9c4;--purple:#c4a1fe;--green:#36d8a1;--rose:#ff7495;--glow:linear-gradient(105deg,#8042ed,#d740dc)}
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% 5%,#210f38,transparent 46%),var(--bg);color:var(--ink);font:14px/1.55 Montserrat,"Segoe UI",system-ui,sans-serif}
-  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 72% 18%,#6b22a62e,transparent 29%),radial-gradient(circle at 30% 65%,#40218326,transparent 30%);animation:ambient-light 13s ease-in-out infinite alternate}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 72% 18%,#6b22a62e,transparent 29%),radial-gradient(circle at 30% 65%,#40218326,transparent 30%);will-change:transform,opacity;transform:translateZ(0);animation:ambient-light 13s ease-in-out infinite alternate}
   button,input,select{font:inherit}
   button,input,select,summary{touch-action:manipulation}
   button{cursor:pointer;color:inherit}
@@ -30,8 +30,8 @@
   h2{font-size:25px;letter-spacing:-.04em;line-height:1.16}
   small,.muted{color:var(--muted)}
   .layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(340px,1fr);grid-template-areas:"chart ticket" "depth ticket" "activity activity";gap:19px;align-items:start}
-  .panel{background:radial-gradient(ellipse at top right,#3b1b532e,transparent 64%),linear-gradient(145deg,#1a1025,#100a18 66%);border:1px solid var(--line);border-radius:28px;padding:23px;min-width:0;box-shadow:inset 0 1px 0 #ffffff09,0 12px 38px #0003;animation:panel-in .48s cubic-bezier(.2,.7,.2,1) both}
-  main>header{animation:panel-in .42s cubic-bezier(.2,.7,.2,1) both}
+  .panel{background:radial-gradient(ellipse at top right,#3b1b532e,transparent 64%),linear-gradient(145deg,#1a1025,#100a18 66%);border:1px solid var(--line);border-radius:28px;padding:23px;min-width:0;box-shadow:inset 0 1px 0 #ffffff09,0 12px 38px #0003;animation:panel-in .42s cubic-bezier(.22,1,.36,1) both}
+  main>header{animation:panel-in .38s cubic-bezier(.22,1,.36,1) both}
   .chart-panel{min-height:330px;grid-area:chart}
   .ticket{grid-area:ticket;animation-delay:.055s}
   .depth-panel{grid-area:depth;animation-delay:.105s}
@@ -47,15 +47,15 @@
   .stats dd{margin:4px 0 0;font:600 14px/1.2 ui-monospace,monospace;overflow-wrap:anywhere}
   .chart-panel .stats{margin:13px 0 16px}
   .toolbar{display:flex;flex-wrap:wrap;gap:7px}
-  .btn,.chip{border:1px solid var(--line);border-radius:999px;background:#ffffff0a;padding:9px 14px;font-size:12px;font-weight:700;transition:background .18s,box-shadow .18s,border-color .18s,transform .18s}
+  .btn,.chip{border:1px solid var(--line);border-radius:999px;background:#ffffff0a;padding:9px 14px;font-size:12px;font-weight:700;transition:background .16s cubic-bezier(.22,1,.36,1),box-shadow .16s cubic-bezier(.22,1,.36,1),border-color .16s cubic-bezier(.22,1,.36,1),transform .16s cubic-bezier(.22,1,.36,1)}
   .btn:not(:disabled):hover,.chip:hover{background:#ffffff17}
   .btn:not(:disabled):active,.chip:active{transform:translateY(1px)}
   .primary{background:var(--glow);border-color:transparent;box-shadow:0 8px 28px #8d3dc840}
   .primary:not(:disabled):hover{background:var(--glow);box-shadow:0 8px 32px #b451ed75}
   .wide{width:100%}
   .segmented{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:relative;isolation:isolate;margin:18px 0 15px;padding:4px;border:1px solid var(--line);border-radius:999px}
-  .segmented::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 6px);border-radius:999px;background:var(--green);z-index:-1;transition:transform .25s cubic-bezier(.2,.7,.2,1),background .2s}
-  .segmented:has(#sell-side[aria-pressed="true"])::before{transform:translateX(calc(100% + 4px));background:var(--rose)}
+  .segmented::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 6px);border-radius:999px;background:var(--green);z-index:-1;will-change:transform;transition:transform .24s cubic-bezier(.22,1,.36,1),background .2s cubic-bezier(.22,1,.36,1)}
+  .segmented:has(#sell-side[aria-pressed="true"])::before{transform:translate3d(calc(100% + 4px),0,0);background:var(--rose)}
   .segmented button{border:0;border-radius:999px;padding:10px;background:transparent;color:var(--muted);font-weight:750;transition:color .18s}
   .segmented [aria-pressed="true"]{color:#100e12}
   .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -78,9 +78,9 @@
   .depth-title{margin-bottom:13px}
   .depth-description{font-size:12px;color:var(--muted);margin-top:3px}
   .depth-picker{display:flex;padding:3px;gap:3px;border:1px solid var(--line);border-radius:999px}
-  .depth-picker button{border:0;border-radius:999px;background:transparent;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700;transition:color .16s,background .16s;white-space:nowrap}
+  .depth-picker button{border:0;border-radius:999px;background:transparent;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700;transition:color .16s cubic-bezier(.22,1,.36,1),background .16s cubic-bezier(.22,1,.36,1);white-space:nowrap}
   .depth-picker [aria-pressed="true"]{color:#f6eaff;background:#a764f331}
-  .depth-window{--row:30px;max-height:calc(2.5rem + 5 * var(--row));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#73508f transparent;transition:max-height .30s cubic-bezier(.2,.7,.2,1)}
+  .depth-window{--row:30px;max-height:calc(2.5rem + 5 * var(--row));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#73508f transparent;transition:max-height .28s cubic-bezier(.22,1,.36,1)}
   .depth-window.expanded{max-height:min(55vh,410px)}
   .depth-table{border-spacing:0;width:100%;table-layout:fixed;font:12px/1.2 ui-monospace,monospace;font-variant-numeric:tabular-nums}
   .depth-table th{height:38px;padding:4px 7px;color:var(--muted);background:#1b1026;font-weight:600;text-align:right;position:sticky;top:0;z-index:1}
@@ -91,7 +91,7 @@
   .depth-table td:first-child{color:var(--green)}
   .depth-table td:nth-child(4){color:var(--rose)}
   .depth-table td.depth-qty{position:relative;isolation:isolate;font-weight:650}
-  .depth-table td.depth-qty::before{content:"";position:absolute;inset:2px 2px;z-index:-1;border-radius:5px;transform:scaleX(var(--depth,0));transform-origin:right center;background:#32e0a627;transition:transform .24s ease-out}
+  .depth-table td.depth-qty::before{content:"";position:absolute;inset:2px 2px;z-index:-1;border-radius:5px;transform:scaleX(var(--depth,0));transform-origin:right center;background:#32e0a627;will-change:transform;transition:transform .24s cubic-bezier(.22,1,.36,1)}
   .depth-table td.depth-qty.ask-qty::before{transform-origin:left center;background:#ff749529}
   .depth-footer{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
   .depth-footer span{font-variant-numeric:tabular-nums}
@@ -105,12 +105,12 @@
   .status{align-self:start;border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:11px;color:var(--purple)}
   .status.filled{color:var(--green)}.status.rejected{color:var(--rose)}
   dialog{width:min(430px,calc(100% - 26px));max-height:90vh;overflow:auto;color:var(--ink);border:1px solid var(--line);border-radius:23px;background:#180f22;padding:21px;box-shadow:0 18px 80px #000a}
-  dialog[open]{animation:open .24s cubic-bezier(.2,.7,.2,1)}
+  dialog[open]{animation:open .22s cubic-bezier(.22,1,.36,1)}
   dialog::backdrop{background:#08040bbf}
   .dialog-controls{display:flex;gap:8px;justify-content:flex-end;margin-top:15px;flex-wrap:wrap}
-  @keyframes open{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-  @keyframes panel-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-  @keyframes ambient-light{from{opacity:.48;transform:scale(1)}to{opacity:.85;transform:scale(1.065)}}
+  @keyframes open{from{opacity:0;transform:translate3d(0,10px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+  @keyframes panel-in{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+  @keyframes ambient-light{from{opacity:.48;transform:scale3d(1,1,1)}to{opacity:.85;transform:scale3d(1.065,1.065,1)}}
   @media(max-width:1250px){main{padding-left:18px;padding-right:18px}.top{margin-left:18px;margin-right:18px}}
   @media(max-width:760px){main{padding-top:24px}.layout{grid-template-columns:1fr;grid-template-areas:"chart" "ticket" "depth" "activity"}.chart-panel{min-height:0}.panel{padding:18px;border-radius:22px}.top{margin-top:12px}.chart-frame{height:142px}}
   @media(max-width:430px){.depth-table{font-size:10px}.depth-table th,.depth-table td{padding-inline:4px}.depth-footer{font-size:10px}}
@@ -764,12 +764,13 @@ function renderActivity() {
   }
 }
 
+let chartCtx,chartSize,chartShade,chartShadeTop,chartShadeBottom,chartResizeRaf=0;
 function paintChart(progress, chart) {
   const {canvas, width, height, density, values, guide, previous, target} = chart;
   if(!width||!height)return;
   const pixelWidth=Math.round(width*density),pixelHeight=Math.round(height*density);
   if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight}
-  const ctx=canvas.getContext("2d");
+  const ctx=chartCtx||(chartCtx=canvas.getContext("2d"));
   ctx.setTransform(density,0,0,density,0,0);
   ctx.clearRect(0,0,width,height);
   const endIndex=values.length-1;
@@ -791,12 +792,15 @@ function paintChart(progress, chart) {
     ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(left,y(guide));ctx.lineTo(right,y(guide));ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle="#7ae7c7";ctx.fillText("Limit",left+3,y(guide)-6);
   }
-  const shade=ctx.createLinearGradient(0,top,0,bottom);
-  shade.addColorStop(0,"#b874ff4a");shade.addColorStop(1,"#b874ff06");
+  if(!chartShade||chartShadeTop!==top||chartShadeBottom!==bottom){
+    chartShadeTop=top;chartShadeBottom=bottom;
+    chartShade=ctx.createLinearGradient(0,top,0,bottom);
+    chartShade.addColorStop(0,"#b874ff4a");chartShade.addColorStop(1,"#b874ff06");
+  }
   ctx.beginPath();ctx.moveTo(left,bottom);
   values.forEach((value,index)=>ctx.lineTo(x(index),y(index===endIndex?last:value)));
   ctx.lineTo(x(endIndex),bottom);ctx.closePath();
-  ctx.fillStyle=shade;ctx.fill();
+  ctx.fillStyle=chartShade;ctx.fill();
   ctx.beginPath();
   values.forEach((value,index)=>index?ctx.lineTo(x(index),y(index===endIndex?last:value)):ctx.moveTo(x(index),y(value)));
   ctx.strokeStyle="#cf92ff";ctx.lineWidth=2;ctx.stroke();
@@ -806,7 +810,7 @@ function paintChart(progress, chart) {
 function drawChart(animate=false) {
   cancelAnimationFrame(chartFrame);
   const canvas=$("chart");
-  const {width,height}=canvas.getBoundingClientRect();
+  const {width,height}=chartSize||(chartSize=canvas.getBoundingClientRect());
   const startTick=Math.max(-chartWarmup.length,state.tick-63);
   const values=scheduledDesk && state.closed ? [referenceClose,referenceClose] :
     Array.from({length:state.tick-startTick+1},(_,offset)=>{
@@ -824,8 +828,8 @@ function drawChart(animate=false) {
   if(!animate||reduceMotion.matches||state.tick===0||document.hidden){paintChart(1,chart);return}
   const start=performance.now();
   function frame(now) {
-    const elapsed=Math.min(1,(now-start)/780);
-    const progress=elapsed*elapsed*(3-2*elapsed);
+    const elapsed=Math.min(1,(now-start)/720);
+    const progress=1-Math.pow(1-elapsed,3);
     paintChart(progress,chart);
     if(elapsed<1)chartFrame=requestAnimationFrame(frame);
   }
@@ -837,10 +841,10 @@ function render(animate=false) {
   const price=$("last-price");
   const currentQuote=quote();
   price.textContent=currency(currentQuote);
-  if(animate&&!reduceMotion.matches&&previousQuote!==undefined&&previousQuote!==currentQuote) {
+  if(animate&&!reduceMotion.matches&&!document.hidden&&previousQuote!==undefined&&previousQuote!==currentQuote) {
     price.getAnimations().forEach(animation=>animation.cancel());
     price.animate([{color:currentQuote>previousQuote?"#81fbd4":"#ff9bb2",textShadow:"0 0 15px #b67cff6a"},
-      {color:"#faf6ff",textShadow:"none"}],{duration:450,easing:"ease-out"});
+      {color:"#faf6ff",textShadow:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"});
   }
   previousQuote=currentQuote;
   const change=quote()-(prices[0]+sessionOffset());
@@ -942,7 +946,7 @@ if(anchored) {
 }
 mountDepth();
 depthSnapshot=makeDepth();
-new ResizeObserver(()=>drawChart()).observe($("chart"));
+new ResizeObserver(entries=>{const rect=entries[0]?.contentRect;if(rect)chartSize={width:rect.width,height:rect.height};if(!chartResizeRaf)chartResizeRaf=requestAnimationFrame(()=>{chartResizeRaf=0;drawChart()})}).observe($("chart"));
 if (scheduledDesk) {
   setInterval(checkMarketClock,1000);
   setInterval(refreshClose,60000);
