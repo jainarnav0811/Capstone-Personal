@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/sync-all-nse.yml'
       - 'scripts/sync_all_nse.py'
+      - 'scripts/sync_fundamentals.py'
       - 'requirements-nse.txt'
       - 'data/nse-listings/**'
 
@@ -101,6 +102,10 @@ jobs:
       - name: Update NSE listings and Yahoo Finance daily prices
         run: python -u scripts/sync_all_nse.py --max-minutes 25
 
+      - name: Refresh Yahoo Finance trailing fundamentals
+        continue-on-error: true
+        run: python -u scripts/sync_fundamentals.py --max-minutes 8
+
       - name: Save resumable data for the next run
         if: ${{ always() && !cancelled() && hashFiles('.nse-cache/catalogue.json') != '' }}
         uses: actions/cache/save@v4
@@ -133,8 +138,12 @@ jobs:
               raise SystemExit("Refusing to upload an incomplete NSE catalogue (fewer than 1,000 listings).")
           PY
           archive="$RUNNER_TEMP/nse-cache.tar"
+          archive_paths=(catalogue.json retry.json mainboard.csv sme.csv history)
+          if [[ -s .nse-cache/fundamentals.json ]]; then
+            archive_paths+=(fundamentals.json)
+          fi
           tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner --mode='u+rw,go+rX,go-w' \
-            -cf "$archive" -C .nse-cache catalogue.json retry.json mainboard.csv sme.csv history
+            -cf "$archive" -C .nse-cache "${archive_paths[@]}"
           tar -tf "$archive" > "$RUNNER_TEMP/nse-cache-members.txt"
           for required in catalogue.json retry.json mainboard.csv sme.csv; do
             grep -Fxq "$required" "$RUNNER_TEMP/nse-cache-members.txt" || {

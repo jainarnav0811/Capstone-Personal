@@ -14,6 +14,8 @@ Run `python -u scripts/audit_nse_history.py` to review listing-date coverage, st
 
 Site export reversibly filters confirmed Yahoo single-day spike-and-snap-back artifacts from per-stock history files only. Raw `.nse-cache` histories and confirmed latest closes remain unchanged; the audit classifies filtered phantom spikes separately from remaining splits and large moves.
 
+Run `python -u scripts/sync_fundamentals.py --max-minutes 8` to incrementally refresh Yahoo Finance trailing ratios for active NSE listings. It prioritizes the seeded Nifty 50 symbols, skips entries checked in the last seven days, and saves each completed batch to `.nse-cache/fundamentals.json`; the first full backfill will complete gradually over several scheduled runs. Site builds combine this cache with `data/fundamentals.json` and publish a compact `site/fundamentals.json` for the Research tab's lazy-loaded Key ratios panel. Only numeric ratios are cached or exported; sector is consulted transiently only to suppress debt/equity for financial-services companies and banks. Yahoo ratio values may be missing or delayed; no browser-side Yahoo requests are made.
+
 The sync workflow keeps the fast Actions cache, and also backs up a validated `.nse-cache` archive to the rolling `nse-cache-latest` GitHub Release. Site builds and sync runs try the Actions cache first and restore this release asset only when the cache catalogue is unavailable. The release archive is verified before upload and older assets are pruned only after a new upload has been size-checked, so a failed backup attempt leaves the previous asset in place.
 
 ## Run the same sync from VS Code

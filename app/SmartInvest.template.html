@@ -1499,6 +1499,27 @@ const RES_FUND_HELP = {
   de:"Debt-to-Equity measures how much borrowed money a company uses compared to its own equity. Lower is generally safer for non-financial businesses; banks borrow as part of their business model.",
   src:"Daily OHLCV candles come from Yahoo Finance (historical) and the official NSE final bhavcopy (latest verified close). Trailing ratios are from Yahoo Finance snapshots — always cross-check with annual reports.",
 };
+let expandedFundamentalsPromise = null;
+let expandedFundamentalsSnapshot = null;
+function loadExpandedFundamentals() {
+  if (!nseCatalogue) return Promise.resolve(null);
+  if (expandedFundamentalsSnapshot) return Promise.resolve(expandedFundamentalsSnapshot);
+  if (!expandedFundamentalsPromise) {
+    const asOf = window.SI_META?.fundamentalsAsOf || "";
+    expandedFundamentalsPromise = fetch("./fundamentals.json?d="+encodeURIComponent(asOf),{cache:"no-cache"})
+      .then(response=>response.ok?response.json():null)
+      .then(payload=>{
+        if (!payload || !payload.data || typeof payload.data!=="object") {
+          expandedFundamentalsPromise = null;
+          return null;
+        }
+        expandedFundamentalsSnapshot = payload;
+        return payload;
+      })
+      .catch(()=>{ expandedFundamentalsPromise=null; return null; });
+  }
+  return expandedFundamentalsPromise;
+}
 function resDayMs(iso) { return Date.parse(iso + "T00:00:00Z"); }
 function resCompactPrice(v) {
   if (!Number.isFinite(v)) return "—";
@@ -1645,17 +1666,58 @@ const RES_DEFAULT_RATIOS = ["pe","roe","de","hi52","lo52","cagr","maxDd","annVol
 const RES_RATIO_CATS = ["All","Valuation","Returns","Risk","Technical","Liquidity"];
 const RES_RATIO_PRESETS = [
   {label:"Beginner",ids:["pe","roe","de","hi52","lo52","cagr","maxDd","annVol","turnover"]},
+  {label:"Value",ids:["mktCapCr","pe","pb","roe","de","evEbitda","divYield","netMargin","revGrowth"]},
   {label:"Momentum",ids:["rsi14","sma20","sma50","ema200","vsEma200","ret1M","ret3M","ret1Y","from52Hi"]},
   {label:"Risk Check",ids:["annVol","maxDd","dd1Y","sharpe1Y","sortino1Y","posDays","fromAth","turnover","avgVol"]},
   {label:"Long-Term",ids:["pe","roe","de","ret3Y","ret5Y","retALL","cagr","maxDd","ath"]},
 ];
+const resFundNumber = (value,digits=2) => Number.isFinite(value) ? value.toFixed(digits) : "—";
+const resFundPercent = value => Number.isFinite(value) ? value.toFixed(2)+"%" : "—";
 const RES_RATIO_DEFS = [
   {id:"pe",label:"P/E Ratio",cat:"Valuation",help:RES_FUND_HELP.pe,
-    get:c=>({v:c.stock.pe==null?"n/a":c.stock.pe.toFixed(1)+"×",sub:"Compare with sector peers"})},
+    get:c=>({v:Number.isFinite(c.stock.pe)?c.stock.pe.toFixed(1)+"×":"—",sub:"Compare with sector peers"})},
+  {id:"mktCapCr",label:"Market Cap",cat:"Valuation",help:"Market capitalization is the market value of all outstanding shares, shown in Indian rupees crore. Larger companies can still carry investment risk.",
+    get:c=>({v:Number.isFinite(c.stock.mktCapCr)?"₹"+c.stock.mktCapCr.toLocaleString("en-IN",{maximumFractionDigits:1})+" Cr":"—",sub:"Company market value"})},
+  {id:"fwdPe",label:"Forward P/E",cat:"Valuation",help:"Forward P/E compares today's share price with analysts' estimated earnings for the next year. Estimates can change and are not guarantees.",
+    get:c=>({v:Number.isFinite(c.stock.fwdPe)?c.stock.fwdPe.toFixed(2)+"×":"—",sub:"Based on estimated earnings"})},
+  {id:"pb",label:"P/B Ratio",cat:"Valuation",help:"Price-to-book compares the share price with the company's book value per share. It is most useful when comparing similar businesses.",
+    get:c=>({v:Number.isFinite(c.stock.pb)?c.stock.pb.toFixed(2)+"×":"—",sub:"Price relative to book value"})},
+  {id:"ps",label:"P/S Ratio",cat:"Valuation",help:"Price-to-sales compares the company's market value with its trailing sales. Sales do not show whether a company is profitable.",
+    get:c=>({v:Number.isFinite(c.stock.ps)?c.stock.ps.toFixed(2)+"×":"—",sub:"Price relative to trailing sales"})},
+  {id:"evEbitda",label:"EV / EBITDA",cat:"Valuation",help:"Enterprise value to EBITDA compares a company's value, including debt, with operating earnings before interest, tax and non-cash charges.",
+    get:c=>({v:Number.isFinite(c.stock.evEbitda)?c.stock.evEbitda.toFixed(2)+"×":"—",sub:"Lower can indicate a cheaper valuation"})},
+  {id:"peg",label:"PEG Ratio",cat:"Valuation",help:"PEG divides P/E by expected earnings growth to put valuation and growth side by side. Growth estimates can be uncertain.",
+    get:c=>({v:Number.isFinite(c.stock.peg)?c.stock.peg.toFixed(2)+"×":"—",sub:"P/E relative to expected growth"})},
+  {id:"divYield",label:"Dividend Yield",cat:"Valuation",help:"Dividend yield is the latest indicated annual dividend as a percentage of share price. Dividends can be reduced or stopped.",
+    get:c=>({v:resFundPercent(c.stock.divYield),sub:"Indicated annual yield"})},
+  {id:"eps",label:"EPS (TTM)",cat:"Valuation",help:"Earnings per share is the company's trailing 12-month profit or loss divided by its shares. Negative EPS means a loss.",
+    get:c=>({v:Number.isFinite(c.stock.eps)?"₹"+resFundNumber(c.stock.eps):"—",sub:"Trailing 12 months per share"})},
+  {id:"bvps",label:"Book Value",cat:"Valuation",help:"Book value per share is the company's reported net assets divided by its shares. Accounting values may differ from market value.",
+    get:c=>({v:Number.isFinite(c.stock.bvps)?"₹"+resFundNumber(c.stock.bvps):"—",sub:"Net assets per share"})},
   {id:"roe",label:"ROE",cat:"Valuation",help:RES_FUND_HELP.roe,
-    get:c=>({v:c.stock.roe==null?"n/a":c.stock.roe.toFixed(1)+"%",sub:"Return on equity (trailing)"})},
+    get:c=>({v:Number.isFinite(c.stock.roe)?c.stock.roe.toFixed(1)+"%":"—",sub:"Return on equity (trailing)"})},
   {id:"de",label:"Debt / Equity",cat:"Valuation",help:RES_FUND_HELP.de,
-    get:c=>({v:c.stock.de==null?"n/a":c.stock.de.toFixed(2),sub:c.stock.de==null?"N/A for banks or uncached":c.stock.de<.5?"Low leverage":"Moderate / high leverage"})},
+    get:c=>({v:Number.isFinite(c.stock.de)?c.stock.de.toFixed(2):"—",sub:c.stock.de==null?"N/A for banks or uncached":c.stock.de<.5?"Low leverage":"Moderate / high leverage"})},
+  {id:"roa",label:"ROA",cat:"Valuation",help:"Return on assets shows how much profit a company earns from its assets. Compare businesses in similar industries.",
+    get:c=>({v:resFundPercent(c.stock.roa),sub:"Trailing return on assets"})},
+  {id:"netMargin",label:"Net Margin",cat:"Valuation",help:"Net margin is the share of sales left as profit after expenses, interest and tax. A negative margin means a net loss.",
+    get:c=>({v:resFundPercent(c.stock.netMargin),sub:"Profit as a share of sales"})},
+  {id:"opMargin",label:"Operating Margin",cat:"Valuation",help:"Operating margin is the share of sales left after normal operating costs, before interest and tax.",
+    get:c=>({v:resFundPercent(c.stock.opMargin),sub:"Operating profit as a share of sales"})},
+  {id:"grossMargin",label:"Gross Margin",cat:"Valuation",help:"Gross margin is the share of sales left after direct production or service costs, before other expenses.",
+    get:c=>({v:resFundPercent(c.stock.grossMargin),sub:"Gross profit as a share of sales"})},
+  {id:"currRatio",label:"Current Ratio",cat:"Valuation",help:"Current ratio compares short-term assets with short-term bills. A value above 1 means current assets exceed current liabilities.",
+    get:c=>({v:Number.isFinite(c.stock.currRatio)?c.stock.currRatio.toFixed(2)+"×":"—",sub:"Short-term liquidity"})},
+  {id:"revGrowth",label:"Revenue Growth",cat:"Returns",help:"Revenue growth is the year-over-year change in sales. Rising sales do not always translate into higher profits.",
+    get:c=>({v:resFundPercent(c.stock.revGrowth),sub:"Year over year"})},
+  {id:"earnGrowth",label:"Earnings Growth",cat:"Returns",help:"Earnings growth is the year-over-year change in reported profit. One-off events and a small starting figure can distort it.",
+    get:c=>({v:resFundPercent(c.stock.earnGrowth),sub:"Year over year"})},
+  {id:"beta",label:"Beta",cat:"Risk",help:"Beta estimates how much a share has moved relative to the broader market. It describes past movement, not future risk.",
+    get:c=>({v:resFundNumber(c.stock.beta),sub:"Historical market sensitivity"})},
+  {id:"insiderPct",label:"Promoter / Insider %",cat:"Valuation",help:"Insider ownership is the share of stock held by company insiders. It can include promoters and management, depending on Yahoo's classification.",
+    get:c=>({v:resFundPercent(c.stock.insiderPct),sub:"Reported insider ownership"})},
+  {id:"instPct",label:"Institutional %",cat:"Valuation",help:"Institutional ownership is the share held by funds and other institutions. Ownership can change and does not guarantee performance.",
+    get:c=>({v:resFundPercent(c.stock.instPct),sub:"Reported institutional ownership"})},
   {id:"ret1M",label:"1M Return",cat:"Returns",help:"Percentage price change over the last ~1 month (31 calendar days).",
     get:c=>{const x=c.metrics.returns[0].v;return{v:x==null?"—":Ee(x),cls:x==null?"":$e(x),sub:"Trailing 1 month"}}},
   {id:"ret3M",label:"3M Return",cat:"Returns",help:"Percentage price change over the last ~3 months (quarter).",
@@ -1716,7 +1778,7 @@ const RES_RATIO_DEFS = [
     get:c=>({v:c.metrics.sessions.toLocaleString("en-IN"),sub:ht(c.metrics.firstDate)+" → "+ht(c.metrics.lastDate)})},
 ];
 const RES_RATIO_MAP = new Map(RES_RATIO_DEFS.map(r=>[r.id,r]));
-function ResearchRatiosPanel({owner,stock,metrics,series,rows,lastBar,rsiLive}) {
+function ResearchRatiosPanel({owner,stock,metrics,series,rows,lastBar,rsiLive,fundamentalsAsOf}) {
   const h = l.default.createElement;
   const storageKey = "si_research_ratios_v1_" + owner;
   const [selected,setSelected] = l.useState(()=>{
@@ -1832,7 +1894,7 @@ function ResearchRatiosPanel({owner,stock,metrics,series,rows,lastBar,rsiLive}) 
     ) : h("div",{className:"si-rat-empty"},"No metrics selected. Choose “＋ Add ratio” to build your layout."),
     h("div",{className:"si-rat-foot"},
       h("span",null,selected.length," of ",RES_RATIO_DEFS.length," selected · Saved to this browser"),
-      h("span",null,"Trailing ratios: Yahoo Finance · Price & risk metrics: computed live from history"))
+      h("span",null,"Trailing ratios: Yahoo Finance",fundamentalsAsOf?" · Snapshot "+ht(fundamentalsAsOf):""," · Price & risk metrics: computed live from history"))
   );
 }
 function resComputeWhatIf(rows, mode, amount, periodId) {
@@ -2595,8 +2657,15 @@ function ResearchView({sym,setSym,idx,go,owner,openAI}) {
   const [overlays,setOverlays] = l.useState({sma20:true,sma50:false,ema200:false});
   const [openHelp,setOpenHelp] = l.useState(null);
   const [wlSaved,setWlSaved] = l.useState(false);
+  const [expandedFundamentals,setExpandedFundamentals] = l.useState(null);
 
   l.useEffect(()=>{ if (!isReplaying) setUseFull(true); },[isReplaying]);
+  l.useEffect(()=>{
+    if (!nseCatalogue) return;
+    let active = true;
+    loadExpandedFundamentals().then(snapshot=>{ if (active && snapshot) setExpandedFundamentals(snapshot); });
+    return ()=>{ active=false; };
+  },[]);
 
   // Keep Research Watchlist pill synced with PersonalWatchlists storage
   l.useEffect(()=>{
@@ -2639,6 +2708,10 @@ function ResearchView({sym,setSym,idx,go,owner,openAI}) {
   const volTier = metrics.annVol == null ? ["—",""] : metrics.annVol < 0.18 ? ["Low volatility","si-res-pill-ok"] : metrics.annVol < 0.32 ? ["Moderate","si-res-pill-warn"] : ["High volatility","si-res-pill-risk"];
   const liqTier = metrics.avgTurnoverCr >= 25 ? ["High liquidity","si-res-pill-ok"] : metrics.avgTurnoverCr >= 2 ? ["Moderate","si-res-pill-warn"] : ["Thinly traded","si-res-pill-risk"];
   const hasAnyRatio = stock.pe != null || stock.roe != null || stock.de != null;
+  const ratioStock = {...stock};
+  for (const [key,value] of Object.entries(expandedFundamentals?.data?.[sym] || {})) {
+    if (value != null && (typeof value !== "number" || Number.isFinite(value))) ratioStock[key]=value;
+  }
   const toggleOverlay = id => setOverlays(cur=>({...cur,[id]:!cur[id]}));
 
   return h("div",{className:"si-res-stack",key:sym},
@@ -2747,7 +2820,7 @@ function ResearchView({sym,setSym,idx,go,owner,openAI}) {
       h(ResearchWhatIfCard,{rows,sym}),
       h(ResearchYearlyCard,{metrics})
     ),
-    h(ResearchRatiosPanel,{owner,stock,metrics,series,rows,lastBar,rsiLive})
+    h(ResearchRatiosPanel,{owner,stock:ratioStock,metrics,series,rows,lastBar,rsiLive,fundamentalsAsOf:expandedFundamentals?.as_of || window.SI_META?.fundamentalsAsOf})
   );
 }
 function zh({sym:e,setSym:t,idx:a,go:r,owner,openAI}){let[o,n]=(0,l.useState)([]),[s,u]=(0,l.useState)("watch"),i={watch:"Watchlists",heatmap:"Sector atlas",research:Y[e].name,news:"Headlines",scam:"Scam red-flag checklist"},x=o.length,w=x===0?["No red flags ticked","bg-white/[0.06] text-white/80"]:x<=2?["Caution \u2014 verify before acting","bg-amber-400/15 text-amber-200"]:["Likely a scam \u2014 stop & report","bg-rose-500/15 text-rose-300"];return l.default.createElement(l.default.Fragment,null,l.default.createElement(ea,{ghost:"Market",eyebrow:s==="heatmap"?"Market hub":`Market hub \xB7 ${ht(de[a])}`,title:i[s],right:s==="research"&&l.default.createElement(Fu,{sym:e,setSym:t})},l.default.createElement(Du,{value:s,onChange:tab=>{if(tab!==s){trackFeature({research:"research_opened",news:"headlines_opened",scam:"scam_check_opened"}[tab]);u(tab)}},tabs:[["watch","Watchlist",la],["heatmap","Heatmap",Ua],["research","Research",Ua],["news","Headlines",sa],["scam","Scam check",nt]]}),s==="heatmap"&&l.default.createElement(MarketHeatmap),s==="watch"&&l.default.createElement(Eh,{owner,idx:a,setSym:async y=>{if(await t(y)){trackFeature("research_opened");u("research");return true}return false},go:r}),s==="research"&&l.default.createElement(ResearchView,{sym:e,setSym:t,idx:a,go:r,owner,openAI}),s==="news"&&l.default.createElement(HeadlineFeed,null),s==="scam"&&l.default.createElement("div",{className:"max-w-3xl"},l.default.createElement(ne,{className:"p-6 md:p-8"},l.default.createElement("p",{className:"text-white/60 mb-4"},'Got an "investment opportunity"? Tick everything that applies.'),Bc.map((y,p)=>{let d=o.includes(p);return l.default.createElement("button",{key:p,onClick:()=>n(d?o.filter(c=>c!==p):[...o,p]),className:`w-full text-left flex gap-3 items-start py-3 px-2 text-sm border-b border-white/[0.06] ${d?"text-rose-300 bg-rose-500/10":"text-white/80 hover:bg-white/[0.03]"}`},d?l.default.createElement(Xe,{size:19,className:"text-rose-400 shrink-0"}):l.default.createElement(xr,{size:19,className:"text-white/70 shrink-0"}),y)}),l.default.createElement("div",{className:`mt-5 px-5 py-3.5 rounded-full f-head font-bold text-xs tracking-wider uppercase flex items-center gap-2 ${w[1]}`},l.default.createElement(nt,{size:17}),x,"/8 \xB7 ",w[0]),l.default.createElement("p",{className:"text-xs text-white/50 mt-4 leading-relaxed"},"Verify advisers on SEBI's website, pay only to ",l.default.createElement("b",null,"@valid")," UPI IDs (check with SEBI Check), never share OTPs. Report fraud on the 1930 helpline / cybercrime.gov.in or via SEBI SCORES.")))))}

@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+import math
 from pathlib import Path
 
 from bar_hygiene import (
@@ -10,6 +11,58 @@ from bar_hygiene import (
     find_phantom_bar_dates,
 )
 from sync_all_nse import CACHE, HISTORY, SYMBOL, load_history
+
+FUNDAMENTAL_FIELDS = (
+    "pe", "fwdPe", "pb", "ps", "evEbitda", "peg", "mktCapCr", "roe", "roa",
+    "opMargin", "netMargin", "grossMargin", "de", "currRatio", "eps", "bvps",
+    "divYield", "revGrowth", "earnGrowth", "beta", "insiderPct", "instPct",
+)
+
+
+def _read_fundamentals(path):
+    if not path.is_file():
+        return {"as_of": None, "data": {}}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
+        raise ValueError(f"Invalid Yahoo fundamentals data: {path}")
+    return payload
+
+
+def _is_finite_json_number(value):
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, ValueError):
+        return False
+
+
+def export_fundamentals(site, seed_path=Path("data/fundamentals.json"), cache_path=None):
+    """Write compact, merged trailing ratios for the static site."""
+    cache_path = cache_path or CACHE / "fundamentals.json"
+    seed = _read_fundamentals(Path(seed_path))
+    cache = _read_fundamentals(Path(cache_path))
+    merged = {}
+    for source in (seed["data"], cache["data"]):
+        for symbol, values in source.items():
+            if not isinstance(symbol, str) or not isinstance(values, dict):
+                continue
+            entry = merged.setdefault(symbol, {})
+            for key in FUNDAMENTAL_FIELDS:
+                value = values.get(key)
+                if _is_finite_json_number(value):
+                    entry[key] = value
+    merged = {symbol: values for symbol, values in merged.items() if values}
+    as_of = cache.get("as_of") or seed.get("as_of")
+    if not isinstance(as_of, str):
+        as_of = None
+    payload = {"as_of": as_of, "data": merged}
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "fundamentals.json").write_text(
+        json.dumps(payload, separators=(",", ":"), ensure_ascii=True, allow_nan=False),
+        encoding="ascii",
+    )
+    return as_of
 
 
 def export_history(site, original_prices, original_universe, final):
@@ -100,9 +153,11 @@ def export_history(site, original_prices, original_universe, final):
     for path in history_dir.glob("*.json"):
         if path not in files_written and SYMBOL.fullmatch(path.stem):
             path.unlink()
+    export_fundamentals(site)
+    fundamentals_bytes = (site / "fundamentals.json").stat().st_size
     if available < 50:
         raise SystemExit("Too few active stocks have prices. Keep the last deployed site.")
-    if bytes_written > 950_000_000:
+    if bytes_written + fundamentals_bytes > 950_000_000:
         raise SystemExit("Price files exceed the budget for a 1 GB GitHub Pages site.")
     latest_closes = {
         symbol: [stock["date"], stock["bar"][3], stock["previousClose"]]
