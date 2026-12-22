@@ -97,13 +97,52 @@ jobs:
 
       - name: Restore expanded NSE prices
         if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
+        id: expanded-cache
+        continue-on-error: true
         uses: actions/cache/restore@v4
         with:
           path: .nse-cache
           key: nse-data-v1-${{ github.event.workflow_run.id || github.run_id }}-${{ github.event.workflow_run.run_attempt || github.run_attempt }}
           restore-keys: |
             nse-data-v1-
-          fail-on-cache-miss: true
+
+      - name: Restore expanded NSE prices from the latest GitHub Release
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false' && (steps.expanded-cache.outcome == 'failure' || hashFiles('.nse-cache/catalogue.json') == '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="nse-cache-latest"
+          if ! release_json="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" 2>/dev/null)"; then
+            echo "::error::No durable NSE cache release exists and the Actions cache is empty."
+            exit 1
+          fi
+          asset_name="$(jq -r '[.assets[] | select(.name | startswith("nse-cache-") and endswith(".tar"))] | sort_by(.created_at) | last | .name // empty' <<< "$release_json")"
+          if [[ -z "$asset_name" ]]; then
+            echo "::error::The durable NSE cache release has no archive asset."
+            exit 1
+          fi
+          restore_dir="$RUNNER_TEMP/nse-cache-restore"
+          mkdir -p "$restore_dir"
+          gh release download "$tag" --pattern "$asset_name" --dir "$restore_dir"
+          archive="$restore_dir/$asset_name"
+          python - "$archive" <<'PY'
+          import json, pathlib, sys, tarfile
+          with tarfile.open(sys.argv[1], "r:") as backup:
+              members = backup.getnames()
+              if any(pathlib.PurePosixPath(name).is_absolute() or ".." in pathlib.PurePosixPath(name).parts for name in members):
+                  raise SystemExit("Unsafe path in durable NSE cache archive.")
+              for required in ("catalogue.json", "retry.json", "mainboard.csv", "sme.csv"):
+                  if required not in members:
+                      raise SystemExit(f"Durable NSE cache archive is missing {required}.")
+              if not any(name.startswith("history/") and name.endswith(".json.gz") for name in members):
+                  raise SystemExit("Durable NSE cache archive has no history files.")
+              catalogue = json.load(backup.extractfile("catalogue.json"))
+              if not isinstance(catalogue, dict) or len(catalogue) < 1000:
+                  raise SystemExit("Durable NSE cache archive has an incomplete catalogue.")
+          PY
+          mkdir -p .nse-cache
+          tar -xf "$archive" -C .nse-cache
 
       - name: Build the page
         if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
@@ -213,7 +252,7 @@ jobs:
     if: (github.event_name == 'schedule' || github.event.workflow_run.name == 'Publish NSE close API') && needs.update.outputs.published == 'true'
     needs: update
     permissions:
-      contents: read
+      contents: write
     uses: ./.github/workflows/sync-all-nse.yml
 
   check-deadline:
