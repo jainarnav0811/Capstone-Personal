@@ -12,6 +12,8 @@ After a validated close is available, the Pages build publishes it using the sav
 
 Run `python -u scripts/audit_nse_history.py` to review listing-date coverage, stale cached symbols, and daily price jumps exceeding 30% (overnight gaps are reported separately). The audit is read-only: it does not adjust or delete any cached bars. Use `--cache-dir` to select a cache, `--jump-threshold 0.30` to set the fractional move threshold, `--json-out audit.json` to save the complete report, and `--summary-out audit.md` to write the Markdown summary. If `GITHUB_STEP_SUMMARY` is set, the Markdown report is appended there by default. Early-history gaps over one year are listed in full in JSON and capped at 50 entries in Markdown; the sync workflow uploads its JSON audit artifact for 14 days.
 
+Site export reversibly filters confirmed Yahoo single-day spike-and-snap-back artifacts from per-stock history files only. Raw `.nse-cache` histories and confirmed latest closes remain unchanged; the audit classifies filtered phantom spikes separately from remaining splits and large moves.
+
 The sync workflow keeps the fast Actions cache, and also backs up a validated `.nse-cache` archive to the rolling `nse-cache-latest` GitHub Release. Site builds and sync runs try the Actions cache first and restore this release asset only when the cache catalogue is unavailable. The release archive is verified before upload and older assets are pruned only after a new upload has been size-checked, so a failed backup attempt leaves the previous asset in place.
 
 ## Run the same sync from VS Code

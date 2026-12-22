@@ -12,6 +12,12 @@ from pathlib import Path
 import sys
 
 from nse_final import MARKET_HOLIDAYS
+from bar_hygiene import (
+    DEFAULT_SNAPBACK_TOLERANCE,
+    filter_phantom_bars,
+    find_cross_market_phantom_dates,
+    find_phantom_bar_dates,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPORT_BUDGET_BYTES = 950_000_000
@@ -93,49 +99,68 @@ def _known_adjustment(adjustments, symbol, event_date):
     return False
 
 
-def _scan_jumps(symbol, board, rows, adjustments, threshold):
+def _scan_jumps(symbol, board, rows, adjustments, threshold, phantom_dates):
     anomalies = []
-    previous = None
-    for current_date, row in rows:
+    for index, (current_date, row) in enumerate(rows):
         if len(row) < 5:
-            previous = (current_date, None)
+            continue
+        previous_row = rows[index - 1][1] if index else None
+        if not isinstance(previous_row, (list, tuple)) or len(previous_row) < 5:
             continue
         opening = _numeric(row[1])
         closing = _numeric(row[4])
-        if previous is not None and previous[1] is not None:
-            previous_close = previous[1]
-            if previous_close > 0 and opening is not None and opening > 0 and closing is not None and closing > 0:
-                pct_change = (closing / previous_close - 1) * 100
-                overnight_gap = (opening / previous_close - 1) * 100
-                intraday_change = (closing / opening - 1) * 100
-                close_jump = abs(pct_change) > threshold * 100
-                gap_jump = abs(overnight_gap) > threshold * 100
-                if close_jump or gap_jump:
-                    if close_jump and gap_jump:
-                        move_type = "overnight and close-to-close"
-                    elif gap_jump:
-                        move_type = "overnight"
-                    else:
-                        move_type = "close-to-close"
-                    anomalies.append({
-                        "symbol": symbol,
-                        "board": board or "Unknown",
-                        "date": current_date.isoformat(),
-                        "prev_close": previous_close,
-                        "open": opening,
-                        "close": closing,
-                        "pct_change": round(pct_change, 4),
-                        "overnight_gap_pct": round(overnight_gap, 4),
-                        "intraday_pct": round(intraday_change, 4),
-                        "move_type": move_type,
-                        "likely_ratio": _likely_split_ratio(
-                            previous_close, opening, closing, threshold,
-                        ),
-                        "known_adjustment": _known_adjustment(
-                            adjustments, symbol, current_date,
-                        ),
-                    })
-        previous = (current_date, closing if closing is not None and closing > 0 else None)
+        previous_close = _numeric(previous_row[4])
+        if previous_close is None or previous_close <= 0 or opening is None or opening <= 0 or closing is None or closing <= 0:
+            continue
+
+        pct_change = (closing / previous_close - 1) * 100
+        overnight_gap = (opening / previous_close - 1) * 100
+        intraday_change = (closing / opening - 1) * 100
+        close_jump = abs(pct_change) >= threshold * 100
+        gap_jump = abs(overnight_gap) >= threshold * 100
+        if not close_jump and not gap_jump:
+            continue
+
+        if close_jump and gap_jump:
+            move_type = "overnight and close-to-close"
+        elif gap_jump:
+            move_type = "overnight"
+        else:
+            move_type = "close-to-close"
+        likely_ratio = _likely_split_ratio(previous_close, opening, closing, threshold)
+        following_row = rows[index + 1][1] if index + 1 < len(rows) else None
+        following_close = (
+            _numeric(following_row[4])
+            if isinstance(following_row, (list, tuple)) and len(following_row) > 4
+            else None
+        )
+        snapped_back = (
+            following_close is not None
+            and following_close > 0
+            and abs(following_close / previous_close - 1) <= DEFAULT_SNAPBACK_TOLERANCE
+        )
+        kind = (
+            "phantom_spike" if current_date.isoformat() in phantom_dates
+            else "potential_split" if likely_ratio and not snapped_back
+            else "large_move"
+        )
+        anomalies.append({
+            "symbol": symbol,
+            "board": board or "Unknown",
+            "date": current_date.isoformat(),
+            "prev_close": previous_close,
+            "open": opening,
+            "close": closing,
+            "pct_change": round(pct_change, 4),
+            "overnight_gap_pct": round(overnight_gap, 4),
+            "intraday_pct": round(intraday_change, 4),
+            "move_type": move_type,
+            "likely_ratio": likely_ratio,
+            "known_adjustment": _known_adjustment(
+                adjustments, symbol, current_date,
+            ),
+            "kind": kind,
+        })
     return anomalies
 
 
@@ -270,11 +295,36 @@ def build_report(
                 "trading_days_behind": stale_days,
             })
 
+    bars_by_symbol = {
+        symbol: [row for _, row in _valid_date_bars(snapshot.get("bars", []))]
+        for symbol, snapshot in snapshots.items()
+    }
+    cross_market_dates = find_cross_market_phantom_dates(
+        bars_by_symbol, final_date=final_date.isoformat(), spike_threshold=threshold,
+    )
+    phantom_dates_by_symbol = {
+        symbol: find_phantom_bar_dates(
+            bars, final_date=final_date.isoformat(), spike_threshold=threshold,
+            cross_market_dates=cross_market_dates,
+        )
+        for symbol, bars in bars_by_symbol.items()
+    }
     for symbol, snapshot in snapshots.items():
         stock = catalogue.get(symbol, {})
         board = stock.get("board") if isinstance(stock, dict) else None
         rows = _valid_date_bars(snapshot.get("bars", []))
-        anomalies.extend(_scan_jumps(symbol, board, rows, adjustments, threshold))
+        phantom_dates = phantom_dates_by_symbol[symbol]
+        raw_anomalies = _scan_jumps(
+            symbol, board, rows, adjustments, threshold, phantom_dates,
+        )
+        anomalies.extend(item for item in raw_anomalies if item["kind"] == "phantom_spike")
+        cleaned_bars, _ = filter_phantom_bars(
+            [row for _, row in rows], phantom_dates,
+        )
+        cleaned_rows = _valid_date_bars(cleaned_bars)
+        anomalies.extend(_scan_jumps(
+            symbol, board, cleaned_rows, adjustments, threshold, set(),
+        ))
         if symbol not in catalogue:
             invalid_bar_count += sum(not _valid_export_row(row) for _, row in rows)
 
@@ -313,6 +363,7 @@ def build_report(
     early_gaps.sort(key=lambda item: (-item["gap_days"], item["symbol"]))
     stale_symbols.sort(key=lambda item: (-item["trading_days_behind"], item["symbol"]))
     anomalies.sort(key=lambda item: (item["date"], item["symbol"]))
+    anomaly_counts = Counter(item["kind"] for item in anomalies)
     cache_bytes = sum(path.stat().st_size for path in cache_dir.rglob("*") if path.is_file())
     return {
         "status": "ok",
@@ -335,6 +386,11 @@ def build_report(
         },
         "stale_symbols": stale_symbols,
         "jumps": anomalies,
+        "anomaly_classification": {
+            "phantom_spike": anomaly_counts["phantom_spike"],
+            "potential_split": anomaly_counts["potential_split"],
+            "large_move": anomaly_counts["large_move"],
+        },
         "history_errors": history_errors,
         "invalid_bar_count": invalid_bar_count,
         "export_estimate": {
@@ -353,6 +409,7 @@ def build_report(
 
 def render_markdown(report):
     coverage = report["listing_date_coverage"]
+    classifications = report["anomaly_classification"]
     lines = [
         "## NSE listing-date history audit",
         "",
@@ -372,6 +429,9 @@ def render_markdown(report):
         f"- Compressed cache: **{report['compressed_cache']['mb']:.2f} MB**",
         f"- Symbols stale by more than 7 trading days: **{len(report['stale_symbols']):,}**",
         f"- Large-move anomalies: **{len(report['jumps']):,}**",
+        f"- Phantom holiday spikes (filtered on export): **{classifications['phantom_spike']:,}**",
+        f"- Remaining potential splits: **{classifications['potential_split']:,}**",
+        f"- Other large moves: **{classifications['large_move']:,}**",
         f"- Invalid bars skipped in estimates: **{report['invalid_bar_count']:,}**",
         "",
         "### Missing more than one year of early history",
@@ -389,22 +449,31 @@ def render_markdown(report):
             f"\nShowing 50 of {len(coverage['missing_more_than_1_year']):,}; "
             "the JSON report contains the full list."
         )
-    lines.extend((
-        "",
-        "### Large daily moves for review",
-        "",
-        "| Symbol | Board | Date | Previous close | Open | Close | Change | Overnight gap | Likely ratio | Known adjustment |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |",
-    ))
-    for item in report["jumps"][:200]:
-        lines.append(
-            f"| {item['symbol']} | {item['board']} | {item['date']} | "
-            f"{item['prev_close']:g} | {item['open']:g} | {item['close']:g} | "
-            f"{item['pct_change']:.2f}% | {item['overnight_gap_pct']:.2f}% | "
-            f"{item['likely_ratio'] or '—'} | {'yes' if item['known_adjustment'] else 'no'} |"
-        )
-    if len(report["jumps"]) > 200:
-        lines.append(f"\nShowing 200 of {len(report['jumps']):,}; see the full JSON report.")
+    anomaly_sections = (
+        ("potential_split", "Remaining potential splits", 200),
+        ("large_move", "Other large moves", 200),
+        ("phantom_spike", "Phantom holiday spikes filtered on export", 50),
+    )
+    for kind, title, limit in anomaly_sections:
+        group = [item for item in report["jumps"] if item["kind"] == kind]
+        lines.extend((
+            "",
+            f"### {title}",
+            "",
+            "| Symbol | Board | Date | Previous close | Open | Close | Change | Overnight gap | Likely ratio | Known adjustment |",
+            "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |",
+        ))
+        for item in group[:limit]:
+            lines.append(
+                f"| {item['symbol']} | {item['board']} | {item['date']} | "
+                f"{item['prev_close']:g} | {item['open']:g} | {item['close']:g} | "
+                f"{item['pct_change']:.2f}% | {item['overnight_gap_pct']:.2f}% | "
+                f"{item['likely_ratio'] or '—'} | {'yes' if item['known_adjustment'] else 'no'} |"
+            )
+        if not group:
+            lines.append("| — | — | — | — | — | — | — | — | — | — |")
+        if len(group) > limit:
+            lines.append(f"\nShowing {limit} of {len(group):,}; see the full JSON report.")
     if report["stale_symbols"]:
         lines.extend(("", "### Stalest symbols", "", "| Symbol | Board | Last bar | Trading days behind |",
                       "| --- | --- | --- | ---: |"))
