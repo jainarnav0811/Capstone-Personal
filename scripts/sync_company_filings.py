@@ -1,5 +1,7 @@
-"""Collect public NSE filing notices for the project basket, preserving revisions."""
+"""Collect public NSE filing notices for active NSE securities, preserving revisions."""
 import json
+from collections import defaultdict
+from tempfile import TemporaryDirectory
 import re
 from datetime import datetime
 from pathlib import Path
@@ -46,12 +48,31 @@ def parse(raw, feed, names):
         yield symbol, item
 
 
+def unique_issuers(directory):
+    groups = defaultdict(set)
+    for sym, listing in directory.items():
+        if not sym.endswith("-RE"):
+            groups[canonical(listing["name"])].add(sym)
+    return {name:next(iter(keys)) for name,keys in groups.items() if name and len(keys)==1}
+
+
 def main():
-    u = json.loads((ROOT / "universe.json").read_text())
-    names = {canonical(v["name"]): s for s,v in u.items()}
+    from nse_research import LISTS, listings, read, write
     dest = ROOT / "company-research"
-    if len(names)!=50 or set(u)!=set(json.loads((dest/"coverage.json").read_text())):
-        raise ValueError("Review Nifty membership and ISINs before updating")
+    coverage = read(dest / "coverage.json")
+    with TemporaryDirectory() as directory:
+        for file, _, url in LISTS.values():
+            with urlopen(url, timeout=45) as response:
+                (Path(directory)/file).write_bytes(response.read())
+        stocks = listings(Path(directory))
+    if (sum(s["board"]=="Mainboard" for s in stocks.values())<1000 or
+            sum(s["board"]=="SME" for s in stocks.values())<100):
+        raise ValueError("Incomplete NSE listings")
+    for sym,entry in coverage.items():
+        if stocks.get(sym,{}).get("isin")!=entry["isin"]:
+            raise ValueError("Review listing identity for "+sym)
+    names = unique_issuers(stocks)
+    archive = read(dest / "exchange.json")
     updates = {}
     failures = []
     for feed in FEEDS:
@@ -66,6 +87,13 @@ def main():
     if failures:
         raise RuntimeError("; ".join(failures))
     for s,items in updates.items():
+        if s not in coverage:
+            history = archive.setdefault(stocks[s]["isin"], [])
+            for item in items:
+                if item not in history:
+                    history.append(item)
+            history.sort(key=lambda x:x["time"],reverse=True)
+            continue
         path = dest / "reports" / (s+".json")
         doc = json.loads(path.read_text()) if path.exists() else {"symbol":s}
         if doc["symbol"] != s:
@@ -78,7 +106,7 @@ def main():
         path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n")
 
 
-    coverage = json.loads((dest / "coverage.json").read_text())
+    write(dest / "exchange.json",archive)
     for s, entry in coverage.items():
         entry["report"] = (dest / "reports" / (s + ".json")).is_file()
     (dest / "coverage.json").write_text(json.dumps(coverage, indent=2)+"\n")

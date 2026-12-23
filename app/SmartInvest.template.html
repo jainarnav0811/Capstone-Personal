@@ -3171,6 +3171,7 @@ function ResearchView({sym,setSym,idx,go,owner,openAI}) {
   const sma20Live = series.sma20[rows.length-1];
 
   if (!rows.length || !lastBar) {
+    if(!isReplaying && !loading)return h("div",null,stockMessage("Price history not available."),h(CompanyResearch,{key:sym,sym}));
     return stockMessage(loading ? "Loading full price history for "+sym+"…" : "No history for this stock yet on the selected date. Advance the replay from Trade.");
   }
   const dayChg = prevBar ? lastBar.c - prevBar.c : 0;
@@ -4087,17 +4088,46 @@ async function researchJSON(file){
   if(!response.ok)throw Error("Research unavailable");
   return response.json();
 }
+function joinResearch(sym,profile,report,listing){
+  if(profile && (profile.symbol!==sym || (listing && profile.isin && profile.isin!==listing.isin)))return null;
+  if(listing && listing.symbol!==sym)return null;
+  if(!profile && !listing)return null;
+  const ref=listing?.ref||{}, sector=listing?.sector||"Not available";
+  const extra=ref.products?.join(", ");
+  const info=profile||{
+    symbol:sym,company_name:listing.name,isin:listing.isin,
+    business_overview:{
+      description:listing.name+" · "+listing.board+" · "+listing.series+
+        (sector==="Not available"?"":" · "+sector)+(extra?"\nProduct examples (Wikidata): "+extra:""),
+      industry:sector
+    },
+    recent_developments:[],geographical_presence:{},
+    metadata:{sources:[],notes:["Exchange listing and market history. An in-depth company profile is not yet available."]},
+  };
+  const data=report?.symbol===sym?report:{};
+  const contacts=ref.headquarters?.join(", ");
+  const sources=[...info.metadata.sources,listing?.source,ref.source,ref.indexSource].filter(Boolean);
+  return {...info,listing,isin:listing?.isin||info.isin,
+    headquarters:info.headquarters||(contacts?contacts+" (Wikidata)":"Not available"),
+    products_and_services:info.products_and_services?.length?info.products_and_services:
+      extra?[{category:"Wikidata",examples:extra}]:[],
+    metadata:{...info.metadata,sources},
+    holdings:data.holdings||[],statements:data.statements||[],
+    filings:(data.filings||listing?.filings||[]).slice(0,30)};
+}
 async function loadCompanyResearch(sym){
-  const index=await researchJSON("coverage.json");
-  if(!Object.hasOwn(index,sym))return null;
   const name=encodeURIComponent(sym)+".json";
+  const [index,listing]=await Promise.all([
+    researchJSON("coverage.json").catch(()=>null),
+    nseCatalogue?.[sym]&&!nseCatalogue[sym].archived?researchJSON("nse/"+name).catch(()=>null):null
+  ]);
+  const entry=index?.[sym];
+  if(!entry)return joinResearch(sym,null,null,listing);
   const [profile,report]=await Promise.all([
     researchJSON("profiles/"+name),
-    index[sym].report?researchJSON("reports/"+name).catch(()=>null):null
+    entry.report?researchJSON("reports/"+name).catch(()=>null):null
   ]);
-  if(profile.symbol!==sym)return null;
-  const valid=report?.symbol===sym?report:{};
-  return {...profile,isin:index[sym].isin,holdings:valid.holdings||[],statements:valid.statements||[],filings:(valid.filings||[]).slice(0,30)};
+  return joinResearch(sym,{...profile,isin:entry.isin},report,listing);
 }
 function useCompanyResearch(sym){
   const [result,setResult]=l.useState(null);
@@ -4115,8 +4145,15 @@ function companyFacts(p){
   const missing="Not available";
   const lines=(items,format)=>items?.map(format).filter(Boolean).join("\n")||missing;
   const filings=p.filings||[];
+  const x=p.listing, m=x?.market, c=x?.comparison;
+  const signed=n=>(n>0?"+":"")+n.toFixed(2)+"%";
   const shares=[...filings.filter(x=>x.period),...(p.holdings||[])];
   return {
+    identity:x?[x.symbol,x.isin,x.board+" · "+x.series,"Listed "+x.listed,"Sector: "+(x.sector||missing)].join(" · "):p.isin||missing,
+    headquarters:p.headquarters||missing,
+    founders:x?.ref?.founders?.join(", ")||missing,
+    performance:m?"Close on "+m.date+": ₹"+m.close.toLocaleString("en-IN")+" · Volume: "+(m.volume?.toLocaleString("en-IN")??missing)+"\n"+lines(m.periods,z=>z.bars+" sessions since "+z.start+": "+signed(z.change)):missing,
+    comparison:c?"From "+c.start+" to "+m.date+" · "+x.symbol+" "+signed(c.change)+" · Median of "+c.count+" other "+x.sector+" listings "+signed(c.median)+"\nExamples: "+c.examples.join(", ")+". Shared classification does not establish direct competition.":missing,
     products:lines(p.products_and_services,x=>x.category+": "+x.examples),
     segments:lines(p.business_segments,x=>x.name+": "+x.what_it_does),
     management:lines(p.management,x=>x.name+" — "+x.role),
@@ -4131,15 +4168,20 @@ function companyFacts(p){
 function CompanyResearch({sym}){
   const h=l.default.createElement,p=useCompanyResearch(sym);
   if(!p)return h("p",{className:"si-res-glance"},"Company research · "+(p===undefined?"Loading…":"Not available"));
-  const f=companyFacts(p);
+  const f=companyFacts(p), listing=p.listing;
   const line=(label,value)=>h("div",{style:{margin:"10px 0",whiteSpace:"pre-line",overflowWrap:"anywhere"}},h("strong",null,label),h("div",null,value||"Not available"));
   const section=(label,...rows)=>h("details",{style:{padding:"10px 0",borderTop:"1px solid #8884"}},h("summary",{style:{cursor:"pointer",fontWeight:600}},label),...rows);
   const sources=[...new Set([...p.metadata.sources,...p.recent_developments.map(x=>x.source),...p.holdings.map(x=>x.source),...p.statements.map(x=>x.source),...p.filings.map(x=>x.source)])];
   return h("section",{className:"si-res-glance",style:{display:"block",lineHeight:1.6,textAlign:"left",padding:"16px",minWidth:0}},
     h("h3",{style:{fontSize:18,fontWeight:700}},"Company research · "+p.company_name),
-    h("p",null,sym+" · "+p.isin+" · "+p.business_overview.industry+" · Profile reviewed "+p.metadata.last_updated),
+    h("p",null,sym+" · "+p.isin+" · "+p.business_overview.industry+(p.metadata.last_updated?" · Profile reviewed "+p.metadata.last_updated:" · Exchange data through "+listing.asOf)),
     h("p",{style:{margin:"10px 0"}},p.business_overview.description),
-    section("Business and products",line("Business model",p.business_overview.business_model),line("Products and services",f.products),line("Business lines",f.segments),line("Headquarters",p.headquarters),line("Incorporated",p.incorporation_year),line("Markets",p.geographical_presence.primary_markets?.join(", ")),line("Management",f.management),line("Group companies",f.subsidiaries)),
+    listing && section("Listing and market comparison",
+      line("NSE identity",f.identity),
+      line("Price changes · calculated from recorded closes",f.performance),
+      line("20-session sector comparison",f.comparison),
+      h("p",null,"Only listings with matching start and end dates are compared. Price changes exclude dividends and may reflect corporate actions. Source: SmartInvest price history and sector classifications.")),
+    section("Business and products",line("Founders · Wikidata",f.founders),listing?.ref?.industries && line("Business activities · Wikidata",listing.ref.industries.join(", ")),line("Business model",p.business_overview.business_model),line("Products and services",f.products),line("Business lines",f.segments),line("Headquarters",p.headquarters),line("Incorporated",p.incorporation_year),line("Markets",p.geographical_presence.primary_markets?.join(", ")),line("Management",f.management),line("Group companies",f.subsidiaries)),
     section("Financial statements",line("Reported figures",f.statements),
       ...p.statements.map(x=>h("div",{key:x.period+x.basis},h("strong",null,x.basis+" · "+x.period+" · ₹ crore"),
         ...Object.entries(x.crore).map(([label,v])=>h("div",{key:label},label+" "+v.toLocaleString("en-IN"),h("div",{style:{height:6,borderRadius:4,background:"#818cf8",width:100*v/Math.max(1,...Object.values(x.crore))+"%"}}))))),
@@ -4155,6 +4197,11 @@ function profileAnswer(q,t){
   if(/\b(buy|sell|hold)\b/i.test(q)&&!/what .*sell/i.test(q))return null;
   if(Ec.test(q)||/forecast|predict|price target|should i|buy or sell|guaranteed|portfolio|scam/i.test(s))return null;
   const fields=[
+    [/isin|listing date|when .*list|which sector|which industry|which board|what sector|what industry/,"Listing","identity"],
+    [/founder|who founded/,"Founders · Wikidata","founders"],
+    [/headquarters|head office/,"Headquarters","headquarters"],
+    [/sector comparison|sector peers|compare .*sector/,"Calculated sector comparison","comparison"],
+    [/price performance|price change|trading volume|market performance/,"Market history · calculated price changes","performance"],
     [/competitor|competition|rival|peer/,"Competitors","competitors"],
     [/business risk|challenge|threat|weakness|\brisks\b/,"Business risks · interpretation","risks"],
     [/management|ceo|chairman|leadership|director/,"Selected management","management"],
@@ -4163,7 +4210,7 @@ function profileAnswer(q,t){
     [/product|service|offer|what .*sell|brand/,"Products and services","products"],
     [/shareholding|promoter|public holding/,"Shareholding","holders"],
     [/financial statement|financial performance|ebitda|profit after tax|annual revenue/,"Reported figures","statements"],
-    [/recent|latest news|latest developments|announcement|development|company update/,"Dated developments","news"],
+    [/recent|latest news|latest developments|announcement|development|company update|exchange filing/,"Dated developments","news"],
     [/strength|competitive advantage/,"Strengths · interpretation","strengths"],
     [/business model|how does .* make money|revenue model|how does .* earn/,"Business model","model"],
     [/company profile|about the company|what does .* do|explain .* company|overview/,"Overview","overview"]

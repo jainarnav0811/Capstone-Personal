@@ -6,7 +6,7 @@ const read = path => fs.readFileSync(path, "utf8");
 const root = "data/company-research/";
 const data = path => JSON.parse(read(root + path + ".json"));
 const template = "app/SmartInvest.template.html";
-for (const file of [template, ...process.argv.slice(2)]) {
+for (const file of [template, ...process.argv.slice(2).filter(x=>x!=="--nse-check")]) {
   const html = read(file);
   const tags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   assert(tags.length, file);
@@ -46,3 +46,29 @@ for(const [sym,entry] of Object.entries(coverage)) {
   assert(answer("products",{...ctx,replay:true}).includes("Not available"));
 }
 console.log("Company checks passed");
+
+// Run against the publish directory only after the NSE export step.
+if(process.argv.includes("--nse-check")) {
+  const folder="site/data/company-research/";
+  const index=JSON.parse(read(folder+"nse-index.json"));
+  const stocks=JSON.parse(read("site/heatmap.json")).stocks;
+  assert.deepEqual(Object.keys(index).sort(),stocks.map(row=>row[0]).sort());
+  const join=vm.runInNewContext(html.slice(html.indexOf("function joinResearch("),html.indexOf("async function loadCompanyResearch("))+"\njoinResearch");
+  for(const [sym,id] of Object.entries(index)){
+    const listing=JSON.parse(read(folder+"nse/"+sym+".json"));
+    assert.equal(listing.symbol,sym);
+    assert.equal(listing.isin,id);
+    const profile=coverage[sym]?data("profiles/"+sym):null;
+    const report=coverage[sym]?.report?data("reports/"+sym):null;
+    const companyProfile=join(sym,profile,report,listing);
+    const ctx={sym,companyProfile};
+    assert(answer("ISIN",ctx).includes(id));
+    assert.equal(join("WRONG",null,null,listing),null);
+    for(const question of ["products","business risks","shareholding","market performance","sector comparison","exchange filings","company profile"]){
+      const line=answer(question,ctx);
+      assert(line.includes(companyProfile.company_name),sym);
+      assert(!/undefined|\[object Object\]|NaN/.test(line),sym+" "+question);
+    }
+  }
+  console.log("Checked NSE responses for",Object.keys(index).length,"securities");
+}

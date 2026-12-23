@@ -69,3 +69,40 @@ Run python scripts/validate_company_profiles.py, node scripts/check_research.cjs
 and python -m unittest discover -s tests. After the expanded build, copy this
 directory to site/data/company-research and check the generated pages with
 node scripts/check_research.cjs site/index.html site/heatmap.html site/previews/order-ticket.html.
+
+## Market-wide coverage
+
+The authored profiles above and the exchange records have different coverage.
+For the active NSE equities in the same mainboard and SME CSV snapshot used by
+SmartInvest, scripts/nse_research.py publishes nse-index.json and nse/SYMBOL.json
+during the expanded build. It excludes archived symbols. A security is not
+necessarily a distinct issuer. Rights entitlements and different share classes
+retain their own identifiers. Reused tickers must match the curated ISIN.
+
+The listing files are the source of names, ISINs, series and listing dates.
+Price changes compare recorded closes, without a dividend adjustment, over 1,
+20, 60 and 252 observations when available. A comparison needs at least three
+other listings with matching start and end dates and the same classification.
+It uses their median change, excluding the selected symbol. Examples are
+alphabetical and do not imply direct competition. A short or stale history
+cannot be used to infer zero price movement.
+
+reference.json contains supplementary fields by ISIN checked on 2026-12-23.
+The industry column uses the Nifty Total Market constituent CSV matched by
+symbol and ISIN. Elsewhere the existing heatmap sector is used when available.
+Other descriptive fields are community-maintained Wikidata facts (CC0), linked
+by entity in each record. These are secondary references, not filings. For
+updates, check P946 (ISIN) and the NSE ticker, or a unique legal name, against
+the current issuer. Verify business activities (P452), products (P1056),
+headquarters (P159) and founders (P112) before changing the reference file.
+Do not map a founding date to a legal incorporation date or a sector to a
+specific product. Retain the original profile when adding supplementary data.
+
+Refresh NSE company filings now matches unique normalised exchange names across
+both boards. It retains the original curated reports and archives additional
+NSE notices by ISIN in exchange.json. The interface loads only the requested
+security and shows a limited recent window. Feed gaps are not evidence of no
+disclosures. The calendar, price feeds and ratio calculations are unchanged.
+
+After copying the research directory into the expanded site, run
+python scripts/nse_research.py and node scripts/check_research.cjs site/index.html --nse-check.
