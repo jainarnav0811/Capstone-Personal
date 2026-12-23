@@ -1,0 +1,40 @@
+
+name: Validate Company Profiles
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/company-research/**'
+      - 'data/universe.json'
+      - 'scripts/validate_company_profiles.py'
+      - '.github/workflows/validate-company-profiles.yml'
+  pull_request:
+    paths:
+      - 'data/company-research/**'
+      - 'data/universe.json'
+      - 'scripts/validate_company_profiles.py'
+      - '.github/workflows/validate-company-profiles.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install validator
+        run: python -m pip install jsonschema
+
+      - name: Validate company profiles
+        run: python scripts/validate_company_profiles.py
