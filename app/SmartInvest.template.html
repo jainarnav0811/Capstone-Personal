@@ -174,6 +174,133 @@ body{margin:0;background:#050307;color:#fff;font-family:Montserrat,system-ui,-ap
 @media(max-width:520px){.si-wi-readout{grid-template-columns:1fr;gap:12px}.si-yr-chart{height:166px;gap:5px}}
 @media(prefers-reduced-motion:reduce){.si-res-stack,.si-res-tf-thumb,.si-res-range-dot-wrap,.si-res-tip,.si-res-btn,.si-res-chip,.si-rat-collapse,.si-rat-help-wrap,.si-rat-cell-btns,.si-rat-opt,.si-wi-seg-thumb,.si-wi-bar-fill,.si-yr-bar,.si-yr-col{transition:none!important;animation:none!important}}
 </style>
+
+<style id="si-sip-css">
+.si-cw{display:grid;gap:20px;contain:layout style;color:#f5f3f8}
+.si-cw .num{font-variant-numeric:tabular-nums lining-nums}
+.si-cw-card{background:linear-gradient(145deg,#20152d 0%,#110d18 68%);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 24px 64px -30px rgba(0,0,0,.9)}
+@media(min-width:720px){.si-cw-card{padding:26px 28px}}
+.si-cw-setup{position:relative;z-index:15}
+.si-cw-setup-grid{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.55fr);gap:20px 28px;align-items:center}
+@media(max-width:740px){.si-cw-setup-grid{grid-template-columns:1fr}}
+.si-cw-step{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd;margin-bottom:10px}
+.si-cw-step-n{width:20px;height:20px;border-radius:999px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;background:linear-gradient(135deg,#8b5cf6,#d946ef)}
+.si-cw-age-wrap{position:relative;display:inline-block}
+.si-cw-age-box{display:inline-flex;align-items:center;gap:14px;padding:8px 10px;border-radius:18px;background:rgba(8,5,13,.72);border:1px solid rgba(255,255,255,.1)}
+.si-cw-age-btn{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font-size:20px;font-weight:600;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .16s cubic-bezier(.22,1,.36,1),border-color .16s cubic-bezier(.22,1,.36,1),transform .12s cubic-bezier(.22,1,.36,1)}
+.si-cw-age-btn:hover:not(:disabled){background:rgba(168,85,247,.22);border-color:rgba(168,85,247,.45)}
+.si-cw-age-btn:active:not(:disabled){transform:scale(.92)}
+.si-cw-age-btn:disabled{opacity:.3;cursor:not-allowed}
+.si-cw-age-mid{text-align:center;min-width:68px}
+.si-cw-age-big{display:block;font:700 24px/1 Unbounded,Montserrat,sans-serif;color:#fff;letter-spacing:-.025em}
+.si-cw-cap-btn{appearance:none;border:0;border-bottom:1px dashed rgba(216,180,254,.45);background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:5px auto 0;padding:2px 7px;border-radius:999px;font:600 10.5px/1.2 Montserrat,system-ui,sans-serif;color:#d8b4fe;cursor:pointer;white-space:nowrap;transition:color .16s cubic-bezier(.22,1,.36,1),background .16s cubic-bezier(.22,1,.36,1),border-color .16s cubic-bezier(.22,1,.36,1)}
+.si-cw-cap-btn:hover,.si-cw-cap-btn[aria-expanded="true"]{color:#fff;background:rgba(168,85,247,.22);border-bottom-color:transparent}
+.si-cw-pop{position:absolute;left:0;top:calc(100% + 10px);z-index:35;width:248px;padding:14px;border-radius:18px;background:linear-gradient(155deg,#241735 0%,#120b1d 75%);border:1px solid rgba(196,181,253,.28);box-shadow:0 22px 50px -14px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12);display:grid;gap:11px;opacity:0;pointer-events:none;transform:translate3d(0,-6px,0) scale(.97);transform-origin:top left;will-change:transform,opacity;transition:opacity .18s cubic-bezier(.22,1,.36,1),transform .22s cubic-bezier(.22,1,.36,1)}
+.si-cw-pop[data-open="true"]{opacity:1;pointer-events:auto;transform:translate3d(0,0,0) scale(1)}
+.si-cw-pop-h{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd}
+.si-cw-pop-row{display:flex;align-items:center;gap:8px}
+.si-cw-pop-step{width:34px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font-size:18px;font-weight:600;display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.si-cw-pop-step:hover{background:rgba(168,85,247,.25);border-color:rgba(168,85,247,.5)}
+.si-cw-pop-in{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid rgba(196,181,253,.35);background:rgba(6,4,10,.85);color:#fff;font:700 16px/1 Unbounded,Montserrat,sans-serif;text-align:center;outline:none;-moz-appearance:textfield}
+.si-cw-pop-in::-webkit-inner-spin-button,.si-cw-pop-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.si-cw-pop-in:focus{border-color:#d946ef;box-shadow:0 0 0 3px rgba(217,70,239,.2)}
+.si-cw-gchips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.si-cw-gchip{appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:rgba(255,255,255,.78);font:700 11px/1 Montserrat,sans-serif;padding:7px 0;border-radius:9px;cursor:pointer;transition:background .14s,border-color .14s,color .14s}
+.si-cw-gchip:hover:not(:disabled){border-color:rgba(217,70,239,.5);color:#fff}
+.si-cw-gchip[aria-pressed="true"]{background:rgba(168,85,247,.28);border-color:rgba(217,70,239,.65);color:#fff}
+.si-cw-gchip:disabled{opacity:.25;cursor:not-allowed}
+.si-cw-pop-done{appearance:none;width:100%;padding:8px;border-radius:10px;border:0;background:linear-gradient(135deg,#8b5cf6 0%,#d946ef 100%);color:#fff;font:700 11.5px/1 Montserrat,sans-serif;cursor:pointer;transition:filter .15s}
+.si-cw-pop-done:hover{filter:brightness(1.08)}
+.si-cw-spills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.si-cw-spills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.si-cw-spill{appearance:none;text-align:left;padding:11px 13px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(8,5,13,.72);color:#f5f3f8;cursor:pointer;transition:transform .14s cubic-bezier(.22,1,.36,1),border-color .18s cubic-bezier(.22,1,.36,1),background .18s cubic-bezier(.22,1,.36,1),box-shadow .18s cubic-bezier(.22,1,.36,1)}
+.si-cw-spill:hover{border-color:rgba(196,181,253,.36);background:rgba(139,92,246,.1)}
+.si-cw-spill:active{transform:scale(.96)}
+.si-cw-spill[aria-pressed="true"]{border-color:rgba(217,70,239,.65);background:linear-gradient(135deg,rgba(139,92,246,.26),rgba(217,70,239,.18));box-shadow:0 10px 26px -14px rgba(192,38,211,.85),inset 0 1px 0 rgba(255,255,255,.15)}
+.si-cw-sp-t{display:block;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.si-cw-sp-s{display:block;margin-top:2px;font-size:11px;font-weight:500;color:rgba(255,255,255,.54)}
+.si-cw-spill[aria-pressed="true"] .si-cw-sp-s{color:#e9d5ff}
+.si-cw-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1)}
+.si-cw-drawer[data-open="true"]{grid-template-rows:1fr}
+.si-cw-drawer-in{overflow:hidden}
+.si-cw-custom-row{margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(8,5,13,.72);border:1px solid rgba(255,255,255,.07);display:grid;gap:8px}
+.si-cw-ctop{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:rgba(255,255,255,.78);font-weight:600}
+.si-cw-ctop strong{font:700 14.5px/1.1 Unbounded,Montserrat,sans-serif;color:#e9d5ff}
+.si-cw-slider{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:pointer;margin:0}
+.si-cw-slider:focus-visible{outline:none}
+.si-cw-slider::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(to right,var(--c1,#8b5cf6) 0%,var(--c2,#d946ef) var(--pct,40%),rgba(255,255,255,.1) var(--pct,40%),rgba(255,255,255,.1) 100%)}
+.si-cw-slider::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.1)}
+.si-cw-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid var(--tr,#a855f7);box-shadow:0 0 0 4px var(--tg,rgba(168,85,247,.26)),0 4px 12px rgba(0,0,0,.65);transition:transform .14s cubic-bezier(.22,1,.36,1)}
+.si-cw-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--tr,#a855f7);box-shadow:0 0 0 4px var(--tg,rgba(168,85,247,.26)),0 4px 12px rgba(0,0,0,.65)}
+.si-cw-slider:hover::-webkit-slider-thumb{transform:scale(1.12)}
+.si-cw-slider:active::-webkit-slider-thumb{transform:scale(1.22)}
+.si-cw-race{background:linear-gradient(160deg,rgba(28,16,46,.92) 0%,rgba(11,7,18,.96) 72%);border:1px solid rgba(196,181,253,.18);border-radius:28px;padding:24px 20px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 90px -30px rgba(139,92,246,.28);display:grid;gap:20px}
+@media(min-width:720px){.si-cw-race{padding:28px 32px 30px;gap:22px}}
+.si-cw-arena{border-radius:20px;background:rgba(6,4,10,.72);border:1px solid rgba(255,255,255,.08);padding:18px 18px 20px;display:grid;gap:18px;contain:layout style}
+.si-cw-ameta{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#c4b5fd}
+.si-cw-live{color:#e9d5ff;font-weight:700;letter-spacing:.03em;text-transform:none;font-size:11.5px;background:rgba(168,85,247,.16);border:1px solid rgba(168,85,247,.32);padding:3px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.si-cw-lane{display:grid;gap:8px}
+.si-cw-ltop{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px}
+.si-cw-lwho{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#fff}
+.si-cw-tag{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.si-cw-tag-em{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+.si-cw-tag-am{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.32)}
+.si-cw-lmoney{font:700 clamp(16px,2.5vw,22px)/1.1 Unbounded,Montserrat,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.si-cw-lmoney.em{color:#34d399}
+.si-cw-lmoney.am{color:#fbbf24}
+/* GPU compositor-only bar track (scaleX fill + translate3d round dot = zero layout thrash) */
+.si-cw-track{position:relative;height:44px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);overflow:hidden;contain:layout paint style;transform:translateZ(0)}
+.si-cw-fill{position:absolute;inset:0;transform-origin:left center;transform:scaleX(1) translateZ(0);will-change:transform;border-radius:13px;pointer-events:none}
+.si-cw-fill.em{background:linear-gradient(90deg,rgba(16,185,129,.22) 0%,rgba(52,211,153,.62) 72%,#34d399 100%)}
+.si-cw-fill.am{background:linear-gradient(90deg,rgba(245,158,11,.2) 0%,rgba(251,191,36,.66) 76%,#fbbf24 100%)}
+.si-cw-dot{position:absolute;top:50%;left:0;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.55),0 0 14px var(--dg,rgba(52,211,153,.6));transform:translate3d(0,0,0);will-change:transform,opacity;pointer-events:none;z-index:4}
+.si-cw-wzone{position:absolute;left:0;top:0;bottom:0;right:0;transform-origin:left center;transform:scaleX(.13) translateZ(0);will-change:transform;z-index:2;pointer-events:none;background:repeating-linear-gradient(-45deg,rgba(251,191,36,.15),rgba(251,191,36,.15) 6px,transparent 6px,transparent 12px);border-right:1.5px dashed rgba(251,191,36,.75)}
+.si-cw-wzone-lbl{position:absolute;top:50%;left:6%;transform:translate3d(-50%,-50%,0);z-index:3;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fef3c7;background:rgba(11,7,18,.72);padding:2px 7px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:left .28s cubic-bezier(.22,1,.36,1),opacity .2s}
+.si-cw-gap{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:5;font-size:11px;font-weight:700;color:rgba(251,191,36,.95);background:rgba(8,5,13,.76);padding:3px 9px;border-radius:999px;border:1px solid rgba(251,191,36,.28);pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.si-cw-delay{display:grid;gap:10px;padding-top:2px}
+.si-cw-dtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.si-cw-dq{font-size:13.5px;font-weight:700;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.si-cw-ws{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:999px;background:rgba(8,5,13,.78);border:1px solid rgba(251,191,36,.34);margin:0 2px}
+.si-cw-ws-b{width:24px;height:24px;border-radius:999px;border:0;background:rgba(255,255,255,.06);color:#fde68a;font-size:15px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .14s,transform .12s}
+.si-cw-ws-b:hover:not(:disabled){background:rgba(251,191,36,.24);color:#fff}
+.si-cw-ws-b:active:not(:disabled){transform:scale(.9)}
+.si-cw-ws-b:disabled{opacity:.28;cursor:not-allowed}
+.si-cw-ws-in{width:34px;height:24px;border:0;border-radius:6px;background:transparent;color:#fbbf24;font:700 12.5px/1 Unbounded,Montserrat,sans-serif;text-align:center;outline:none;padding:0;-moz-appearance:textfield}
+.si-cw-ws-in::-webkit-inner-spin-button,.si-cw-ws-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.si-cw-ws-in:focus{background:rgba(251,191,36,.14);box-shadow:0 0 0 2px rgba(251,191,36,.35);color:#fff}
+.si-cw-dchips{display:flex;flex-wrap:wrap;gap:6px}
+.si-cw-dchip{appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:rgba(255,255,255,.78);font:700 11.5px/1 Montserrat,sans-serif;padding:7px 11px;border-radius:999px;cursor:pointer;transition:background .14s,border-color .14s,color .14s,transform .12s}
+.si-cw-dchip:hover:not(:disabled){border-color:rgba(251,191,36,.45);color:#fff}
+.si-cw-dchip:active:not(:disabled){transform:scale(.94)}
+.si-cw-dchip[aria-pressed="true"]{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.65);color:#fde68a}
+.si-cw-dchip:disabled{opacity:.26;cursor:not-allowed}
+.si-cw-verdict{text-align:center;display:grid;gap:12px;justify-items:center}
+.si-cw-vk{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#fcd34d}
+.si-cw-vn{font:800 clamp(30px,5.6vw,52px)/1.05 Unbounded,Montserrat,sans-serif;letter-spacing:-.04em;background:linear-gradient(135deg,#fde68a 0%,#f59e0b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.si-cw-vs{margin:0;font-size:14px;font-weight:500;line-height:1.6;color:rgba(255,255,255,.76);max-width:540px}
+.si-cw-vs strong{color:#fff;font-weight:700}
+.si-cw-vs .em{color:#34d399;font-weight:700}
+.si-cw-vs .am{color:#fbbf24;font-weight:700}
+.si-cw-flip{margin-top:4px;appearance:none;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(196,181,253,.35);background:rgba(139,92,246,.14);color:#ede9fe;font:700 12.5px/1.2 Montserrat,sans-serif;cursor:pointer;transition:background .16s cubic-bezier(.22,1,.36,1),border-color .16s cubic-bezier(.22,1,.36,1),transform .14s cubic-bezier(.22,1,.36,1)}
+.si-cw-flip:hover{background:rgba(168,85,247,.28);border-color:rgba(217,70,239,.6)}
+.si-cw-flip:active{transform:scale(.96)}
+.si-cw-tweak-wrap{display:grid;justify-items:center;gap:8px}
+.si-cw-tweak-btn{appearance:none;border:0;background:transparent;color:rgba(255,255,255,.52);font:600 12px/1.2 Montserrat,sans-serif;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:6px 12px;border-radius:999px;transition:color .16s,background .16s}
+.si-cw-tweak-btn:hover{color:#fff;background:rgba(255,255,255,.05)}
+.si-cw-tweak-btn svg{transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.si-cw-tweak-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.si-cw-tbox{width:100%;max-width:680px;border-radius:20px;background:rgba(18,10,28,.85);border:1px solid rgba(255,255,255,.1);padding:18px 20px;display:grid;gap:16px;margin-top:4px}
+.si-cw-trow{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:end}
+@media(max-width:560px){.si-cw-trow{grid-template-columns:1fr}}
+.si-cw-rpills{display:flex;gap:6px}
+.si-cw-rpill{flex:1;appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(8,5,13,.72);color:rgba(255,255,255,.78);font:700 12px/1.2 Montserrat,sans-serif;padding:9px 8px;border-radius:12px;cursor:pointer;text-align:center;transition:background .15s,border-color .15s,color .15s}
+.si-cw-rpill[aria-pressed="true"]{background:rgba(168,85,247,.24);border-color:rgba(217,70,239,.55);color:#fff}
+.si-cw-rpill small{display:block;font-size:9.5px;font-weight:500;color:rgba(255,255,255,.5);margin-top:2px}
+.si-cw-nudge{text-align:center;font-size:12px;font-weight:500;color:rgba(255,255,255,.56);padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+.si-cw-nudge strong{color:#fde68a}
+.si-cw-foot{text-align:center;font-size:11px;color:rgba(255,255,255,.38);line-height:1.55;max-width:600px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){.si-cw *,.si-cw *::before,.si-cw *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
 <style id="personal-watchlists-css">
 .si-wl{display:grid;grid-template-columns:minmax(205px, .32fr) minmax(0,1fr);gap:18px;align-items:start;color:#fff}
 .si-wl-rail,.si-wl-panel{min-width:0;border:1px solid #ffffff18;border-radius:26px;background:linear-gradient(145deg,#20152d,#110d18 66%);box-shadow:0 12px 32px #0002}
@@ -3112,8 +3239,367 @@ function SimulatedOrderDesk({symbol,replayIndex,replayPlaying=false,account,exec
     style: {display: "block", width: "100%", minWidth: 0, height: "840px", border: 0},
   });
 }
-function Vh({sym:e,setSym:t,acct:a,playing:r,setPlaying:o,account,execute,onStep:s,onReset:u,onJump:jump,jumpVersion}){let[i,f]=(0,l.useState)("trade"),m=a.tradeReplay?a.idx:Mt-1,historical=m<Mt-1,g=Math.max(Y[e].first||0,m-89),h=a.txns.filter(v=>v.s===e).map(v=>({i:de.indexOf(v.date)-g,side:v.side}));return l.default.createElement(ea,{ghost:"Trade",eyebrow:"Historical replay",title:i==="backtest"?"Strategy backtester":"Paper trading desk",right:l.default.createElement(Fu,{sym:e,setSym:t})},l.default.createElement(Du,{value:i,onChange:tab=>{o(false);f(tab)},tabs:[["trade","Trade desk",ot],["backtest","Backtest",la]]}),i==="backtest"?(m-(Y[e].first||0)<19?stockMessage("Advance the replay until at least 20 sessions are available."):l.default.createElement(_h,{sym:e,idx:Math.min(m,Y[e].last??m)})):l.default.createElement(l.default.Fragment,null,l.default.createElement("div",{className:"rounded-[28px] border border-white/10 bg-gradient-to-r from-violet-600/20 via-fuchsia-500/10 to-transparent text-white px-6 py-5 mb-5 flex flex-wrap items-center gap-5"},l.default.createElement(ReplayDateField,{date:de[m],symbol:e,onEdit:()=>o(!1),onJump:jump}),historical&&l.default.createElement(z,{variant:"outline",onClick:()=>jump(de.at(-1))},"Back to current session"),l.default.createElement("div",{className:"flex-1 min-w-[180px]"},l.default.createElement("div",{className:"h-1.5 rounded-full bg-white/15 overflow-hidden"},l.default.createElement("div",{className:"h-full w-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 si-replay-progress",style:{transform:`scaleX(${(m+1)/Mt})`}})),l.default.createElement("div",{className:"f-mono text-[10px] tracking-widest text-white/35 mt-1.5"},"FUTURE CANDLES HIDDEN")),l.default.createElement(z,{variant:"white",onClick:()=>{s();trackFeature("replay_stepped")},disabled:m>=Mt-1||r},l.default.createElement(Dr,{size:14}),"Step +1 day"),l.default.createElement(z,{variant:"white",onClick:()=>{if(!r)trackFeature("replay_started");o(!r)},disabled:m>=Mt-1},r?l.default.createElement(Pr,{size:14}):l.default.createElement(br,{size:14}),r?"Pause":"Play"),l.default.createElement(Ac,{variant:"outline",onConfirm:u},l.default.createElement(ua,{size:14}),"Reset")),l.default.createElement("div",{className:"si-trade-grid grid lg:grid-cols-[1.45fr_1fr] gap-5 mb-6 items-start"},l.default.createElement(ne,{className:"p-6"},l.default.createElement("div",{className:"flex justify-between items-center mb-4"},l.default.createElement("div",null,l.default.createElement("div",{className:"f-mono font-bold text-lg text-white"},e),l.default.createElement("div",{className:"text-sm text-white/50"},Y[e].name))),l.default.createElement(TradeIndicatorChart,{symbol:e,start:g,index:m,markers:h,jumpVersion}),l.default.createElement("p",{className:"text-sm text-white/50 mt-4"},historical?"Practice with simulated quotes starting from the selected date’s recorded close.":"Historical prices for chart replay. The Execution Desk simulates quotes during regular NSE market hours and shows the last confirmed close outside those hours.")),l.default.createElement("div",{className:"min-w-0"},l.default.createElement("div",{hidden:historical},l.default.createElement(SimulatedOrderDesk,{symbol:e,account,execute})),historical&&l.default.createElement(SimulatedOrderDesk,{symbol:e,replayIndex:m,replayPlaying:r,account,execute})))))}function Wh(){let[e,t]=(0,l.useState)(5e3),[a,r]=(0,l.useState)(12),[o,n]=(0,l.useState)(10),s=a/1200,u=h=>s?e*((Math.pow(1+s,h)-1)/s)*(1+s):e*h,i=u(o*12),f=e*o*12,m=Array.from({length:o},(h,v)=>({inv:e*(v+1)*12,val:u((v+1)*12)})),g=(h,v,x,w,y,p,d)=>l.default.createElement("div",{className:"mb-6"},l.default.createElement("div",{className:"flex justify-between items-center"},l.default.createElement(Ge,null,h),l.default.createElement("div",{className:"flex items-center gap-1.5"},l.default.createElement("input",{type:"number",value:v,min:w,max:y,step:p,onChange:c=>x(Math.min(y,Math.max(w,+c.target.value||w))),className:"w-28 border border-white/15 f-mono text-right px-2.5 py-1.5"}),l.default.createElement("span",{className:"f-mono text-xs text-white/50 w-8"},d))),l.default.createElement("input",{type:"range",className:"si-range mt-3",min:w,max:y,step:p,value:v,onChange:c=>x(+c.target.value),"aria-label":h}));return l.default.createElement(ne,{className:"p-6 md:p-8"},l.default.createElement("div",{className:"grid lg:grid-cols-2 gap-10"},l.default.createElement("div",null,g("Monthly amount",e,t,500,2e5,500,"\u20B9"),g("Expected return (p.a.)",a,r,1,30,.5,"%"),g("Duration",o,n,1,40,1,"yrs"),l.default.createElement("div",{className:"grid grid-cols-3 border border-white/10 divide-x divide-white/10"},[["Invested",f,"text-white"],["Est. gains",i-f,"text-emerald-400"],["Total value",i,"text-white"]].map(([h,v,x])=>l.default.createElement("div",{key:h,className:"p-4"},l.default.createElement("div",{className:"f-mono text-[10px] tracking-widest uppercase text-white/50"},h),l.default.createElement("div",{className:`f-mono font-extrabold mt-1.5 ${x}`},U(v,0)))))),l.default.createElement("div",null,l.default.createElement("div",{className:"f-mono text-4xl font-extrabold text-white"},U(i,0)),l.default.createElement("div",{className:"text-sm text-white/50 mt-1"},"estimated value after ",o," year",o>1?"s":""),l.default.createElement("div",{className:"flex items-end gap-[3px] h-56 border-b border-white/15 mt-6"},m.map((h,v)=>l.default.createElement("div",{key:v,className:"flex-1 flex flex-col justify-end h-full",title:`Year ${v+1}: ${U(h.val,0)}`},l.default.createElement("div",{className:"bg-emerald-500",style:{height:(h.val-h.inv)/i*100+"%"}}),l.default.createElement("div",{className:"bg-white/[0.06]",style:{height:h.inv/i*100+"%"}})))),l.default.createElement("div",{className:"flex justify-between f-mono text-[11px] text-white/50 mt-2"},l.default.createElement("span",null,"Yr 1"),l.default.createElement("span",null,l.default.createElement("span",{className:"text-white"},"\u25A0")," Invested ",l.default.createElement("span",{className:"text-emerald-500 ml-2"},"\u25A0")," Gains"),l.default.createElement("span",null,"Yr ",o)),l.default.createElement("p",{className:"text-xs text-white/50 mt-4"},"Assumes a constant return compounded monthly, contributions at the start of each month. Real returns vary and can be negative."))))}function $h({acct:e,rows:t,total:a,realized:r,go:o,setSym:n,onReset:s,user:u}){let[i,f]=(0,l.useState)(""),[m,g]=(0,l.useState)("holdings"),h=t.reduce((y,p)=>y+p.pnl,0),v=()=>[["Date","Stock","Side","Qty","Price","Fee","Realized P&L","Cash after"],...e.txns.map(y=>[y.date,y.s,y.side,y.qty,y.price.toFixed(2),(y.fee??0).toFixed(2),y.pnl==null?"":y.pnl.toFixed(2),y.cashAfter==null?"":y.cashAfter.toFixed(2)])].map(y=>y.join(",")).join(`
-`),x=async()=>{var p;let y=`smartinvest_${u}_transactions.csv`;try{let d=(p=window.claude)!=null&&p.use?await window.claude.use("downloads"):null;if(d){await d.save({filename:y,data:v()}),f("CSV saved.");return}}catch{f("Download was declined or blocked \u2014 use Copy CSV instead.");return}try{let d=document.createElement("a");d.href=URL.createObjectURL(new Blob([v()],{type:"text/csv"})),d.download=y,document.body.appendChild(d),d.click(),d.remove(),setTimeout(()=>URL.revokeObjectURL(d.href),1500),f("CSV download started. If nothing downloads, use Copy CSV.")}catch{f("Download blocked here \u2014 use Copy CSV instead.")}},w=async()=>{try{await navigator.clipboard.writeText(v()),f("CSV copied \u2014 paste it into Excel or Google Sheets.")}catch{f("Clipboard blocked by the browser.")}};return l.default.createElement(l.default.Fragment,null,l.default.createElement("div",{className:"relative"},l.default.createElement(Nt,{className:"text-[clamp(3rem,9vw,7rem)] -mb-2 md:-mb-4"},"Portfolio"),l.default.createElement(Du,{value:m,onChange:g,tabs:[["holdings","Holdings",aa],["ledger","Transactions",Fa],["sip","SIP calculator",Ta]]})),m==="holdings"&&l.default.createElement(ea,{eyebrow:"Positions",title:"Holdings matrix",right:l.default.createElement("div",{className:"flex items-center gap-3"},l.default.createElement("span",{className:"f-mono text-xs tracking-[0.2em] text-white/50"},"MARKED ",ht(de[e.idx]).toUpperCase()),l.default.createElement(Ac,{onConfirm:s},l.default.createElement(ua,{size:14}),"Reset account"))},l.default.createElement("div",{className:"grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5"},l.default.createElement(We,{label:"Total value",value:U(a,0),sub:Ee(a/pt-1)+" since start"}),l.default.createElement(We,{label:"Virtual cash",value:U(e.cash,0),sub:(e.cash/a*100).toFixed(1)+"% of portfolio"}),l.default.createElement(We,{label:"Unrealized",value:rt(h),valueClass:$e(h),sub:`${t.length} open position${t.length===1?"":"s"}`}),l.default.createElement(We,{label:"Realized",value:rt(r),valueClass:$e(r),sub:`${e.txns.length} orders \xB7 ${U(e.txns.reduce((sum,order)=>sum+(order.fee??0),0))} fees`})),l.default.createElement(ne,{className:"overflow-x-auto si-scroll"},t.length===0?l.default.createElement("div",{className:"p-12 text-center text-white/50"},l.default.createElement(Er,{className:"mx-auto mb-3 text-white/70",size:38}),"No holdings yet. ",l.default.createElement("button",{onClick:()=>o("trade"),className:"underline text-violet-300"},"Place your first paper trade \u2192")):l.default.createElement("table",{className:"w-full min-w-[820px]"},l.default.createElement("thead",null,l.default.createElement("tr",{className:"border-b border-white/10"},l.default.createElement(G,null,"Position"),l.default.createElement(G,{right:!0},"Shares"),l.default.createElement(G,{right:!0},"Avg cost"),l.default.createElement(G,{right:!0},"Replay mark"),l.default.createElement(G,{right:!0},"Market value"),l.default.createElement(G,{right:!0},"Return"),l.default.createElement(G,{right:!0}," "))),l.default.createElement("tbody",null,t.map(y=>l.default.createElement("tr",{key:y.s,className:"border-b border-white/[0.06] last:border-0"},l.default.createElement("td",{className:"py-5 px-6"},l.default.createElement("div",{className:"f-mono font-bold text-white text-[15px]"},y.s),l.default.createElement("div",{className:"text-sm text-white/50"},Y[y.s].name)),l.default.createElement("td",{className:"text-right px-6 f-mono"},y.qty),l.default.createElement("td",{className:"text-right px-6 f-mono"},U(y.avg)),l.default.createElement("td",{className:"text-right px-6 f-mono"},U(y.p)),l.default.createElement("td",{className:"text-right px-6 f-mono font-bold"},U(y.val)),l.default.createElement("td",{className:`text-right px-6 f-mono font-bold ${$e(y.pnl)}`},l.default.createElement("span",{className:"inline-flex items-center gap-1"},y.pnl>=0?l.default.createElement(Ma,{size:15}):l.default.createElement(Na,{size:15}),rt(y.pnl)),l.default.createElement("div",{className:"text-xs font-normal"},Ee(y.pnlPct))),l.default.createElement("td",{className:"text-right px-6"},l.default.createElement(z,{variant:"light",className:"!py-2",onClick:()=>{n(y.s),o("trade")}},"Trade")))))))),m==="ledger"&&l.default.createElement(ea,{eyebrow:"Audit ledger",title:"Previous transactions",right:l.default.createElement("div",{className:"flex gap-2"},l.default.createElement(z,{variant:"light",onClick:w,disabled:!e.txns.length},l.default.createElement(gr,{size:14}),"Copy CSV"),l.default.createElement(z,{onClick:x,disabled:!e.txns.length},l.default.createElement(Lr,{size:14}),"Export CSV"))},i&&l.default.createElement("div",{className:"f-mono text-xs text-violet-300 bg-violet-500/10 border border-violet-400/30 px-4 py-2.5 mb-3"},i),l.default.createElement(Oh,{txns:e.txns})),m==="sip"&&l.default.createElement(ea,{eyebrow:"Plan ahead",title:"What could a monthly SIP grow to?"},l.default.createElement(Wh,null)))}var Gh=[{id:"basics",icon:Aa,t:"Market Basics",tab:"hub",pts:["A share is a small piece of ownership in a company.","In India, shares trade on the NSE and BSE; the Nifty 50 tracks 50 large NSE-listed companies.","Prices move with supply and demand \u2014 news, earnings and sentiment all play a part.","Your broker places orders; shares sit in your demat account and settle on T+1."],ex:"Owning 10 shares of a company with crores of shares gives you a tiny slice of its profits and votes."},{id:"terms",icon:Ua,t:"Key Terms",tab:"hub",pts:["OHLC candle: Open, High, Low, Close of one day \u2014 green if close > open.","Volume: how many shares changed hands; big moves on big volume matter more.","SMA-20: average of the last 20 closes \u2014 smooths noise to show trend.","RSI(14): a 0\u2013100 momentum gauge; above 70 'overbought', below 30 'oversold'."],ex:"Hover any candle in Research to read its OHLCV values."},{id:"risk",icon:Nr,t:"Risk & Return",tab:"lab",pts:["Higher potential return almost always means higher risk.","Volatility measures how much prices swing; drawdown is the fall from a peak.","Diversify across sectors so one bad stock can't sink you.","Only invest money you won't need for 3\u20135+ years; keep an emergency fund first."],ex:"A 50% loss needs a 100% gain just to break even."},{id:"ratios",icon:Ta,t:"Reading Ratios",tab:"hub",pts:["P/E = Price \xF7 Earnings per share: how much you pay for \u20B91 of profit.","ROE = Net profit \xF7 Shareholders' equity: how efficiently capital is used.","Debt/Equity shows leverage. Banks are different \u2014 they borrow by design.","Compare ratios with peers in the same sector, never across sectors."],ex:"IT firms often show very high ROE because they need little physical capital."},{id:"mistakes",icon:Ke,t:"Common Mistakes",tab:"trade",pts:["Chasing tips and FOMO after a stock has already run up.","Overtrading \u2014 fees and taxes silently eat returns.","Averaging down on a falling stock without a reason.","Jumping into F&O before understanding the cash market."],ex:"Compare the fees on different order sizes in Paper Trade."},{id:"scam",icon:nt,t:"Scam Safety",tab:"hub",pts:["No one can guarantee stock-market returns \u2014 'assured profit' is a red flag.","Check that any adviser is SEBI-registered before paying.","Pay brokers only via '@valid' UPI IDs; verify using SEBI Check.","Never share OTPs or passwords. Report fraud to 1930 / cybercrime.gov.in."],ex:"Paste a suspicious message into the AI Companion's Scam Checker."}];function jh({done:e,toggle:t,go:a}){let[r,o]=(0,l.useState)("basics");return l.default.createElement(ea,{ghost:"Learn",eyebrow:"Learn",title:"Six beginner lessons",right:l.default.createElement("div",{className:"w-64"},l.default.createElement("div",{className:"flex justify-between f-mono text-xs text-white/50"},l.default.createElement("span",null,"PROGRESS"),l.default.createElement("span",null,e.length,"/6 COMPLETE")),l.default.createElement("div",{className:"h-2.5 bg-white/10 mt-2 overflow-hidden"},l.default.createElement("div",{className:"h-full w-full bg-emerald-400",style:{transform:`scaleX(${e.length/6})`,transformOrigin:"left center",willChange:"transform",transition:"transform .3s cubic-bezier(.22,1,.36,1)"}})))},l.default.createElement("div",{className:"grid md:grid-cols-2 gap-5 items-start"},Gh.map((n,s)=>{let u=r===n.id,i=e.includes(n.id);return l.default.createElement(ne,{key:n.id,accent:i?"!border-emerald-400/40":"",className:"p-6"},l.default.createElement("button",{className:"w-full flex items-center gap-4 text-left",onClick:()=>o(u?null:n.id),"aria-expanded":u},l.default.createElement("div",{className:"w-12 h-12 bg-violet-500/10 text-violet-300 grid place-items-center shrink-0"},l.default.createElement(n.icon,{size:20})),l.default.createElement("div",{className:"flex-1"},l.default.createElement("div",{className:"f-mono text-[11px] tracking-[0.2em] text-white/50"},"LESSON ",s+1),l.default.createElement("div",{className:"f-head text-2xl text-white"},n.t)),i&&l.default.createElement(Xe,{className:"text-emerald-400",size:22}),l.default.createElement(ra,{size:20,className:`transition ${u?"rotate-180":""}`})),u&&l.default.createElement("div",{className:"mt-5 text-white/80"},l.default.createElement("ul",{className:"space-y-2.5"},n.pts.map(f=>l.default.createElement("li",{key:f,className:"flex gap-2.5"},l.default.createElement("span",{className:"text-violet-300 mt-0.5"},"\u25B8"),f))),l.default.createElement("div",{className:"bg-white/[0.03] border-l-4 border-amber-400 p-4 mt-5 text-white/60 flex gap-2.5 text-sm"},l.default.createElement(Ea,{size:17,className:"text-amber-500 shrink-0 mt-0.5"}),n.ex),l.default.createElement("div",{className:"flex gap-2 mt-5"},l.default.createElement(z,{variant:"light",onClick:()=>a(n.tab)},"Try it",l.default.createElement(lt,{size:14})),l.default.createElement(z,{variant:i?"light":"dark",onClick:()=>t(n.id)},i?"Mark incomplete":"Mark complete"))))})))}var Sc={Learn:"learn",Research:"hub","Forecast Lab":"lab","Paper Trade":"trade",Portfolio:"portfolio"},Ec=/should i (buy|sell|hold)|buy or sell|which (stock|share)|\btips?\b|target price|multibagger|sure.?shot|will (it|this|\w+) (go up|rise|fall|crash)|recommend|best stock|good (buy|time to buy)/i,Xh=[[/guarantee|assured|fixed (daily |monthly )?return|risk[- ]?free|100% (profit|safe)/i,"Promises guaranteed or risk-free returns"],[/double|triple|\d{1,3}\s?%\s?(per|a|every|in)\s?(day|week|month)|daily profit/i,"Unrealistic return claims"],[/whatsapp|telegram|vip group|premium group|join (our|my|the) group/i,"Tips pushed through chat groups"],[/\botp\b|password|\bpin\b|anydesk|teamviewer|screen ?shar|login (id|details)/i,"Asks for OTP, credentials or remote access"],[/urgent|today only|limited (slots|seats|time|offer)|hurry|last chance|act now|immediately/i,"Pressure to act immediately"],[/insider|operator|jackpot|sure.?shot|multibagger|upper circuit/i,"Insider / operator / sure-shot language"],[/registration fee|processing fee|pay (now|first)|transfer (money|amount|funds)|deposit|send money/i,"Asks you to send money upfront"],[/ipo allot|institutional account|block deal|pre-?ipo|fpi account/i,"Fake IPO or 'institutional account' offer"],[/https?:\/\/|bit\.ly|tinyurl|\.apk|download (the |our )?app/i,"Unverified link or app download"]];function Kh(e){let t=Xh.filter(([r])=>r.test(e)).map(([,r])=>r);return/upi/i.test(e)&&!/@valid/i.test(e)&&t.push("UPI payment request without an '@valid' handle"),`${t.length>=3?"HIGH RISK \u2014 very likely a scam.":t.length>=1?"CAUTION \u2014 contains common scam patterns.":"No common red-flag phrases found (that doesn't prove it's safe)."}
+function Vh({sym:e,setSym:t,acct:a,playing:r,setPlaying:o,account,execute,onStep:s,onReset:u,onJump:jump,jumpVersion}){let[i,f]=(0,l.useState)("trade"),m=a.tradeReplay?a.idx:Mt-1,historical=m<Mt-1,g=Math.max(Y[e].first||0,m-89),h=a.txns.filter(v=>v.s===e).map(v=>({i:de.indexOf(v.date)-g,side:v.side}));return l.default.createElement(ea,{ghost:"Trade",eyebrow:"Historical replay",title:i==="backtest"?"Strategy backtester":"Paper trading desk",right:l.default.createElement(Fu,{sym:e,setSym:t})},l.default.createElement(Du,{value:i,onChange:tab=>{o(false);f(tab)},tabs:[["trade","Trade desk",ot],["backtest","Backtest",la]]}),i==="backtest"?(m-(Y[e].first||0)<19?stockMessage("Advance the replay until at least 20 sessions are available."):l.default.createElement(_h,{sym:e,idx:Math.min(m,Y[e].last??m)})):l.default.createElement(l.default.Fragment,null,l.default.createElement("div",{className:"rounded-[28px] border border-white/10 bg-gradient-to-r from-violet-600/20 via-fuchsia-500/10 to-transparent text-white px-6 py-5 mb-5 flex flex-wrap items-center gap-5"},l.default.createElement(ReplayDateField,{date:de[m],symbol:e,onEdit:()=>o(!1),onJump:jump}),historical&&l.default.createElement(z,{variant:"outline",onClick:()=>jump(de.at(-1))},"Back to current session"),l.default.createElement("div",{className:"flex-1 min-w-[180px]"},l.default.createElement("div",{className:"h-1.5 rounded-full bg-white/15 overflow-hidden"},l.default.createElement("div",{className:"h-full w-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 si-replay-progress",style:{transform:`scaleX(${(m+1)/Mt})`}})),l.default.createElement("div",{className:"f-mono text-[10px] tracking-widest text-white/35 mt-1.5"},"FUTURE CANDLES HIDDEN")),l.default.createElement(z,{variant:"white",onClick:()=>{s();trackFeature("replay_stepped")},disabled:m>=Mt-1||r},l.default.createElement(Dr,{size:14}),"Step +1 day"),l.default.createElement(z,{variant:"white",onClick:()=>{if(!r)trackFeature("replay_started");o(!r)},disabled:m>=Mt-1},r?l.default.createElement(Pr,{size:14}):l.default.createElement(br,{size:14}),r?"Pause":"Play"),l.default.createElement(Ac,{variant:"outline",onConfirm:u},l.default.createElement(ua,{size:14}),"Reset")),l.default.createElement("div",{className:"si-trade-grid grid lg:grid-cols-[1.45fr_1fr] gap-5 mb-6 items-start"},l.default.createElement(ne,{className:"p-6"},l.default.createElement("div",{className:"flex justify-between items-center mb-4"},l.default.createElement("div",null,l.default.createElement("div",{className:"f-mono font-bold text-lg text-white"},e),l.default.createElement("div",{className:"text-sm text-white/50"},Y[e].name))),l.default.createElement(TradeIndicatorChart,{symbol:e,start:g,index:m,markers:h,jumpVersion}),l.default.createElement("p",{className:"text-sm text-white/50 mt-4"},historical?"Practice with simulated quotes starting from the selected date’s recorded close.":"Historical prices for chart replay. The Execution Desk simulates quotes during regular NSE market hours and shows the last confirmed close outside those hours.")),l.default.createElement("div",{className:"min-w-0"},l.default.createElement("div",{hidden:historical},l.default.createElement(SimulatedOrderDesk,{symbol:e,account,execute})),historical&&l.default.createElement(SimulatedOrderDesk,{symbol:e,replayIndex:m,replayPlaying:r,account,execute})))))}function Wh(){
+  const h=l.default.createElement;
+  const sipFV=(m,y,p)=>{const n=Math.max(0,y*12);if(n<=0||m<=0)return 0;const r=p/1200;return r?m*((Math.pow(1+r,n)-1)/r)*(1+r):m*n};
+  const sipNeed=(t,y,p)=>{const n=Math.max(0,y*12);if(n<=0||t<=0)return t;const r=p/1200;return r?t/(((Math.pow(1+r,n)-1)/r)*(1+r)):t/n};
+  const fmtFull=v=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(Math.round(v));
+  const fmtL=v=>{const a=Math.abs(v),sg=v<0?"\u2212":"";if(a>=1e7)return `${sg}\u20B9${(a/1e7).toFixed(2)} Cr`;if(a>=1e5)return `${sg}\u20B9${(a/1e5).toFixed(2)} L`;if(a>=1e3)return `${sg}\u20B9${(a/1e3).toFixed(a>=1e4?0:1)}k`;return `${sg}\u20B9${Math.round(a)}`};
+  const fmtLS=v=>{const a=Math.abs(v),sg=v<0?"\u2212":"";if(a>=1e7)return `${sg}\u20B9${(a/1e7).toFixed(2)} Cr`;if(a>=1e5)return `${sg}\u20B9${(a/1e5).toFixed(1)} L`;if(a>=1e3)return `${sg}\u20B9${(a/1e3).toFixed(0)}k`;return `${sg}\u20B9${Math.round(a)}`};
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
+  const reduced=typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const[age,setAge]=(0,l.useState)(22);
+  const[goalAge,setGoalAge]=(0,l.useState)(45);
+  const[amt,setAmt]=(0,l.useState)(5000);
+  const[customOpen,setCustomOpen]=(0,l.useState)(false);
+  const[delay,setDelay]=(0,l.useState)(3);
+  const[ret,setRet]=(0,l.useState)(12);
+  const[catchMode,setCatchMode]=(0,l.useState)(false);
+  const[popOpen,setPopOpen]=(0,l.useState)(false);
+  const[tweakOpen,setTweakOpen]=(0,l.useState)(false);
+  const[goalDraft,setGoalDraft]=(0,l.useState)("45");
+  const[delayDraft,setDelayDraft]=(0,l.useState)("3");
+
+  const minGoal=Math.max(21,age+5),maxGoal=75;
+  const effGoal=clamp(goalAge,minGoal,maxGoal);
+  const totalYrs=effGoal-age;
+  const maxD=Math.max(1,totalYrs-1);
+  const effDelay=clamp(delay,1,maxD);
+  const lateYrs=totalYrs-effDelay;
+
+  const nowEnd=sipFV(amt,totalYrs,ret);
+  const lateEnd=sipFV(amt,lateYrs,ret);
+  const gap=nowEnd-lateEnd;
+  const extraSaved=amt*12*effDelay;
+  const timeDid=gap-extraSaved;
+  const catchMo=sipNeed(nowEnd,lateYrs,ret);
+  const catchSaved=catchMo*12*lateYrs;
+  const extraPocket=catchSaved-amt*12*totalYrs;
+  const oneMo=nowEnd-sipFV(amt,totalYrs-1/12,ret);
+
+  const trackNowRef=(0,l.useRef)(null);
+  const fillNowRef=(0,l.useRef)(null);
+  const dotNowRef=(0,l.useRef)(null);
+  const fillLateRef=(0,l.useRef)(null);
+  const dotLateRef=(0,l.useRef)(null);
+  const raceNowRef=(0,l.useRef)(null);
+  const raceLateRef=(0,l.useRef)(null);
+  const liveAgeRef=(0,l.useRef)(null);
+  const gapRef=(0,l.useRef)(null);
+  const heroRef=(0,l.useRef)(null);
+  const ageWrapRef=(0,l.useRef)(null);
+  const goalInRef=(0,l.useRef)(null);
+  const delayInRef=(0,l.useRef)(null);
+  const trackWRef=(0,l.useRef)(320);
+
+  const animRef=(0,l.useRef)({
+    raf:0,lastT:0,playing:false,raceT:1,
+    dispNow:0,dispLate:0,dispNowF:1,dispLateF:0.68,dispHero:0,
+    age:22,effGoal:45,amt:5000,effDelay:3,ret:12,catchMode:false,
+    tgtNow:nowEnd,tgtLate:lateEnd,tgtNowF:1,tgtLateF:Math.max(0.02,lateEnd/Math.max(1,nowEnd)),tgtHero:catchMode?catchMo:gap,gap
+  });
+  const s=animRef.current;
+  s.age=age;s.effGoal=effGoal;s.amt=amt;s.effDelay=effDelay;s.ret=ret;s.catchMode=catchMode;
+  s.tgtNow=nowEnd;s.tgtLate=lateEnd;s.tgtNowF=1;s.tgtLateF=Math.max(0.02,lateEnd/Math.max(1,nowEnd));
+  s.tgtHero=catchMode?catchMo:gap;s.gap=gap;
+
+  const paintBar=(fillEl,dotEl,frac,hideDot)=>{
+    const f=clamp(frac,0,1);
+    if(fillEl)fillEl.style.transform=`scaleX(${f.toFixed(4)}) translateZ(0)`;
+    if(dotEl){
+      const w=trackWRef.current;
+      const x=clamp(f*w-28,6,Math.max(6,w-24));
+      dotEl.style.transform=`translate3d(${x.toFixed(2)}px,0,0)`;
+      dotEl.style.opacity=hideDot?"0":"1";
+    }
+  };
+  const paintHero=v=>{
+    if(!heroRef.current)return;
+    heroRef.current.textContent=s.catchMode?`${fmtFull(v)} / mo`:fmtL(v);
+  };
+
+  const wake=(0,l.useCallback)(()=>{
+    if(s.raf)return;
+    s.lastT=performance.now();
+    const tick=now=>{
+      const dt=Math.min(0.05,Math.max(0.001,(now-s.lastT)/1000));
+      s.lastT=now;
+      let dirty=false;
+      const ty=s.effGoal-s.age;
+      if(s.playing){
+        s.raceT=Math.min(1,s.raceT+dt/1.25);
+        dirty=true;
+        const p=1-Math.pow(1-s.raceT,2.35);
+        const curYr=p*ty;
+        const nowAt=sipFV(s.amt,curYr,s.ret);
+        const lateAt=curYr<=s.effDelay?0:sipFV(s.amt,curYr-s.effDelay,s.ret);
+        const maxV=Math.max(1,s.tgtNow);
+        const fN=Math.max(0.015,nowAt/maxV);
+        const fL=lateAt<=0?0:Math.max(0.015,lateAt/maxV);
+        paintBar(fillNowRef.current,dotNowRef.current,fN,false);
+        paintBar(fillLateRef.current,dotLateRef.current,fL,lateAt<=0);
+        if(raceNowRef.current)raceNowRef.current.textContent=fmtL(nowAt);
+        if(raceLateRef.current)raceLateRef.current.textContent=lateAt<=0?"Waiting\u2026":fmtL(lateAt);
+        if(liveAgeRef.current)liveAgeRef.current.textContent=`Age ${Math.round(s.age+curYr)}`;
+        if(gapRef.current)gapRef.current.textContent=lateAt<=0?`Waiting till ${s.age+s.effDelay}`:`\u2212${fmtLS(nowAt-lateAt)} behind`;
+        if(s.raceT>=1){
+          s.playing=false;
+          s.dispNow=s.tgtNow;s.dispLate=s.tgtLate;s.dispNowF=s.tgtNowF;s.dispLateF=s.tgtLateF;
+          paintBar(fillNowRef.current,dotNowRef.current,s.tgtNowF,false);
+          paintBar(fillLateRef.current,dotLateRef.current,s.tgtLateF,false);
+          if(raceNowRef.current)raceNowRef.current.textContent=fmtL(s.tgtNow);
+          if(raceLateRef.current)raceLateRef.current.textContent=fmtL(s.tgtLate);
+          if(liveAgeRef.current)liveAgeRef.current.textContent=`Age ${s.age} \u2192 ${s.effGoal}`;
+          if(gapRef.current)gapRef.current.textContent=`\u2212${fmtLS(s.gap)} behind`;
+        }
+      }else{
+        if(Math.abs(s.tgtNow-s.dispNow)>30){s.dispNow=damp(s.dispNow,s.tgtNow,15,dt);dirty=true}else s.dispNow=s.tgtNow;
+        if(Math.abs(s.tgtLate-s.dispLate)>30){s.dispLate=damp(s.dispLate,s.tgtLate,15,dt);dirty=true}else s.dispLate=s.tgtLate;
+        if(Math.abs(s.tgtNowF-s.dispNowF)>0.001){s.dispNowF=damp(s.dispNowF,s.tgtNowF,15,dt);dirty=true}else s.dispNowF=s.tgtNowF;
+        if(Math.abs(s.tgtLateF-s.dispLateF)>0.001){s.dispLateF=damp(s.dispLateF,s.tgtLateF,15,dt);dirty=true}else s.dispLateF=s.tgtLateF;
+        paintBar(fillNowRef.current,dotNowRef.current,s.dispNowF,false);
+        paintBar(fillLateRef.current,dotLateRef.current,s.dispLateF,false);
+        if(raceNowRef.current)raceNowRef.current.textContent=fmtL(s.dispNow);
+        if(raceLateRef.current)raceLateRef.current.textContent=fmtL(s.dispLate);
+        if(liveAgeRef.current)liveAgeRef.current.textContent=`Age ${s.age} \u2192 ${s.effGoal}`;
+        if(gapRef.current)gapRef.current.textContent=`\u2212${fmtLS(s.gap)} behind`;
+      }
+      if(Math.abs(s.tgtHero-s.dispHero)>20){s.dispHero=damp(s.dispHero,s.tgtHero,16,dt);paintHero(s.dispHero);dirty=true}
+      else{s.dispHero=s.tgtHero;paintHero(s.dispHero)}
+      s.raf=dirty?requestAnimationFrame(tick):0;
+    };
+    s.raf=requestAnimationFrame(tick);
+  },[]);
+
+  const triggerPlay=(0,l.useCallback)(()=>{
+    if(reduced){
+      s.playing=false;s.dispNow=s.tgtNow;s.dispLate=s.tgtLate;s.dispNowF=s.tgtNowF;s.dispLateF=s.tgtLateF;s.dispHero=s.tgtHero;
+      paintBar(fillNowRef.current,dotNowRef.current,s.tgtNowF,false);
+      paintBar(fillLateRef.current,dotLateRef.current,s.tgtLateF,false);
+      if(raceNowRef.current)raceNowRef.current.textContent=fmtL(s.tgtNow);
+      if(raceLateRef.current)raceLateRef.current.textContent=fmtL(s.tgtLate);
+      if(gapRef.current)gapRef.current.textContent=`\u2212${fmtLS(s.gap)} behind`;
+      paintHero(s.tgtHero);
+      return;
+    }
+    s.raceT=0;s.playing=true;wake();
+  },[wake]);
+
+  const discreteSeq=(0,l.useRef)(0);
+  (0,l.useEffect)(()=>{
+    const el=trackNowRef.current;
+    if(!el)return;
+    const measure=()=>{
+      trackWRef.current=Math.max(40,el.clientWidth||320);
+      if(!s.playing){
+        paintBar(fillNowRef.current,dotNowRef.current,s.dispNowF,false);
+        paintBar(fillLateRef.current,dotLateRef.current,s.dispLateF,false);
+      }
+    };
+    measure();
+    let ro;
+    if(typeof ResizeObserver!=="undefined"){ro=new ResizeObserver(measure);ro.observe(el)}
+    else window.addEventListener("resize",measure);
+    triggerPlay();
+    return()=>{
+      if(s.raf){cancelAnimationFrame(s.raf);s.raf=0}
+      if(ro)ro.disconnect();else window.removeEventListener("resize",measure);
+    };
+  },[]);
+
+  (0,l.useEffect)(()=>{
+    if(!popOpen)return;
+    setGoalDraft(String(effGoal));
+    requestAnimationFrame(()=>{if(goalInRef.current){goalInRef.current.focus();goalInRef.current.select()}});
+    const onDoc=e=>{if(ageWrapRef.current&&!ageWrapRef.current.contains(e.target))setPopOpen(false)};
+    const onKey=e=>{if(e.key==="Escape")setPopOpen(false)};
+    document.addEventListener("click",onDoc);
+    document.addEventListener("keydown",onKey);
+    return()=>{document.removeEventListener("click",onDoc);document.removeEventListener("keydown",onKey)};
+  },[popOpen]);
+
+  (0,l.useEffect)(()=>{
+    if(document.activeElement!==delayInRef.current)setDelayDraft(String(effDelay));
+  },[effDelay]);
+
+  (0,l.useEffect)(()=>{
+    if(discreteSeq.current>0){
+      discreteSeq.current=0;
+      requestAnimationFrame(()=>triggerPlay());
+    }else{
+      wake();
+    }
+  },[age,effGoal,amt,effDelay,ret,catchMode,triggerPlay,wake]);
+
+  const bumpPlay=()=>{discreteSeq.current+=1};
+  const stopPlay=()=>{discreteSeq.current=0;if(s.playing){s.playing=false;s.raceT=1}};
+
+  const commitGoal=()=>{
+    const n=parseInt(goalDraft,10);
+    if(!Number.isNaN(n)){bumpPlay();setGoalAge(clamp(n,minGoal,maxGoal));setGoalDraft(String(clamp(n,minGoal,maxGoal)))}
+    else setGoalDraft(String(effGoal));
+  };
+  const commitDelay=()=>{
+    const n=parseInt(delayDraft,10);
+    if(!Number.isNaN(n)){bumpPlay();setDelay(clamp(n,1,maxD));setDelayDraft(String(clamp(n,1,maxD)))}
+    else setDelayDraft(String(effDelay));
+  };
+
+  const pct=(v,lo,hi)=>`${hi>lo?((v-lo)/(hi-lo))*100:0}%`;
+  const waitFrac=clamp(effDelay/Math.max(1,totalYrs),0,0.92);
+  const waitPct=waitFrac*100;
+
+  return h("div",{className:"si-cw"},
+    /* Steps 1 & 2 */
+    h("div",{className:"si-cw-card si-cw-setup"},
+      h("div",{className:"si-cw-setup-grid"},
+        h("div",null,
+          h("div",{className:"si-cw-step"},h("span",{className:"si-cw-step-n"},"1"),"Your age now"),
+          h("div",{className:"si-cw-age-wrap",ref:ageWrapRef},
+            h("div",{className:"si-cw-age-box"},
+              h("button",{type:"button",className:"si-cw-age-btn","aria-label":"Decrease age",disabled:age<=16,onClick:()=>{bumpPlay();setAge(a=>Math.max(16,a-1))}},"\u2212"),
+              h("div",{className:"si-cw-age-mid"},
+                h("span",{className:"si-cw-age-big num"},age),
+                h("button",{type:"button",className:"si-cw-cap-btn","aria-expanded":popOpen,title:"Click to change target age",onClick:e=>{e.stopPropagation();setPopOpen(o=>!o)}},
+                  `to age ${effGoal}`,
+                  h("svg",{width:10,height:10,viewBox:"0 0 12 12",fill:"none","aria-hidden":true},h("path",{d:"M8.5 1.75l1.75 1.75L4 9.75l-2.5.75.75-2.5L8.5 1.75z",stroke:"currentColor",strokeWidth:1.3,strokeLinecap:"round",strokeLinejoin:"round"}))
+                )
+              ),
+              h("button",{type:"button",className:"si-cw-age-btn","aria-label":"Increase age",disabled:age>=50,onClick:()=>{bumpPlay();setAge(a=>Math.min(50,a+1))}},"+")
+            ),
+            h("div",{className:"si-cw-pop","data-open":popOpen,role:"dialog","aria-label":"Customize target age",onClick:e=>e.stopPropagation()},
+              h("div",{className:"si-cw-pop-h"},h("span",null,"Target age"),h("span",{style:{fontWeight:600,letterSpacing:0,textTransform:"none",color:"rgba(255,255,255,.5)"}},`${minGoal} \u2013 ${maxGoal}`)),
+              h("div",{className:"si-cw-pop-row"},
+                h("button",{type:"button",className:"si-cw-pop-step","aria-label":"Decrease target age",onClick:()=>{bumpPlay();const ng=Math.max(minGoal,effGoal-1);setGoalAge(ng);setGoalDraft(String(ng))}},"\u2212"),
+                h("input",{ref:goalInRef,type:"number",className:"si-cw-pop-in num",min:minGoal,max:maxGoal,value:goalDraft,"aria-label":"Target age",onChange:e=>setGoalDraft(e.target.value),onKeyDown:e=>{if(e.key==="Enter"){e.preventDefault();commitGoal();setPopOpen(false)}else if(e.key==="Escape")setPopOpen(false)},onBlur:commitGoal}),
+                h("button",{type:"button",className:"si-cw-pop-step","aria-label":"Increase target age",onClick:()=>{bumpPlay();const ng=Math.min(maxGoal,effGoal+1);setGoalAge(ng);setGoalDraft(String(ng))}},"+")
+              ),
+              h("div",{className:"si-cw-gchips"},
+                [35,40,45,50,60].map(gv=>h("button",{key:gv,type:"button",className:"si-cw-gchip",disabled:gv<minGoal||gv>maxGoal,"aria-pressed":gv===effGoal,onClick:()=>{bumpPlay();setGoalAge(gv);setGoalDraft(String(gv))}},gv))
+              ),
+              h("button",{type:"button",className:"si-cw-pop-done",onClick:()=>{commitGoal();setPopOpen(false)}},"Done")
+            )
+          )
+        ),
+        h("div",null,
+          h("div",{className:"si-cw-step"},h("span",{className:"si-cw-step-n"},"2"),"What feels easy to save?"),
+          h("div",{className:"si-cw-spills",role:"group","aria-label":"Monthly saving amount"},
+            [[3000,"\u20B9100 / day","\u20B93,000 / mo"],[5000,"\u20B9167 / day","\u20B95,000 / mo"],[10000,"\u20B9333 / day","\u20B910,000 / mo"]].map(([v,t,sb])=>
+              h("button",{key:v,type:"button",className:"si-cw-spill","aria-pressed":!customOpen&&amt===v,onClick:()=>{bumpPlay();setCustomOpen(false);setAmt(v)}},
+                h("span",{className:"si-cw-sp-t"},t),h("span",{className:"si-cw-sp-s"},sb)
+              )
+            ),
+            h("button",{type:"button",className:"si-cw-spill","aria-pressed":customOpen,onClick:()=>setCustomOpen(true)},
+              h("span",{className:"si-cw-sp-t"},"Custom"),
+              h("span",{className:"si-cw-sp-s"},customOpen?`${fmtFull(amt)} / mo`:"Pick amount")
+            )
+          ),
+          h("div",{className:"si-cw-drawer","data-open":customOpen},
+            h("div",{className:"si-cw-drawer-in"},
+              h("div",{className:"si-cw-custom-row"},
+                h("div",{className:"si-cw-ctop"},h("span",null,"Monthly SIP amount"),h("strong",{className:"num"},`${fmtFull(amt)} / mo`)),
+                h("input",{type:"range",className:"si-cw-slider",min:500,max:50000,step:500,value:amt,"aria-label":"Monthly SIP amount",style:{"--pct":pct(amt,500,50000),"--c1":"#8b5cf6","--c2":"#d946ef","--tr":"#a855f7","--tg":"rgba(168,85,247,.26)"},onChange:e=>{stopPlay();setAmt(+e.target.value)}})
+              )
+            )
+          )
+        )
+      )
+    ),
+
+    /* Auto-animated two-lane comparison (pure GPU scaleX + translate3d) */
+    h("div",{className:"si-cw-race"},
+      h("div",{className:"si-cw-arena"},
+        h("div",{className:"si-cw-ameta"},
+          h("span",null,`Your fund at age ${effGoal}`),
+          h("span",{className:"si-cw-live",ref:liveAgeRef},`Age ${age} \u2192 ${effGoal}`)
+        ),
+        h("div",{className:"si-cw-lane"},
+          h("div",{className:"si-cw-ltop"},
+            h("span",{className:"si-cw-lwho"},"Start today",h("span",{className:"si-cw-tag si-cw-tag-em"},`Age ${age}`)),
+            h("span",{className:"si-cw-lmoney em",ref:raceNowRef},fmtL(nowEnd))
+          ),
+          h("div",{className:"si-cw-track",ref:trackNowRef},
+            h("div",{className:"si-cw-fill em",ref:fillNowRef}),
+            h("span",{className:"si-cw-dot",ref:dotNowRef,style:{"--dg":"rgba(52,211,153,.7)"}})
+          )
+        ),
+        h("div",{className:"si-cw-lane"},
+          h("div",{className:"si-cw-ltop"},
+            h("span",{className:"si-cw-lwho"},`Wait ${effDelay} year${effDelay===1?"":"s"}`,h("span",{className:"si-cw-tag si-cw-tag-am"},`Age ${age+effDelay}`)),
+            h("span",{className:"si-cw-lmoney am",ref:raceLateRef},fmtL(lateEnd))
+          ),
+          h("div",{className:"si-cw-track"},
+            h("div",{className:"si-cw-wzone",style:{transform:`scaleX(${waitFrac.toFixed(4)}) translateZ(0)`}}),
+            h("span",{className:"si-cw-wzone-lbl",style:{left:`${clamp(waitPct/2,6,46)}%`,opacity:waitPct<4?0:1}},waitPct<11?`${effDelay}y`:`Wait ${effDelay} yr${effDelay===1?"":"s"}`),
+            h("div",{className:"si-cw-fill am",ref:fillLateRef}),
+            h("span",{className:"si-cw-dot",ref:dotLateRef,style:{"--dg":"rgba(251,191,36,.7)"}}),
+            h("span",{className:"si-cw-gap",ref:gapRef},`\u2212${fmtLS(gap)} behind`)
+          )
+        )
+      ),
+      h("div",{className:"si-cw-delay"},
+        h("div",{className:"si-cw-dtop"},
+          h("div",{className:"si-cw-dq"},
+            "What if I wait",
+            h("span",{className:"si-cw-ws",role:"group","aria-label":"Wait duration in years"},
+              h("button",{type:"button",className:"si-cw-ws-b","aria-label":"Wait 1 year less",disabled:effDelay<=1,onClick:()=>{bumpPlay();setDelay(d=>Math.max(1,d-1))}},"\u2212"),
+              h("input",{ref:delayInRef,type:"number",className:"si-cw-ws-in num",min:1,max:maxD,value:delayDraft,"aria-label":"Custom wait years",title:"Click to type any number of years",onFocus:e=>e.target.select(),onChange:e=>setDelayDraft(e.target.value),onKeyDown:e=>{if(e.key==="Enter"){e.preventDefault();commitDelay();e.target.blur()}else if(e.key==="Escape"){setDelayDraft(String(effDelay));e.target.blur()}},onBlur:commitDelay}),
+              h("button",{type:"button",className:"si-cw-ws-b","aria-label":"Wait 1 year more",disabled:effDelay>=maxD,onClick:()=>{bumpPlay();setDelay(d=>Math.min(maxD,d+1))}},"+")
+            ),
+            `year${effDelay===1?"":"s"} before starting?`
+          ),
+          h("div",{className:"si-cw-dchips",role:"group","aria-label":"Quick delay"},
+            [1,2,3,5,10].map(dv=>h("button",{key:dv,type:"button",className:"si-cw-dchip",disabled:dv>maxD,"aria-pressed":dv===effDelay,onClick:()=>{bumpPlay();setDelay(dv)}},`${dv} yr${dv===1?"":"s"}`))
+          )
+        ),
+        h("input",{type:"range",className:"si-cw-slider",min:1,max:maxD,step:1,value:effDelay,"aria-label":"Years to wait before starting",style:{"--pct":pct(effDelay,1,maxD),"--c1":"#f59e0b","--c2":"#fbbf24","--tr":"#f59e0b","--tg":"rgba(251,191,36,.28)"},onChange:e=>{stopPlay();setDelay(+e.target.value)}})
+      )
+    ),
+
+    /* Single clear verdict */
+    h("div",{className:"si-cw-card si-cw-verdict","aria-live":"polite"},
+      h("div",{className:"si-cw-vk"},catchMode?`To still hit ${fmtLS(nowEnd)} at age ${effGoal}`:`Waiting ${effDelay} year${effDelay===1?"":"s"} costs you`),
+      h("div",{className:"si-cw-vn num",ref:heroRef},catchMode?`${fmtFull(catchMo)} / mo`:fmtL(gap)),
+      catchMode
+        ? h("p",{className:"si-cw-vs"},`Waiting ${effDelay} yr${effDelay===1?"":"s"} means paying `,h("span",{className:"am"},`${fmtFull(catchMo)}/mo`)," instead of ",h("strong",null,`${fmtFull(amt)}/mo`)," \u2014 ",h("span",{className:"am"},fmtLS(extraPocket))," extra from your pocket.")
+        : h("p",{className:"si-cw-vs"},"You only put in ",h("span",{className:"em"},fmtLS(extraSaved))," less by waiting \u2014 but compounding costs you ",h("span",{className:"am"},fmtLS(timeDid))," more."),
+      h("button",{type:"button",className:"si-cw-flip",onClick:()=>{stopPlay();setCatchMode(c=>!c)}},catchMode?`\u2190 Back to ${fmtFull(amt)}/mo`:`What if I still want ${fmtLS(nowEnd)}? \u2192`)
+    ),
+
+    /* Optional collapsed tweaks */
+    h("div",{className:"si-cw-tweak-wrap"},
+      h("button",{type:"button",className:"si-cw-tweak-btn","aria-expanded":tweakOpen,onClick:()=>setTweakOpen(o=>!o)},
+        "Change target age or expected return",
+        h("svg",{width:14,height:14,viewBox:"0 0 16 16",fill:"none","aria-hidden":true},h("path",{d:"M4 6l4 4 4-4",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round"}))
+      ),
+      h("div",{className:"si-cw-drawer","data-open":tweakOpen,style:{width:"100%"}},
+        h("div",{className:"si-cw-drawer-in",style:{display:"grid",justifyItems:"center"}},
+          h("div",{className:"si-cw-tbox"},
+            h("div",{className:"si-cw-trow"},
+              h("div",null,
+                h("div",{className:"si-cw-ctop",style:{marginBottom:8}},h("span",null,"Finish line age"),h("strong",{className:"num"},effGoal)),
+                h("input",{type:"range",className:"si-cw-slider",min:minGoal,max:maxGoal,step:1,value:effGoal,"aria-label":"Finish line age",style:{"--pct":pct(effGoal,minGoal,maxGoal),"--c1":"#8b5cf6","--c2":"#d946ef","--tr":"#a855f7","--tg":"rgba(168,85,247,.26)"},onChange:e=>{stopPlay();setGoalAge(+e.target.value)}})
+              ),
+              h("div",null,
+                h("div",{className:"si-cw-ctop",style:{marginBottom:8}},h("span",null,"Expected return (p.a.)")),
+                h("div",{className:"si-cw-rpills",role:"group","aria-label":"Expected return"},
+                  [[8,"Steady"],[12,"Equity avg"],[15,"Higher"]].map(([rv,rl])=>
+                    h("button",{key:rv,type:"button",className:"si-cw-rpill","aria-pressed":ret===rv,onClick:()=>{bumpPlay();setRet(rv)}},`${rv}%`,h("small",null,rl))
+                  )
+                )
+              )
+            ),
+            h("div",{className:"si-cw-nudge"},"Even waiting ",h("strong",null,"1 single month")," costs roughly ",h("strong",null,fmtFull(oneMo)),` at age ${effGoal}.`)
+          )
+        )
+      )
+    ),
+    h("p",{className:"si-cw-foot"},"Illustrative example compounded monthly at a fixed return. Real stock & mutual fund returns vary and can be negative.")
+  );
+}function $h({acct:e,rows:t,total:a,realized:r,go:o,setSym:n,onReset:s,user:u}){let[i,f]=(0,l.useState)(""),[m,g]=(0,l.useState)("holdings"),h=t.reduce((y,p)=>y+p.pnl,0),v=()=>[["Date","Stock","Side","Qty","Price","Fee","Realized P&L","Cash after"],...e.txns.map(y=>[y.date,y.s,y.side,y.qty,y.price.toFixed(2),(y.fee??0).toFixed(2),y.pnl==null?"":y.pnl.toFixed(2),y.cashAfter==null?"":y.cashAfter.toFixed(2)])].map(y=>y.join(",")).join(`
+`),x=async()=>{var p;let y=`smartinvest_${u}_transactions.csv`;try{let d=(p=window.claude)!=null&&p.use?await window.claude.use("downloads"):null;if(d){await d.save({filename:y,data:v()}),f("CSV saved.");return}}catch{f("Download was declined or blocked \u2014 use Copy CSV instead.");return}try{let d=document.createElement("a");d.href=URL.createObjectURL(new Blob([v()],{type:"text/csv"})),d.download=y,document.body.appendChild(d),d.click(),d.remove(),setTimeout(()=>URL.revokeObjectURL(d.href),1500),f("CSV download started. If nothing downloads, use Copy CSV.")}catch{f("Download blocked here \u2014 use Copy CSV instead.")}},w=async()=>{try{await navigator.clipboard.writeText(v()),f("CSV copied \u2014 paste it into Excel or Google Sheets.")}catch{f("Clipboard blocked by the browser.")}};return l.default.createElement(l.default.Fragment,null,l.default.createElement("div",{className:"relative"},l.default.createElement(Nt,{className:"text-[clamp(3rem,9vw,7rem)] -mb-2 md:-mb-4"},"Portfolio"),l.default.createElement(Du,{value:m,onChange:g,tabs:[["holdings","Holdings",aa],["ledger","Transactions",Fa],["sip","SIP calculator",Ta]]})),m==="holdings"&&l.default.createElement(ea,{eyebrow:"Positions",title:"Holdings matrix",right:l.default.createElement("div",{className:"flex items-center gap-3"},l.default.createElement("span",{className:"f-mono text-xs tracking-[0.2em] text-white/50"},"MARKED ",ht(de[e.idx]).toUpperCase()),l.default.createElement(Ac,{onConfirm:s},l.default.createElement(ua,{size:14}),"Reset account"))},l.default.createElement("div",{className:"grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5"},l.default.createElement(We,{label:"Total value",value:U(a,0),sub:Ee(a/pt-1)+" since start"}),l.default.createElement(We,{label:"Virtual cash",value:U(e.cash,0),sub:(e.cash/a*100).toFixed(1)+"% of portfolio"}),l.default.createElement(We,{label:"Unrealized",value:rt(h),valueClass:$e(h),sub:`${t.length} open position${t.length===1?"":"s"}`}),l.default.createElement(We,{label:"Realized",value:rt(r),valueClass:$e(r),sub:`${e.txns.length} orders \xB7 ${U(e.txns.reduce((sum,order)=>sum+(order.fee??0),0))} fees`})),l.default.createElement(ne,{className:"overflow-x-auto si-scroll"},t.length===0?l.default.createElement("div",{className:"p-12 text-center text-white/50"},l.default.createElement(Er,{className:"mx-auto mb-3 text-white/70",size:38}),"No holdings yet. ",l.default.createElement("button",{onClick:()=>o("trade"),className:"underline text-violet-300"},"Place your first paper trade \u2192")):l.default.createElement("table",{className:"w-full min-w-[820px]"},l.default.createElement("thead",null,l.default.createElement("tr",{className:"border-b border-white/10"},l.default.createElement(G,null,"Position"),l.default.createElement(G,{right:!0},"Shares"),l.default.createElement(G,{right:!0},"Avg cost"),l.default.createElement(G,{right:!0},"Replay mark"),l.default.createElement(G,{right:!0},"Market value"),l.default.createElement(G,{right:!0},"Return"),l.default.createElement(G,{right:!0}," "))),l.default.createElement("tbody",null,t.map(y=>l.default.createElement("tr",{key:y.s,className:"border-b border-white/[0.06] last:border-0"},l.default.createElement("td",{className:"py-5 px-6"},l.default.createElement("div",{className:"f-mono font-bold text-white text-[15px]"},y.s),l.default.createElement("div",{className:"text-sm text-white/50"},Y[y.s].name)),l.default.createElement("td",{className:"text-right px-6 f-mono"},y.qty),l.default.createElement("td",{className:"text-right px-6 f-mono"},U(y.avg)),l.default.createElement("td",{className:"text-right px-6 f-mono"},U(y.p)),l.default.createElement("td",{className:"text-right px-6 f-mono font-bold"},U(y.val)),l.default.createElement("td",{className:`text-right px-6 f-mono font-bold ${$e(y.pnl)}`},l.default.createElement("span",{className:"inline-flex items-center gap-1"},y.pnl>=0?l.default.createElement(Ma,{size:15}):l.default.createElement(Na,{size:15}),rt(y.pnl)),l.default.createElement("div",{className:"text-xs font-normal"},Ee(y.pnlPct))),l.default.createElement("td",{className:"text-right px-6"},l.default.createElement(z,{variant:"light",className:"!py-2",onClick:()=>{n(y.s),o("trade")}},"Trade")))))))),m==="ledger"&&l.default.createElement(ea,{eyebrow:"Audit ledger",title:"Previous transactions",right:l.default.createElement("div",{className:"flex gap-2"},l.default.createElement(z,{variant:"light",onClick:w,disabled:!e.txns.length},l.default.createElement(gr,{size:14}),"Copy CSV"),l.default.createElement(z,{onClick:x,disabled:!e.txns.length},l.default.createElement(Lr,{size:14}),"Export CSV"))},i&&l.default.createElement("div",{className:"f-mono text-xs text-violet-300 bg-violet-500/10 border border-violet-400/30 px-4 py-2.5 mb-3"},i),l.default.createElement(Oh,{txns:e.txns})),m==="sip"&&l.default.createElement(ea,{eyebrow:"Cost of waiting",title:"Start today vs. wait"},l.default.createElement(Wh,null)))}var Gh=[{id:"basics",icon:Aa,t:"Market Basics",tab:"hub",pts:["A share is a small piece of ownership in a company.","In India, shares trade on the NSE and BSE; the Nifty 50 tracks 50 large NSE-listed companies.","Prices move with supply and demand \u2014 news, earnings and sentiment all play a part.","Your broker places orders; shares sit in your demat account and settle on T+1."],ex:"Owning 10 shares of a company with crores of shares gives you a tiny slice of its profits and votes."},{id:"terms",icon:Ua,t:"Key Terms",tab:"hub",pts:["OHLC candle: Open, High, Low, Close of one day \u2014 green if close > open.","Volume: how many shares changed hands; big moves on big volume matter more.","SMA-20: average of the last 20 closes \u2014 smooths noise to show trend.","RSI(14): a 0\u2013100 momentum gauge; above 70 'overbought', below 30 'oversold'."],ex:"Hover any candle in Research to read its OHLCV values."},{id:"risk",icon:Nr,t:"Risk & Return",tab:"lab",pts:["Higher potential return almost always means higher risk.","Volatility measures how much prices swing; drawdown is the fall from a peak.","Diversify across sectors so one bad stock can't sink you.","Only invest money you won't need for 3\u20135+ years; keep an emergency fund first."],ex:"A 50% loss needs a 100% gain just to break even."},{id:"ratios",icon:Ta,t:"Reading Ratios",tab:"hub",pts:["P/E = Price \xF7 Earnings per share: how much you pay for \u20B91 of profit.","ROE = Net profit \xF7 Shareholders' equity: how efficiently capital is used.","Debt/Equity shows leverage. Banks are different \u2014 they borrow by design.","Compare ratios with peers in the same sector, never across sectors."],ex:"IT firms often show very high ROE because they need little physical capital."},{id:"mistakes",icon:Ke,t:"Common Mistakes",tab:"trade",pts:["Chasing tips and FOMO after a stock has already run up.","Overtrading \u2014 fees and taxes silently eat returns.","Averaging down on a falling stock without a reason.","Jumping into F&O before understanding the cash market."],ex:"Compare the fees on different order sizes in Paper Trade."},{id:"scam",icon:nt,t:"Scam Safety",tab:"hub",pts:["No one can guarantee stock-market returns \u2014 'assured profit' is a red flag.","Check that any adviser is SEBI-registered before paying.","Pay brokers only via '@valid' UPI IDs; verify using SEBI Check.","Never share OTPs or passwords. Report fraud to 1930 / cybercrime.gov.in."],ex:"Paste a suspicious message into the AI Companion's Scam Checker."}];function jh({done:e,toggle:t,go:a}){let[r,o]=(0,l.useState)("basics");return l.default.createElement(ea,{ghost:"Learn",eyebrow:"Learn",title:"Six beginner lessons",right:l.default.createElement("div",{className:"w-64"},l.default.createElement("div",{className:"flex justify-between f-mono text-xs text-white/50"},l.default.createElement("span",null,"PROGRESS"),l.default.createElement("span",null,e.length,"/6 COMPLETE")),l.default.createElement("div",{className:"h-2.5 bg-white/10 mt-2 overflow-hidden"},l.default.createElement("div",{className:"h-full w-full bg-emerald-400",style:{transform:`scaleX(${e.length/6})`,transformOrigin:"left center",willChange:"transform",transition:"transform .3s cubic-bezier(.22,1,.36,1)"}})))},l.default.createElement("div",{className:"grid md:grid-cols-2 gap-5 items-start"},Gh.map((n,s)=>{let u=r===n.id,i=e.includes(n.id);return l.default.createElement(ne,{key:n.id,accent:i?"!border-emerald-400/40":"",className:"p-6"},l.default.createElement("button",{className:"w-full flex items-center gap-4 text-left",onClick:()=>o(u?null:n.id),"aria-expanded":u},l.default.createElement("div",{className:"w-12 h-12 bg-violet-500/10 text-violet-300 grid place-items-center shrink-0"},l.default.createElement(n.icon,{size:20})),l.default.createElement("div",{className:"flex-1"},l.default.createElement("div",{className:"f-mono text-[11px] tracking-[0.2em] text-white/50"},"LESSON ",s+1),l.default.createElement("div",{className:"f-head text-2xl text-white"},n.t)),i&&l.default.createElement(Xe,{className:"text-emerald-400",size:22}),l.default.createElement(ra,{size:20,className:`transition ${u?"rotate-180":""}`})),u&&l.default.createElement("div",{className:"mt-5 text-white/80"},l.default.createElement("ul",{className:"space-y-2.5"},n.pts.map(f=>l.default.createElement("li",{key:f,className:"flex gap-2.5"},l.default.createElement("span",{className:"text-violet-300 mt-0.5"},"\u25B8"),f))),l.default.createElement("div",{className:"bg-white/[0.03] border-l-4 border-amber-400 p-4 mt-5 text-white/60 flex gap-2.5 text-sm"},l.default.createElement(Ea,{size:17,className:"text-amber-500 shrink-0 mt-0.5"}),n.ex),l.default.createElement("div",{className:"flex gap-2 mt-5"},l.default.createElement(z,{variant:"light",onClick:()=>a(n.tab)},"Try it",l.default.createElement(lt,{size:14})),l.default.createElement(z,{variant:i?"light":"dark",onClick:()=>t(n.id)},i?"Mark incomplete":"Mark complete"))))})))}var Sc={Learn:"learn",Research:"hub","Forecast Lab":"lab","Paper Trade":"trade",Portfolio:"portfolio"},Ec=/should i (buy|sell|hold)|buy or sell|which (stock|share)|\btips?\b|target price|multibagger|sure.?shot|will (it|this|\w+) (go up|rise|fall|crash)|recommend|best stock|good (buy|time to buy)/i,Xh=[[/guarantee|assured|fixed (daily |monthly )?return|risk[- ]?free|100% (profit|safe)/i,"Promises guaranteed or risk-free returns"],[/double|triple|\d{1,3}\s?%\s?(per|a|every|in)\s?(day|week|month)|daily profit/i,"Unrealistic return claims"],[/whatsapp|telegram|vip group|premium group|join (our|my|the) group/i,"Tips pushed through chat groups"],[/\botp\b|password|\bpin\b|anydesk|teamviewer|screen ?shar|login (id|details)/i,"Asks for OTP, credentials or remote access"],[/urgent|today only|limited (slots|seats|time|offer)|hurry|last chance|act now|immediately/i,"Pressure to act immediately"],[/insider|operator|jackpot|sure.?shot|multibagger|upper circuit/i,"Insider / operator / sure-shot language"],[/registration fee|processing fee|pay (now|first)|transfer (money|amount|funds)|deposit|send money/i,"Asks you to send money upfront"],[/ipo allot|institutional account|block deal|pre-?ipo|fpi account/i,"Fake IPO or 'institutional account' offer"],[/https?:\/\/|bit\.ly|tinyurl|\.apk|download (the |our )?app/i,"Unverified link or app download"]];function Kh(e){let t=Xh.filter(([r])=>r.test(e)).map(([,r])=>r);return/upi/i.test(e)&&!/@valid/i.test(e)&&t.push("UPI payment request without an '@valid' handle"),`${t.length>=3?"HIGH RISK \u2014 very likely a scam.":t.length>=1?"CAUTION \u2014 contains common scam patterns.":"No common red-flag phrases found (that doesn't prove it's safe)."}
 
 ${t.length?`Red flags detected:
 `+t.map(r=>"\u2022 "+r).join(`
