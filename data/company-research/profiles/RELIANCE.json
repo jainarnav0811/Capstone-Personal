@@ -5,9 +5,8 @@
   "company_website": "https://www.ril.com",
   "headquarters": "Mumbai, Maharashtra, India",
   "incorporation_year": 1973,
-
   "business_overview": {
-   "description": "Reliance is a diversified Indian company with businesses spanning energy and materials, retail, digital services, media and entertainment, and new energy technologies.",
+    "description": "Reliance is a diversified Indian company with businesses spanning energy and materials, retail, digital services, media and entertainment, and new energy technologies.",
     "business_model": "The company earns revenue by selling fuels and chemicals, running retail businesses, providing telecom and digital services, and operating media and entertainment platforms.",
     "how_it_makes_money": [
       "Sells petrol, diesel, aviation fuel and other refined products.",
@@ -19,7 +18,6 @@
     ],
     "industry": "Diversified Conglomerate"
   },
-
   "products_and_services": [
     {
       "category": "Energy and fuels",
@@ -50,50 +48,35 @@
       "examples": "Solar energy, hydrogen and related clean-energy technologies."
     }
   ],
-
   "business_segments": [
     {
       "name": "Oil to Chemicals (O2C)",
-      "what_it_does": "Refines crude oil and produces fuels, petrochemicals, polymers and polyester products.",
-      "financial_year": "FY 2025-26",
-      "revenue_inr_crore": 662401
+      "what_it_does": "Refines crude oil and produces fuels, petrochemicals, polymers and polyester products."
     },
     {
       "name": "Retail",
-      "what_it_does": "Sells grocery, electronics, fashion and lifestyle products through stores and digital platforms.",
-      "financial_year": "FY 2025-26",
-      "revenue_inr_crore": 371085
+      "what_it_does": "Sells grocery, electronics, fashion and lifestyle products through stores and digital platforms."
     },
     {
       "name": "Digital Services",
-      "what_it_does": "Provides mobile, 5G, broadband and other digital services, mainly through Jio.",
-      "financial_year": "FY 2025-26",
-      "revenue_inr_crore": 176164
+      "what_it_does": "Provides mobile, 5G, broadband and other digital services, mainly through Jio."
     },
     {
       "name": "Media and Entertainment",
-      "what_it_does": "Operates television, streaming, sports, film and digital content businesses.",
-      "financial_year": "FY 2025-26",
-      "revenue_inr_crore": 40682
+      "what_it_does": "Operates television, streaming, sports, film and digital content businesses."
     },
     {
       "name": "Oil and Gas",
-      "what_it_does": "Explores for and produces crude oil and natural gas.",
-      "financial_year": "FY 2025-26",
-      "revenue_inr_crore": 23861
+      "what_it_does": "Explores for and produces crude oil and natural gas."
     }
   ],
-
   "geographical_presence": {
     "primary_markets": [
       "India"
     ],
-    "international_markets": [
-      "Reliance serves international markets through its energy, materials and other businesses."
-    ],
-    "export_presence": "Reliance reported exports of ₹2,78,808 crore in FY 2025-26."
+    "international_markets": [],
+    "export_presence": null
   },
-
   "management": [
     {
       "name": "Mukesh D. Ambani",
@@ -124,179 +107,204 @@
       "role": "Non-Executive Director"
     }
   ],
-
-"competitors": [
-  {
-    "segment": "Oil refining and fuels",
-    "companies": [
-      {
-        "name": "Indian Oil Corporation",
-        "symbol": "IOC",
-        "competition": "Refining, fuel production and fuel retailing"
-      },
-      {
-        "name": "Bharat Petroleum Corporation",
-        "symbol": "BPCL",
-        "competition": "Refining and fuel retailing"
-      },
-      {
-        "name": "Hindustan Petroleum Corporation",
-        "symbol": "HINDPETRO",
-        "competition": "Refining and fuel retailing"
-      },
-      {
-        "name": "Nayara Energy",
-        "symbol": null,
-        "competition": "Refining and fuel retailing"
-      }
-    ]
-  },
-  {
-    "segment": "Petrochemicals and materials",
-    "companies": [
-      {
-        "name": "GAIL (India)",
-        "symbol": "GAIL",
-        "competition": "Polymers and petrochemical products"
-      },
-      {
-        "name": "Haldia Petrochemicals",
-        "symbol": null,
-        "competition": "Petrochemicals and polymers"
-      },
-      {
-        "name": "ONGC Petro additions",
-        "symbol": null,
-        "competition": "Petrochemicals and polymers"
-      },
-      {
-        "name": "Indian Oil Corporation",
-        "symbol": "IOC",
-        "competition": "Petrochemicals and related products"
-      }
-    ]
-  },
-  {
-    "segment": "Retail",
-    "companies": [
-      {
-        "name": "Avenue Supermarts (DMart)",
-        "symbol": "DMART",
-        "competition": "Grocery and everyday essentials"
-      },
-      {
-        "name": "Trent Limited",
-        "symbol": "TRENT",
-        "competition": "Fashion and lifestyle retail"
-      },
-      {
-        "name": "Aditya Birla Fashion and Retail",
-        "symbol": "ABFRL",
-        "competition": "Fashion and lifestyle retail"
-      },
-      {
-        "name": "Amazon India",
-        "symbol": null,
-        "competition": "Online retail and e-commerce"
-      },
-      {
-        "name": "Flipkart",
-        "symbol": null,
-        "competition": "Online retail and e-commerce"
-      }
-    ]
-  },
-  {
-    "segment": "Telecom and digital services",
-    "companies": [
-      {
-        "name": "Bharti Airtel",
-        "symbol": "BHARTIARTL",
-        "competition": "Mobile, broadband and digital services"
-      },
-      {
-        "name": "Vodafone Idea",
-        "symbol": "IDEA",
-        "competition": "Mobile and internet services"
-      },
-      {
-        "name": "Bharat Sanchar Nigam",
-        "symbol": null,
-        "competition": "Mobile and broadband services"
-      }
-    ]
-  },
-  {
-    "segment": "Media and entertainment",
-    "companies": [
-      {
-        "name": "Zee Entertainment Enterprises",
-        "symbol": "ZEEL",
-        "competition": "Television, films and streaming"
-      },
-      {
-        "name": "Sony Pictures Networks India",
-        "symbol": null,
-        "competition": "Television, sports and streaming"
-      },
-      {
-        "name": "Netflix",
-        "symbol": null,
-        "competition": "Digital streaming and entertainment"
-      },
-      {
-        "name": "Amazon Prime Video",
-        "symbol": null,
-        "competition": "Digital streaming and entertainment"
-      },
-      {
-        "name": "Sun TV Network",
-        "symbol": "SUNTV",
-        "competition": "Television and regional entertainment"
-      }
-    ]
-  },
-  {
-    "segment": "Oil and gas exploration",
-    "companies": [
-      {
-        "name": "Oil and Natural Gas Corporation",
-        "symbol": "ONGC",
-        "competition": "Oil and natural gas exploration and production"
-      },
-      {
-        "name": "Oil India Limited",
-        "symbol": "OIL",
-        "competition": "Oil and natural gas exploration and production"
-      },
-      {
-        "name": "Vedanta",
-        "symbol": "VEDL",
-        "competition": "Oil and gas exploration and production"
-      }
-    ]
-  }
-],
-
+  "competitors": [
+    {
+      "segment": "Oil refining and fuels",
+      "companies": [
+        {
+          "name": "Indian Oil Corporation",
+          "symbol": "IOC",
+          "competition": "Refining, fuel production and fuel retailing",
+          "relationship": "direct"
+        },
+        {
+          "name": "Bharat Petroleum Corporation",
+          "symbol": "BPCL",
+          "competition": "Refining and fuel retailing",
+          "relationship": "direct"
+        },
+        {
+          "name": "Hindustan Petroleum Corporation",
+          "symbol": "HINDPETRO",
+          "competition": "Refining and fuel retailing",
+          "relationship": "direct"
+        },
+        {
+          "name": "Nayara Energy",
+          "symbol": null,
+          "competition": "Refining and fuel retailing",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "segment": "Petrochemicals and materials",
+      "companies": [
+        {
+          "name": "GAIL (India)",
+          "symbol": "GAIL",
+          "competition": "Polymers and petrochemical products",
+          "relationship": "direct"
+        },
+        {
+          "name": "Haldia Petrochemicals",
+          "symbol": null,
+          "competition": "Petrochemicals and polymers",
+          "relationship": "direct"
+        },
+        {
+          "name": "ONGC Petro additions",
+          "symbol": null,
+          "competition": "Petrochemicals and polymers",
+          "relationship": "direct"
+        },
+        {
+          "name": "Indian Oil Corporation",
+          "symbol": "IOC",
+          "competition": "Petrochemicals and related products",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "segment": "Retail",
+      "companies": [
+        {
+          "name": "Avenue Supermarts (DMart)",
+          "symbol": "DMART",
+          "competition": "Grocery and everyday essentials",
+          "relationship": "direct"
+        },
+        {
+          "name": "Trent Limited",
+          "symbol": "TRENT",
+          "competition": "Fashion and lifestyle retail",
+          "relationship": "direct"
+        },
+        {
+          "name": "Aditya Birla Fashion and Retail",
+          "symbol": "ABFRL",
+          "competition": "Fashion and lifestyle retail",
+          "relationship": "direct"
+        },
+        {
+          "name": "Amazon India",
+          "symbol": null,
+          "competition": "Online retail and e-commerce",
+          "relationship": "indirect"
+        },
+        {
+          "name": "Flipkart",
+          "symbol": null,
+          "competition": "Online retail and e-commerce",
+          "relationship": "indirect"
+        }
+      ]
+    },
+    {
+      "segment": "Telecom and digital services",
+      "companies": [
+        {
+          "name": "Bharti Airtel",
+          "symbol": "BHARTIARTL",
+          "competition": "Mobile, broadband and digital services",
+          "relationship": "direct"
+        },
+        {
+          "name": "Vodafone Idea",
+          "symbol": "IDEA",
+          "competition": "Mobile and internet services",
+          "relationship": "direct"
+        },
+        {
+          "name": "Bharat Sanchar Nigam",
+          "symbol": null,
+          "competition": "Mobile and broadband services",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "segment": "Media and entertainment",
+      "companies": [
+        {
+          "name": "Zee Entertainment Enterprises",
+          "symbol": "ZEEL",
+          "competition": "Television, films and streaming",
+          "relationship": "direct"
+        },
+        {
+          "name": "Sony Pictures Networks India",
+          "symbol": null,
+          "competition": "Television, sports and streaming",
+          "relationship": "direct"
+        },
+        {
+          "name": "Netflix",
+          "symbol": null,
+          "competition": "Digital streaming and entertainment",
+          "relationship": "indirect"
+        },
+        {
+          "name": "Amazon Prime Video",
+          "symbol": null,
+          "competition": "Digital streaming and entertainment",
+          "relationship": "indirect"
+        },
+        {
+          "name": "Sun TV Network",
+          "symbol": "SUNTV",
+          "competition": "Television and regional entertainment",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "segment": "Oil and gas exploration",
+      "companies": [
+        {
+          "name": "Oil and Natural Gas Corporation",
+          "symbol": "ONGC",
+          "competition": "Oil and natural gas exploration and production",
+          "relationship": "direct"
+        },
+        {
+          "name": "Oil India Limited",
+          "symbol": "OIL",
+          "competition": "Oil and natural gas exploration and production",
+          "relationship": "direct"
+        },
+        {
+          "name": "Vedanta",
+          "symbol": "VEDL",
+          "competition": "Oil and gas exploration and production",
+          "relationship": "direct"
+        }
+      ]
+    }
+  ],
   "subsidiaries_and_associates": [
     {
       "name": "Reliance Retail",
-      "business": "Retail"
+      "business": "Retail",
+      "relationship_type": "group_business"
     },
     {
       "name": "Jio Platforms",
-      "business": "Telecom and digital services"
+      "business": "Telecom and digital services",
+      "relationship_type": "group_business"
     },
     {
       "name": "JioStar",
-      "business": "Media and entertainment"
+      "business": "Media and entertainment",
+      "relationship_type": "group_business"
     },
     {
       "name": "Reliance BP Mobility",
-      "business": "Fuel retailing"
+      "business": "Fuel retailing",
+      "relationship_type": "group_business"
     }
   ],
-
   "strengths": [
     "Operates across several industries, reducing dependence on a single business.",
     "Has a large retail network and customer base in India.",
@@ -304,7 +312,6 @@
     "Owns major refining and petrochemical facilities.",
     "Has the financial and operational scale to invest in new businesses such as solar and hydrogen."
   ],
-
   "business_risks": [
     "Oil and chemical earnings can change with global crude prices and product demand.",
     "Retail and telecom businesses face strong competition.",
@@ -312,9 +319,7 @@
     "Changes in government regulations and environmental rules can affect operations.",
     "The shift towards cleaner energy may affect traditional oil and gas businesses."
   ],
-
   "industry_outlook": "Digital services, organised retail and media may benefit from rising data use and consumer spending in India. Oil and petrochemicals remain exposed to global prices and demand. New energy offers long-term opportunities, but requires substantial investment and time to scale.",
-
   "recent_developments": [
     {
       "date": "2026-10-30",
@@ -327,15 +332,15 @@
       "source": "https://www.ril.com/ar2025-26/index.html"
     }
   ],
-
   "metadata": {
-    "last_updated": "2026-12-22",
-    "financial_information_period": "FY 2025-26",
+    "last_updated": "2026-12-23",
     "notes": [
-      "Segment revenue figures are from the FY 2025-26 annual report.",
-      "Competitors are grouped by business segment because Reliance operates across several different industries. The listed companies may compete with only part of Reliance's operations; they are not direct competitors across the entire group.",
-      "Financial and valuation ratios are intentionally excluded because they are maintained separately.",
-      "Company profile information should be reviewed when material business changes occur."
+      "This file contains qualitative company and business research. Financial statements, segment revenue, shareholding, market data and ratios are maintained in the separate company data file.",
+      "Management lists selected key leaders and is not intended to be a complete board directory.",
+      "International markets and export figures are left blank where a clear, separately verified description is not available.",
+      "Competitors are grouped by business segment. Direct and indirect labels describe the nature of competition in that segment, not competition with the entire Reliance group.",
+      "Group-business labels are used cautiously; legal subsidiary and associate relationships should be verified before assigning a formal legal classification.",
+      "Financial and valuation ratios are intentionally excluded from this profile and remain maintained separately."
     ],
     "sources": [
       "https://www.ril.com/about",
