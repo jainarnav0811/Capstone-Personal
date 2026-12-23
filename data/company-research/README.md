@@ -1,47 +1,35 @@
 
 # SmartInvest – Company Research Database
 
-This directory stores structured company research data for SmartInvest.
-
-## Objectives
-
-- Provide detailed company profiles.
-- Store financial statements and key financial ratios.
-- Track shareholding patterns.
-- Store market and trading information.
-- Make structured company data accessible to SmartInvest-AI.
+This directory stores structured company research data used by SmartInvest and SmartInvest-AI.
 
 ## Data organisation
 
-Each company will have an individual JSON file named after its NSE ticker.
+Each company has two separate files:
 
-Examples:
+- `profiles/TICKER.json` — qualitative company research: business overview, products, business segments (descriptive only), geographical presence, selected leadership, competitors, group businesses, strengths, risks and major developments.
+- `TICKER.json` — structured financial and market data: financial statements, segment revenue, ratios, shareholding, market data, technical indicators and events.
 
-- RELIANCE.json
-- TCS.json
-- INFY.json
-- HDFCBANK.json
-- ITC.json
+Example: `profiles/RELIANCE.json` contains the qualitative profile, while `RELIANCE.json` contains financial and market datasets.
 
-## Planned data categories
+## Update frequency
 
-1. Company profile and business overview
-2. Products and services
-3. Industry and competitors
-4. Financial statements
-5. Financial ratios
-6. Shareholding patterns
-7. Market and trading data
-8. Corporate announcements and events
+- Prices and market data: follow the market-data refresh schedule.
+- Financial statements and segment revenue: update after quarterly and annual results.
+- Shareholding: update after each quarterly shareholding filing.
+- Company profiles: review when there is a material change to the business, leadership, products, competitors or strategy.
+- Corporate announcements and events: add as they are released and verified.
 
-## Data quality requirements
+## Data quality rules
 
-- Include the reporting period for financial figures.
-- Include the source of the information.
-- Record the date on which data was last updated.
-- Distinguish between reported figures and calculated ratios.
-- Do not publish unverified financial information.
+- Use official company filings, exchange disclosures and other credible primary sources wherever possible.
+- Record reporting periods and whether figures are standalone or consolidated for financial data.
+- Include source URLs and the date last updated.
+- Do not guess missing values; use `null` or an empty array where appropriate.
+- Distinguish direct, indirect and adjacent competitors.
+- Do not duplicate financial ratios in the qualitative profile. The ratios section in each company data file is maintained separately.
+- Validate JSON before merging changes.
 
 ## Initial coverage
 
-The first development stage will focus on NIFTY 50 companies, with the objective of expanding coverage to NSE-listed companies.
+The first stage focuses on NIFTY 50 companies, with the objective of expanding coverage to other NSE-listed companies.
