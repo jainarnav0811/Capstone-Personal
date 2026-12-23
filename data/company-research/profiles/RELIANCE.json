@@ -1,0 +1,349 @@
+
+{
+  "symbol": "RELIANCE",
+  "company_name": "Reliance Industries Limited",
+  "company_website": "https://www.ril.com",
+  "headquarters": "Mumbai, Maharashtra, India",
+  "incorporation_year": 1973,
+
+  "business_overview": {
+    "description": "Reliance is a diversified Indian company operating in energy, petrochemicals, retail, telecom, digital services, media and entertainment, and new energy.",
+    "business_model": "The company earns revenue by selling fuels and chemicals, running retail businesses, providing telecom and digital services, and operating media and entertainment platforms.",
+    "how_it_makes_money": [
+      "Sells petrol, diesel, aviation fuel and other refined products.",
+      "Manufactures and sells petrochemicals, polymers and polyester products.",
+      "Sells grocery, electronics, fashion and lifestyle products through retail stores and online platforms.",
+      "Earns revenue from Jio mobile, broadband and digital services.",
+      "Earns revenue from television, streaming, sports, films and other media activities.",
+      "Produces and sells oil and natural gas."
+    ],
+    "industry": "Diversified Conglomerate"
+  },
+
+  "products_and_services": [
+    {
+      "category": "Energy and fuels",
+      "examples": "Petrol, diesel, aviation fuel and other refined petroleum products."
+    },
+    {
+      "category": "Petrochemicals",
+      "examples": "Polymers, polyester, elastomers and chemical products used by other industries."
+    },
+    {
+      "category": "Retail",
+      "examples": "Grocery, electronics, fashion, lifestyle and consumer products."
+    },
+    {
+      "category": "Digital services",
+      "examples": "Jio mobile connectivity, 5G, broadband and enterprise digital services."
+    },
+    {
+      "category": "Media and entertainment",
+      "examples": "Television, streaming, sports, films, news and digital content."
+    },
+    {
+      "category": "Oil and gas",
+      "examples": "Exploration and production of crude oil and natural gas."
+    },
+    {
+      "category": "New energy",
+      "examples": "Solar energy, hydrogen and related clean-energy technologies."
+    }
+  ],
+
+  "business_segments": [
+    {
+      "name": "Oil to Chemicals (O2C)",
+      "what_it_does": "Refines crude oil and produces fuels, petrochemicals, polymers and polyester products.",
+      "financial_year": "FY 2025-26",
+      "revenue_inr_crore": 662401
+    },
+    {
+      "name": "Retail",
+      "what_it_does": "Sells grocery, electronics, fashion and lifestyle products through stores and digital platforms.",
+      "financial_year": "FY 2025-26",
+      "revenue_inr_crore": 371085
+    },
+    {
+      "name": "Digital Services",
+      "what_it_does": "Provides mobile, 5G, broadband and other digital services, mainly through Jio.",
+      "financial_year": "FY 2025-26",
+      "revenue_inr_crore": 176164
+    },
+    {
+      "name": "Media and Entertainment",
+      "what_it_does": "Operates television, streaming, sports, film and digital content businesses.",
+      "financial_year": "FY 2025-26",
+      "revenue_inr_crore": 40682
+    },
+    {
+      "name": "Oil and Gas",
+      "what_it_does": "Explores for and produces crude oil and natural gas.",
+      "financial_year": "FY 2025-26",
+      "revenue_inr_crore": 23861
+    }
+  ],
+
+  "geographical_presence": {
+    "primary_markets": [
+      "India"
+    ],
+    "international_markets": [
+      "Reliance serves international markets through its energy, materials and other businesses."
+    ],
+    "export_presence": "Reliance reported exports of ₹2,78,808 crore in FY 2025-26."
+  },
+
+  "management": [
+    {
+      "name": "Mukesh D. Ambani",
+      "role": "Chairman and Managing Director"
+    },
+    {
+      "name": "Nikhil R. Meswani",
+      "role": "Executive Director"
+    },
+    {
+      "name": "Hital R. Meswani",
+      "role": "Executive Director"
+    },
+    {
+      "name": "P. M. S. Prasad",
+      "role": "Executive Director"
+    },
+    {
+      "name": "Anant M. Ambani",
+      "role": "Executive Director"
+    },
+    {
+      "name": "Isha M. Ambani",
+      "role": "Non-Executive Director"
+    },
+    {
+      "name": "Akash M. Ambani",
+      "role": "Non-Executive Director"
+    }
+  ],
+
+"competitors": [
+  {
+    "segment": "Oil refining and fuels",
+    "companies": [
+      {
+        "name": "Indian Oil Corporation",
+        "symbol": "IOC",
+        "competition": "Refining, fuel production and fuel retailing"
+      },
+      {
+        "name": "Bharat Petroleum Corporation",
+        "symbol": "BPCL",
+        "competition": "Refining and fuel retailing"
+      },
+      {
+        "name": "Hindustan Petroleum Corporation",
+        "symbol": "HINDPETRO",
+        "competition": "Refining and fuel retailing"
+      },
+      {
+        "name": "Nayara Energy",
+        "symbol": null,
+        "competition": "Refining and fuel retailing"
+      }
+    ]
+  },
+  {
+    "segment": "Petrochemicals and materials",
+    "companies": [
+      {
+        "name": "GAIL (India)",
+        "symbol": "GAIL",
+        "competition": "Polymers and petrochemical products"
+      },
+      {
+        "name": "Haldia Petrochemicals",
+        "symbol": null,
+        "competition": "Petrochemicals and polymers"
+      },
+      {
+        "name": "ONGC Petro additions",
+        "symbol": null,
+        "competition": "Petrochemicals and polymers"
+      },
+      {
+        "name": "Indian Oil Corporation",
+        "symbol": "IOC",
+        "competition": "Petrochemicals and related products"
+      }
+    ]
+  },
+  {
+    "segment": "Retail",
+    "companies": [
+      {
+        "name": "Avenue Supermarts (DMart)",
+        "symbol": "DMART",
+        "competition": "Grocery and everyday essentials"
+      },
+      {
+        "name": "Trent Limited",
+        "symbol": "TRENT",
+        "competition": "Fashion and lifestyle retail"
+      },
+      {
+        "name": "Aditya Birla Fashion and Retail",
+        "symbol": "ABFRL",
+        "competition": "Fashion and lifestyle retail"
+      },
+      {
+        "name": "Amazon India",
+        "symbol": null,
+        "competition": "Online retail and e-commerce"
+      },
+      {
+        "name": "Flipkart",
+        "symbol": null,
+        "competition": "Online retail and e-commerce"
+      }
+    ]
+  },
+  {
+    "segment": "Telecom and digital services",
+    "companies": [
+      {
+        "name": "Bharti Airtel",
+        "symbol": "BHARTIARTL",
+        "competition": "Mobile, broadband and digital services"
+      },
+      {
+        "name": "Vodafone Idea",
+        "symbol": "IDEA",
+        "competition": "Mobile and internet services"
+      },
+      {
+        "name": "Bharat Sanchar Nigam",
+        "symbol": null,
+        "competition": "Mobile and broadband services"
+      }
+    ]
+  },
+  {
+    "segment": "Media and entertainment",
+    "companies": [
+      {
+        "name": "Zee Entertainment Enterprises",
+        "symbol": "ZEEL",
+        "competition": "Television, films and streaming"
+      },
+      {
+        "name": "Sony Pictures Networks India",
+        "symbol": null,
+        "competition": "Television, sports and streaming"
+      },
+      {
+        "name": "Netflix",
+        "symbol": null,
+        "competition": "Digital streaming and entertainment"
+      },
+      {
+        "name": "Amazon Prime Video",
+        "symbol": null,
+        "competition": "Digital streaming and entertainment"
+      },
+      {
+        "name": "Sun TV Network",
+        "symbol": "SUNTV",
+        "competition": "Television and regional entertainment"
+      }
+    ]
+  },
+  {
+    "segment": "Oil and gas exploration",
+    "companies": [
+      {
+        "name": "Oil and Natural Gas Corporation",
+        "symbol": "ONGC",
+        "competition": "Oil and natural gas exploration and production"
+      },
+      {
+        "name": "Oil India Limited",
+        "symbol": "OIL",
+        "competition": "Oil and natural gas exploration and production"
+      },
+      {
+        "name": "Vedanta",
+        "symbol": "VEDL",
+        "competition": "Oil and gas exploration and production"
+      }
+    ]
+  }
+],
+
+  "subsidiaries_and_associates": [
+    {
+      "name": "Reliance Retail",
+      "business": "Retail"
+    },
+    {
+      "name": "Jio Platforms",
+      "business": "Telecom and digital services"
+    },
+    {
+      "name": "JioStar",
+      "business": "Media and entertainment"
+    },
+    {
+      "name": "Reliance BP Mobility",
+      "business": "Fuel retailing"
+    }
+  ],
+
+  "strengths": [
+    "Operates across several industries, reducing dependence on a single business.",
+    "Has a large retail network and customer base in India.",
+    "Jio has a nationwide telecom network and a large subscriber base.",
+    "Owns major refining and petrochemical facilities.",
+    "Has the financial and operational scale to invest in new businesses such as solar and hydrogen."
+  ],
+
+  "business_risks": [
+    "Oil and chemical earnings can change with global crude prices and product demand.",
+    "Retail and telecom businesses face strong competition.",
+    "Large expansion projects require significant investment and may take time to become profitable.",
+    "Changes in government regulations and environmental rules can affect operations.",
+    "The shift towards cleaner energy may affect traditional oil and gas businesses."
+  ],
+
+  "industry_outlook": "Digital services, organised retail and media may benefit from rising data use and consumer spending in India. Oil and petrochemicals remain exposed to global prices and demand. New energy offers long-term opportunities, but requires substantial investment and time to scale.",
+
+  "recent_developments": [
+    {
+      "date": "2026-10-30",
+      "update": "Reported its results for the quarter ended September 2026. Consolidated revenue was ₹3,62,268 crore, up 27.8% from the same quarter in the previous year.",
+      "source": "https://www.ril.com/sites/default/files/2026-10/30102026_Media%20Release_RIL_Q2_FY2026-27_Financial_and_Operational_Performance.pdf"
+    },
+    {
+      "date": "2026-04-24",
+      "update": "Published its FY 2025-26 annual report, providing details of its business segments, operations and financial performance.",
+      "source": "https://www.ril.com/ar2025-26/index.html"
+    }
+  ],
+
+  "metadata": {
+    "last_updated": "2026-12-22",
+    "financial_information_period": "FY 2025-26",
+    "notes": [
+      "Segment revenue figures are from the FY 2025-26 annual report.",
+      "Competitors are grouped by business segment because Reliance operates across several different industries. The listed companies may compete with only part of Reliance's operations; they are not direct competitors across the entire group.",
+      "Financial and valuation ratios are intentionally excluded because they are maintained separately.",
+      "Company profile information should be reviewed when material business changes occur."
+    ],
+    "sources": [
+      "https://www.ril.com/about",
+      "https://www.ril.com/ar2025-26/index.html",
+      "https://www.ril.com/ar2025-26/mda.html",
+      "https://www.ril.com/ar2025-26/financial-performance-and-review.html",
+      "https://www.ril.com/investors/financial-reporting",
+      "https://www.ril.com/sites/default/files/2026-10/30102026_Media%20Release_RIL_Q2_FY2026-27_Financial_and_Operational_Performance.pdf"
+    ]
+  }
+}

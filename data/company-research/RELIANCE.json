@@ -1,0 +1,194 @@
+
+{
+  "company": {
+    "symbol": "RELIANCE",
+    "isin": null,
+    "name": "Reliance Industries Limited",
+    "sector": "Diversified",
+    "industry": "Diversified Conglomerate",
+    "description": "Reliance Industries Limited operates across energy and materials, retail, digital services, media and entertainment, and new energy businesses.",
+    "website": "https://www.ril.com",
+    "headquarters": "Maker Chambers IV, 222 Nariman Point, Mumbai 400021, India",
+    "listing_date": null
+  },
+  "business": {
+    "business_model": "A diversified business model with operations spanning oil-to-chemicals, oil and gas, retail, digital services, media and entertainment, and new energy.",
+    "products_and_services": [
+      "Petroleum refining and transportation fuels",
+      "Petrochemicals, polymers, elastomers and polyesters",
+      "Oil and gas exploration and production",
+      "Retail across grocery, fashion, lifestyle and consumer electronics",
+      "Telecom, connectivity and digital services",
+      "Media, entertainment and digital content",
+      "New energy technologies and infrastructure"
+    ],
+    "revenue_segments": [
+      {
+        "segment": "Retail",
+        "revenue_fy26_inr_crore": 371085
+      },
+      {
+        "segment": "Digital Services",
+        "revenue_fy26_inr_crore": 176164
+      },
+      {
+        "segment": "Media and Entertainment",
+        "revenue_fy26_inr_crore": 40682
+      },
+      {
+        "segment": "Oil to Chemicals",
+        "revenue_fy26_inr_crore": 662401
+      },
+      {
+        "segment": "Oil and Gas",
+        "revenue_fy26_inr_crore": 23861
+      }
+    ],
+    "geographical_presence": [],
+    "subsidiaries": [],
+    "competitors": []
+  },
+  "financials": {
+    "annual": [
+      {
+        "period": "FY2025-26",
+        "basis": "Consolidated",
+        "currency": "INR",
+        "unit": "crore",
+        "gross_revenue": 1175919,
+        "revenue_from_operations": 1075675,
+        "ebitda": 207911,
+        "profit_before_tax": 123162,
+        "profit_after_tax_including_associates": 95754,
+        "ebitda_margin_percent": 17.7,
+        "outstanding_debt": 374421,
+        "cash_and_cash_equivalents": 249704,
+        "net_debt": 124717
+      }
+    ],
+    "quarterly": [
+      {
+        "period": "Q2 FY2026-27",
+        "period_end": "2026-09-30",
+        "basis": "Consolidated",
+        "currency": "INR",
+        "unit": "crore",
+        "gross_revenue": 362268,
+        "revenue_from_operations": 332861,
+        "ebitda": 62409,
+        "ebitda_margin_percent": 17.2,
+        "profit_before_tax": 38613,
+        "profit_after_tax": 29550,
+        "revenue_growth_yoy_percent": 27.8,
+        "ebitda_growth_yoy_percent": 23.9,
+        "pat_growth_yoy_percent": 33.8
+      }
+    ],
+    "balance_sheet": [
+      {
+        "period": "Q2 FY2026-27",
+        "period_end": "2026-09-30",
+        "basis": "Consolidated",
+        "currency": "INR",
+        "unit": "crore",
+        "outstanding_debt": 384952,
+        "cash_and_cash_equivalents": 267812,
+        "net_debt": 117140
+      }
+    ],
+    "cash_flow": []
+  },
+  "ratios": {
+    "valuation": {
+      "pe": null,
+      "pb": null,
+      "ps": null,
+      "ev_ebitda": null,
+      "peg": null
+    },
+    "profitability": {
+      "roe": null,
+      "roce": null,
+      "roa": null,
+      "gross_margin": null,
+      "operating_margin": null,
+      "net_profit_margin": null
+    },
+    "liquidity": {
+      "current_ratio": null,
+      "quick_ratio": null
+    },
+    "leverage": {
+      "debt_equity": null,
+      "interest_coverage": null,
+      "net_debt_to_ebitda": 0.47
+    },
+    "growth": {
+      "revenue_growth": 27.8,
+      "profit_growth": 33.8,
+      "eps_growth": null
+    }
+  },
+  "shareholding": {
+    "promoters": [
+      {
+        "period_end": "2026-09-30",
+        "percentage": 50.44
+      }
+    ],
+    "foreign_institutions": [],
+    "domestic_institutions": [],
+    "mutual_funds": [],
+    "public": [
+      {
+        "period_end": "2026-09-30",
+        "percentage": 49.56
+      }
+    ],
+    "promoter_pledging": []
+  },
+  "market_data": {
+    "current_price": null,
+    "market_cap": null,
+    "52_week_high": null,
+    "52_week_low": null,
+    "volume": null,
+    "average_volume": null,
+    "beta": null,
+    "dividend_yield": null
+  },
+  "technical_indicators": {
+    "rsi_14": null,
+    "macd": null,
+    "sma_20": null,
+    "sma_50": null,
+    "sma_200": null,
+    "ema_9": null,
+    "ema_21": null,
+    "bollinger_bands": null,
+    "atr_14": null
+  },
+  "events": [],
+  "metadata": {
+    "last_updated": "2026-12-22",
+    "sources": [
+      {
+        "name": "Reliance Industries Integrated Annual Report 2025-26",
+        "url": "https://www.ril.com/ar2025-26/RIL_IAR%202026.pdf",
+        "data_period": "FY2025-26"
+      },
+      {
+        "name": "Reliance Industries Q2 FY2026-27 Results Release",
+        "url": "https://www.ril.com/sites/default/files/2026-10/30102026_Media%20Release_RIL_Q2_FY2026-27_Financial_and_Operational_Performance.pdf",
+        "data_period": "Quarter ended 2026-09-30"
+      },
+      {
+        "name": "NSE Shareholding Pattern",
+        "url": "https://www.nseindia.in/companies-listing/corporate-filings-shareholding-pattern?symbol=RELIANCE",
+        "data_period": "2026-09-30"
+      }
+    ],
+    "currency": "INR",
+    "data_quality": "Partially populated pilot record. Financial figures are consolidated. Missing values are intentionally null or empty and must not be interpreted as zero. Revenue segment figures are reported segment figures and should not be summed as consolidated revenue. The net debt to EBITDA ratio is the annualized figure reported by the company for Q2 FY2026-27."
+  }
+}

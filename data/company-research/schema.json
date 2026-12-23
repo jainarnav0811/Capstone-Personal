@@ -1,0 +1,144 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SmartInvest Company Profile",
+  "description": "Standard structure for company research profiles. Financial ratios are maintained separately.",
+  "type": "object",
+  "required": [
+    "symbol",
+    "company_name",
+    "business_overview",
+    "products_and_services",
+    "business_segments",
+    "geographical_presence",
+    "management",
+    "competitors",
+    "subsidiaries_and_associates",
+    "strengths",
+    "business_risks",
+    "industry_outlook",
+    "recent_developments",
+    "metadata"
+  ],
+  "properties": {
+    "symbol": { "type": "string" },
+    "company_name": { "type": "string" },
+    "company_website": { "type": ["string", "null"] },
+    "headquarters": { "type": ["string", "null"] },
+    "incorporation_year": { "type": ["integer", "null"] },
+    "business_overview": {
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "business_model": { "type": "string" },
+        "how_it_makes_money": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "industry": { "type": "string" }
+      },
+      "required": ["description", "business_model", "how_it_makes_money", "industry"]
+    },
+    "products_and_services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["category", "examples"],
+        "properties": {
+          "category": { "type": "string" },
+          "examples": { "type": "string" }
+        }
+      }
+    },
+    "business_segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "what_it_does"],
+        "properties": {
+          "name": { "type": "string" },
+          "what_it_does": { "type": "string" },
+          "financial_year": { "type": ["string", "null"] },
+          "revenue_inr_crore": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "geographical_presence": {
+      "type": "object",
+      "properties": {
+        "primary_markets": { "type": "array", "items": { "type": "string" } },
+        "international_markets": { "type": "array", "items": { "type": "string" } },
+        "export_presence": { "type": ["string", "null"] }
+      }
+    },
+    "management": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "role"],
+        "properties": {
+          "name": { "type": "string" },
+          "role": { "type": "string" }
+        }
+      }
+    },
+    "competitors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["segment", "companies"],
+        "properties": {
+          "segment": { "type": "string" },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "competition"],
+              "properties": {
+                "name": { "type": "string" },
+                "symbol": { "type": ["string", "null"] },
+                "competition": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "subsidiaries_and_associates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "business"],
+        "properties": {
+          "name": { "type": "string" },
+          "business": { "type": "string" }
+        }
+      }
+    },
+    "strengths": { "type": "array", "items": { "type": "string" } },
+    "business_risks": { "type": "array", "items": { "type": "string" } },
+    "industry_outlook": { "type": "string" },
+    "recent_developments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "update", "source"],
+        "properties": {
+          "date": { "type": "string" },
+          "update": { "type": "string" },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["last_updated", "sources"],
+      "properties": {
+        "last_updated": { "type": "string" },
+        "financial_information_period": { "type": ["string", "null"] },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
