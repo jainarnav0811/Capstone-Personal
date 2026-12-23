@@ -4,6 +4,8 @@
 
 ## Frozen holdout
 
+The [per-stock and per-year comparison](FORECAST_HOLDOUT.md) checks the selected model against always predicting up on identical observations. The scorecard shows filtered accuracy only with at least 100 resolved signals and at least 5% coverage. It keeps counts and coverage visible for smaller samples. The research tables below retain raw results for audit.
+
 Forecast dates run from 18 April 2024 through 8 December 2026. The last outcome matured on 22 December 2026. These are pooled stock-days, so 50 eligible stocks on a date contribute 50 observations. The event is strictly higher close ten exchange sessions later. An unchanged close is a negative label. Probabilities above 0.5 predict up.
 
 | Predictor | Hits | Accuracy | ≥60% hits / calls | Coverage | Brier | Log loss | ROC-AUC |

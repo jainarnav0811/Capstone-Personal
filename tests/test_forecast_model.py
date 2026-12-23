@@ -72,6 +72,16 @@ class ForecastTests(unittest.TestCase):
           const resolved=record(s,254,model);
           assert.equal(resolved.rate,model.holdout[model.selected].accuracy);
           assert(label(resolved).includes("coverage"));
+          for(const source of [{model,through:model.matured},{sym:s}]){
+            const describe=(n,signals,hits)=>label({...source,n,signals,hits});
+            const tiny=describe(31133,3,2);
+            assert(!tiny.includes("66.67%"));
+            assert(tiny.includes("3 signals") && tiny.includes("too few"));
+            assert(describe(100,99,66).includes("too few"));
+            assert(describe(2001,100,60).includes("too few"));
+            assert(describe(2000,100,60).includes("60.00% hit"));
+            assert(describe(300,0,0).includes("no signals"));
+          }
           delete window.SI_META.forecast;
           assert.equal(outlook(s,254),rule);
         """], check=True)
