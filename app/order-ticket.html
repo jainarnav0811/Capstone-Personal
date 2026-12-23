@@ -603,6 +603,7 @@ function checkMarketClock() {
 
 let pendingClose;
 function refreshClose() {
+  if (parameters.get("account")==="1") return; // Embedded orders use the shared session until it changes.
   if (document.hidden || pendingClose) return;
   pendingClose = fetch("../latest-close.json",{cache:"no-cache",signal:AbortSignal.timeout(8000)})
     .then(response=>{
@@ -851,7 +852,8 @@ function render(animate=false) {
   $("price-change").className=change>=0?"positive":"negative";
   $("price-change").textContent=scheduledDesk && state.closed ? "Simulation paused" :
     change?positiveMoney(change)+" since simulation start":anchored?"Starting at recorded close":"Opening sample quote";
-  if (scheduledDesk) $("quote-source").textContent=(state.closed?"Last confirmed NSE close · ":"Simulated market · NSE close ") + referenceDate;
+  if (anchored) $("quote-source").textContent=(historicalDesk?"Replay close":"NSE close")+" · "+referenceDate+" · "+currency(referenceClose);
+  if (anchored && !(scheduledDesk && state.closed)) $("price-change").textContent="Simulated quote · "+$("price-change").textContent;
   $("bid").textContent=bid()==null?"—":currency(bid());$("ask").textContent=ask()==null?"—":currency(ask());
   $("available-cash").textContent=currency(state.cash-reservedCash());
   $("session-label").textContent=scheduledDesk && state.closed ? "Market closed" :
