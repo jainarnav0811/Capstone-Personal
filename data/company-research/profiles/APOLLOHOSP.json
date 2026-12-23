@@ -1,0 +1,61 @@
+{
+  "symbol": "APOLLOHOSP",
+  "isin": "INE437A01024",
+  "company_name": "Apollo Hospitals Enterprise Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Provides medical care through private hospitals.",
+    "business_model": "Provides medical care through private hospitals.",
+    "how_it_makes_money": [],
+    "industry": "Healthcare"
+  },
+  "products_and_services": [
+    {
+      "category": "Hospital care",
+      "examples": "Inpatient treatment and specialist consultations"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Hospital care",
+      "what_it_does": "Inpatient treatment and specialist consultations"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Hospital care",
+      "companies": [
+        {
+          "symbol": "MAXHEALTH",
+          "name": "Max Healthcare Institute Ltd.",
+          "relationship": "direct",
+          "competition": "Hospital care"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Combines specialist services within a hospital network."
+  ],
+  "business_risks": [
+    "A shortage of specialists can limit bed utilisation."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.screener.in/company/APOLLOHOSP/consolidated/",
+      "https://www.maxhealthcare.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

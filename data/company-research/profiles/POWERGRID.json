@@ -1,0 +1,48 @@
+{
+  "symbol": "POWERGRID",
+  "isin": "INE752E01010",
+  "company_name": "Power Grid Corporation of India Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Transmits electricity between regions using high-voltage infrastructure.",
+    "business_model": "Transmits electricity between regions using high-voltage infrastructure.",
+    "how_it_makes_money": [],
+    "industry": "Power"
+  },
+  "products_and_services": [
+    {
+      "category": "Transmission",
+      "examples": "Power lines and substations"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Transmission",
+      "what_it_does": "Power lines and substations"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Interconnected infrastructure enables long-distance power transfers."
+  ],
+  "business_risks": [
+    "Land and right-of-way delays can postpone commissioning."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/Power_Grid_Corporation_of_India"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "symbol": "BSE",
+  "isin": "INE118H01025",
+  "company_name": "BSE Ltd.",
+  "company_website": null,
+  "headquarters": "Mumbai, India",
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Operates an exchange where investors trade securities.",
+    "business_model": "Operates an exchange where investors trade securities.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Exchange services",
+      "examples": "Equities, derivatives and debt instruments"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Exchange services",
+      "what_it_does": "Equities, derivatives and debt instruments"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Multiple asset classes attract different participants."
+  ],
+  "business_risks": [
+    "Changes in derivatives rules can affect transaction fees."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.screener.in/company/BSE/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "symbol": "ASIANPAINT",
+  "isin": "INE021A01026",
+  "company_name": "Asian Paints Ltd.",
+  "company_website": "https://www.asianpaints.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Sells decorative finishes and offers home improvement services.",
+    "business_model": "Sells decorative finishes and offers home improvement services.",
+    "how_it_makes_money": [],
+    "industry": "Consumer Durables"
+  },
+  "products_and_services": [
+    {
+      "category": "Paints",
+      "examples": "Interior and exterior finishes"
+    },
+    {
+      "category": "Waterproofing",
+      "examples": "Home waterproofing solutions"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Paints",
+      "what_it_does": "Interior and exterior finishes"
+    },
+    {
+      "name": "Waterproofing",
+      "what_it_does": "Home waterproofing solutions"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can serve several stages of home renovation."
+  ],
+  "business_risks": [
+    "A slowdown in home renovation can reduce repainting demand."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.asianpaints.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

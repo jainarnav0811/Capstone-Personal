@@ -1,0 +1,61 @@
+{
+  "symbol": "SBIN",
+  "isin": "INE062A01020",
+  "company_name": "State Bank of India",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Provides deposit, lending and payment services through State Bank of India.",
+    "business_model": "Provides deposit, lending and payment services through State Bank of India.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Banking",
+      "examples": "Retail credit, business loans and savings accounts"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Banking",
+      "what_it_does": "Retail credit, business loans and savings accounts"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Banking",
+      "companies": [
+        {
+          "symbol": "HDFCBANK",
+          "name": "HDFC Bank Ltd.",
+          "relationship": "direct",
+          "competition": "Banking"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "A branch network can reach customers outside large cities."
+  ],
+  "business_risks": [
+    "Repayment pressure across borrower groups can raise credit losses."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/State_Bank_of_India",
+      "https://www.screener.in/company/HDFCBANK/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

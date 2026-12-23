@@ -1,0 +1,61 @@
+{
+  "symbol": "TECHM",
+  "isin": "INE669C01036",
+  "company_name": "Tech Mahindra Ltd.",
+  "company_website": "https://www.techmahindra.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Provides software engineering and digital transformation services.",
+    "business_model": "Provides software engineering and digital transformation services.",
+    "how_it_makes_money": [],
+    "industry": "Information Technology"
+  },
+  "products_and_services": [
+    {
+      "category": "Technology services",
+      "examples": "IT consulting, networks and application services"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Technology services",
+      "what_it_does": "IT consulting, networks and application services"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Technology services",
+      "companies": [
+        {
+          "symbol": "HCLTECH",
+          "name": "HCL Technologies Ltd.",
+          "relationship": "direct",
+          "competition": "Technology services"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can combine network expertise with enterprise software delivery."
+  ],
+  "business_risks": [
+    "Telecom spending cycles can delay new contracts."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.techmahindra.com/",
+      "https://www.hcltech.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

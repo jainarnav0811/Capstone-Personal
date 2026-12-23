@@ -1,0 +1,35 @@
+{
+  "symbol": "LT",
+  "filings": [
+    {
+      "time": "2026-12-23T15:59:37",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/CLOSURE_TRADING_WINDOW_2203_WebXMLFile_20261223_155937106.xml",
+      "text": "LARSEN & TOUBRO LIMITED has informed the Exchange about Closure of Trading Window |SUBJECT: Trading Window-XBRL"
+    },
+    {
+      "time": "2026-12-23T15:50:28",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/PAM_23122026154915_FixedClosedPeriodDec26.pdf",
+      "text": "Larsen & Toubro Limited has informed the Exchange regarding the Trading Window closure pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015 |SUBJECT: Trading Window"
+    },
+    {
+      "time": "2026-12-23T15:46:50",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/PAM_23122026154601_NewspaperAdvt231226.pdf",
+      "text": "Larsen & Toubro Limited has informed the Exchange about Copy of Newspaper Publication |SUBJECT: Copy of Newspaper Publication"
+    },
+    {
+      "time": "2026-12-23T11:09:01",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/REG30_Restructuring_2203_WebXMLFile_20261223_110900413.xml",
+      "text": "Larsen & Toubro Limited has informed the Exchange regarding Acquisition (including agreement to acquire) |SUBJECT: Acquisition (including agreement to acquire)-XBRL"
+    },
+    {
+      "time": "2026-12-23T11:04:00",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/REG30_Restructuring_2203_WebXMLFile_20261223_110359205.xml",
+      "text": "Larsen & Toubro Limited has informed the Exchange regarding Acquisition (including agreement to acquire) |SUBJECT: Acquisition (including agreement to acquire)-XBRL"
+    }
+  ]
+}

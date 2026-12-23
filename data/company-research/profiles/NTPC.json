@@ -1,0 +1,48 @@
+{
+  "symbol": "NTPC",
+  "isin": "INE733E01010",
+  "company_name": "NTPC Ltd.",
+  "company_website": "https://ntpc.co.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Generates electricity and sells power to utilities.",
+    "business_model": "Generates electricity and sells power to utilities.",
+    "how_it_makes_money": [],
+    "industry": "Power"
+  },
+  "products_and_services": [
+    {
+      "category": "Generation",
+      "examples": "Thermal and renewable electricity"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Generation",
+      "what_it_does": "Thermal and renewable electricity"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Different generation technologies can serve varying power demand."
+  ],
+  "business_risks": [
+    "Fuel supply disruptions can constrain thermal generation."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://ntpc.co.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

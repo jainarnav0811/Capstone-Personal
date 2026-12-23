@@ -1,0 +1,69 @@
+{
+  "symbol": "M&M",
+  "isin": "INE101A01026",
+  "company_name": "Mahindra & Mahindra Ltd.",
+  "company_website": "https://www.mahindra.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Manufactures vehicles and farm machinery for consumers and businesses.",
+    "business_model": "Manufactures vehicles and farm machinery for consumers and businesses.",
+    "how_it_makes_money": [],
+    "industry": "Automobile and Auto Components"
+  },
+  "products_and_services": [
+    {
+      "category": "Vehicles",
+      "examples": "SUVs and commercial vehicles"
+    },
+    {
+      "category": "Farm equipment",
+      "examples": "Tractors"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Vehicles",
+      "what_it_does": "SUVs and commercial vehicles"
+    },
+    {
+      "name": "Farm equipment",
+      "what_it_does": "Tractors"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Vehicles",
+      "companies": [
+        {
+          "symbol": "TMPV",
+          "name": "Tata Motors Passenger Vehicles Ltd.",
+          "relationship": "direct",
+          "competition": "Vehicles"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Serves both rural equipment buyers and urban vehicle buyers."
+  ],
+  "business_risks": [
+    "Weak farm incomes can delay tractor replacements."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.mahindra.com/",
+      "https://en.wikipedia.org/wiki/Tata_Motors_Passenger_Vehicles"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

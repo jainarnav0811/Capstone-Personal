@@ -1,0 +1,23 @@
+{
+  "symbol": "NESTLEIND",
+  "filings": [
+    {
+      "time": "2026-12-23T18:24:33",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/CLOSURE_TRADING_WINDOW_3034_WebXMLFile_20261223_182432514.xml",
+      "text": "NESTLE INDIA LIMITED has informed the Exchange about Closure of Trading Window |SUBJECT: Trading Window-XBRL"
+    },
+    {
+      "time": "2026-12-23T18:23:55",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/PRIOR_INTIMATION_3034_WebXMLFile_20261223_182354409.xml",
+      "text": "NESTLE INDIA LIMITED has informed the Exchange about Board Meeting to be held on 29-Jan-2027 to inter-alia consider and approve the Unaudited Financial results of the Company for the Quarterly ended December 2026 . |SUBJECT: Board Meeting Intimation"
+    },
+    {
+      "time": "2026-12-23T18:21:57",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/NESTLEIND1_23122026182115_TWCSEintimationsigned.pdf",
+      "text": "Nestle India Limited has informed the Exchange regarding the Trading Window closure pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015 |SUBJECT: Trading Window"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "symbol": "HINDUNILVR",
+  "isin": "INE030A01027",
+  "company_name": "Hindustan Unilever Ltd.",
+  "company_website": "https://www.hul.co.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Sells consumer goods for everyday household and personal use.",
+    "business_model": "Sells consumer goods for everyday household and personal use.",
+    "how_it_makes_money": [],
+    "industry": "Fast Moving Consumer Goods"
+  },
+  "products_and_services": [
+    {
+      "category": "Home care",
+      "examples": "Cleaning products"
+    },
+    {
+      "category": "Personal care",
+      "examples": "Skin and hair care"
+    },
+    {
+      "category": "Foods",
+      "examples": "Packaged food"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Home care",
+      "what_it_does": "Cleaning products"
+    },
+    {
+      "name": "Personal care",
+      "what_it_does": "Skin and hair care"
+    },
+    {
+      "name": "Foods",
+      "what_it_does": "Packaged food"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Frequent purchases allow repeat sales across categories."
+  ],
+  "business_risks": [
+    "Higher packaging and ingredient costs can pressure margins."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.hul.co.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

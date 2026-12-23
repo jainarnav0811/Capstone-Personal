@@ -1,0 +1,61 @@
+{
+  "symbol": "MARUTI",
+  "isin": "INE585B01010",
+  "company_name": "Maruti Suzuki India Ltd.",
+  "company_website": "https://www.marutisuzuki.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Manufactures and sells passenger vehicles through dealer channels.",
+    "business_model": "Manufactures and sells passenger vehicles through dealer channels.",
+    "how_it_makes_money": [],
+    "industry": "Automobile and Auto Components"
+  },
+  "products_and_services": [
+    {
+      "category": "Passenger vehicles",
+      "examples": "Cars sold through Arena and NEXA"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Passenger vehicles",
+      "what_it_does": "Cars sold through Arena and NEXA"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Passenger vehicles",
+      "companies": [
+        {
+          "symbol": "TMPV",
+          "name": "Tata Motors Passenger Vehicles Ltd.",
+          "relationship": "direct",
+          "competition": "Passenger vehicles"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Two retail channels can target different buyer preferences."
+  ],
+  "business_risks": [
+    "Changes in buyer preference across vehicle categories can affect factory utilisation."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.marutisuzuki.com/",
+      "https://en.wikipedia.org/wiki/Tata_Motors_Passenger_Vehicles"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

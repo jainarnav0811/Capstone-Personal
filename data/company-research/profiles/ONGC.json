@@ -1,0 +1,48 @@
+{
+  "symbol": "ONGC",
+  "isin": "INE213A01029",
+  "company_name": "Oil & Natural Gas Corporation Ltd.",
+  "company_website": "https://ongcindia.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Explores for and produces crude oil and natural gas.",
+    "business_model": "Explores for and produces crude oil and natural gas.",
+    "how_it_makes_money": [],
+    "industry": "Oil Gas & Consumable Fuels"
+  },
+  "products_and_services": [
+    {
+      "category": "Upstream energy",
+      "examples": "Crude oil and natural gas production"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Upstream energy",
+      "what_it_does": "Crude oil and natural gas production"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Produces both liquid fuels feedstock and gas."
+  ],
+  "business_risks": [
+    "Exploration spending may fail to produce commercially viable reserves."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://ongcindia.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

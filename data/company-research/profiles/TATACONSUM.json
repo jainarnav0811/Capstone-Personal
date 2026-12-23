@@ -1,0 +1,69 @@
+{
+  "symbol": "TATACONSUM",
+  "isin": "INE192A01025",
+  "company_name": "Tata Consumer Products Ltd.",
+  "company_website": "https://www.tataconsumer.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Markets branded beverages and packaged foods.",
+    "business_model": "Markets branded beverages and packaged foods.",
+    "how_it_makes_money": [],
+    "industry": "Fast Moving Consumer Goods"
+  },
+  "products_and_services": [
+    {
+      "category": "Beverages",
+      "examples": "Tea and coffee"
+    },
+    {
+      "category": "Foods",
+      "examples": "Salt and pantry staples"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Beverages",
+      "what_it_does": "Tea and coffee"
+    },
+    {
+      "name": "Foods",
+      "what_it_does": "Salt and pantry staples"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Beverages",
+      "companies": [
+        {
+          "symbol": "NESTLEIND",
+          "name": "Nestle India Ltd.",
+          "relationship": "direct",
+          "competition": "Beverages"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can distribute several daily-use products through common channels."
+  ],
+  "business_risks": [
+    "Weather can affect tea and coffee supplies."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.tataconsumer.com/",
+      "https://www.nestle.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "symbol": "INFY",
+  "isin": "INE009A01021",
+  "company_name": "Infosys Ltd.",
+  "company_website": "https://www.infosys.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Earns service fees from consulting, software delivery and digital transformation.",
+    "business_model": "Earns service fees from consulting, software delivery and digital transformation.",
+    "how_it_makes_money": [],
+    "industry": "Information Technology"
+  },
+  "products_and_services": [
+    {
+      "category": "Technology services",
+      "examples": "Application development, cloud and consulting"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Technology services",
+      "what_it_does": "Application development, cloud and consulting"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Technology services",
+      "companies": [
+        {
+          "symbol": "TCS",
+          "name": "Tata Consultancy Services Ltd.",
+          "relationship": "direct",
+          "competition": "Technology services"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can help clients plan and implement technology changes."
+  ],
+  "business_risks": [
+    "Large transformation projects can be delayed by spending cuts."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.infosys.com/",
+      "https://www.tcs.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

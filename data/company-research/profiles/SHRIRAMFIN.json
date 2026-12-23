@@ -1,0 +1,69 @@
+{
+  "symbol": "SHRIRAMFIN",
+  "isin": "INE721A01047",
+  "company_name": "Shriram Finance Ltd.",
+  "company_website": "https://www.shriramfinance.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Finances vehicles and businesses and raises funds through deposits.",
+    "business_model": "Finances vehicles and businesses and raises funds through deposits.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Lending",
+      "examples": "Vehicle and business loans"
+    },
+    {
+      "category": "Funding",
+      "examples": "Fixed deposits"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Lending",
+      "what_it_does": "Vehicle and business loans"
+    },
+    {
+      "name": "Funding",
+      "what_it_does": "Fixed deposits"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Lending",
+      "companies": [
+        {
+          "symbol": "BAJFINANCE",
+          "name": "Bajaj Finance Ltd.",
+          "relationship": "direct",
+          "competition": "Lending"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Vehicle finance serves borrowers acquiring income-producing assets."
+  ],
+  "business_risks": [
+    "Lower freight earnings can weaken vehicle loan repayment."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.shriramfinance.in/",
+      "https://www.screener.in/company/BAJFINANCE/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

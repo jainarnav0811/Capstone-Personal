@@ -1,0 +1,56 @@
+{
+  "symbol": "BHARTIARTL",
+  "isin": "INE397D01024",
+  "company_name": "Bharti Airtel Ltd.",
+  "company_website": "https://www.airtel.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Charges subscribers for mobile connectivity, home broadband and television.",
+    "business_model": "Charges subscribers for mobile connectivity, home broadband and television.",
+    "how_it_makes_money": [],
+    "industry": "Telecommunication"
+  },
+  "products_and_services": [
+    {
+      "category": "Telecom",
+      "examples": "Prepaid and postpaid mobile services"
+    },
+    {
+      "category": "Home services",
+      "examples": "Wi-Fi and DTH"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Telecom",
+      "what_it_does": "Prepaid and postpaid mobile services"
+    },
+    {
+      "name": "Home services",
+      "what_it_does": "Wi-Fi and DTH"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can bundle mobile and home services."
+  ],
+  "business_risks": [
+    "Network upgrades require capital before new subscribers generate revenue."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.airtel.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "symbol": "TITAN",
+  "isin": "INE280A01028",
+  "company_name": "Titan Company Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Designs and retails jewellery, watches and eyewear.",
+    "business_model": "Designs and retails jewellery, watches and eyewear.",
+    "how_it_makes_money": [],
+    "industry": "Consumer Durables"
+  },
+  "products_and_services": [
+    {
+      "category": "Jewellery",
+      "examples": "Gold and studded jewellery"
+    },
+    {
+      "category": "Accessories",
+      "examples": "Watches and eyewear"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Jewellery",
+      "what_it_does": "Gold and studded jewellery"
+    },
+    {
+      "name": "Accessories",
+      "what_it_does": "Watches and eyewear"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Serves both gifting and everyday accessory purchases."
+  ],
+  "business_risks": [
+    "High gold prices can reduce jewellery affordability."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/Titan_Company"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

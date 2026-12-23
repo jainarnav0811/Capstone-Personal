@@ -1,0 +1,17 @@
+{
+  "symbol": "TCS",
+  "filings": [
+    {
+      "time": "2026-12-23T17:20:04",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/PRIOR_INTIMATION_2212_WebXMLFile_20261223_172003476.xml",
+      "text": "TATA CONSULTANCY SERVICES LIMITED has informed the Exchange about Board Meeting to be held on 12-Jan-2027 to consider and approve the Quarterly Audited Financial results of the Company for the period ended December 2026 and Dividend. |SUBJECT: Board Meeting Intimation"
+    },
+    {
+      "time": "2026-12-23T16:49:52",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/TCS_CORPCS_23122026164217_PriorIntimation_december2026.pdf",
+      "text": "Tata Consultancy Services Limited has informed the Exchange that Record date for the purpose of third interim Dividend is 16-Jan-2027. |SUBJECT: Record Date"
+    }
+  ]
+}

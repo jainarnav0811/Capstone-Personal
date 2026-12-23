@@ -1,0 +1,64 @@
+{
+  "symbol": "ITC",
+  "isin": "INE154A01025",
+  "company_name": "ITC Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Manufactures consumer products and supplies packaging and agricultural goods.",
+    "business_model": "Manufactures consumer products and supplies packaging and agricultural goods.",
+    "how_it_makes_money": [],
+    "industry": "Fast Moving Consumer Goods"
+  },
+  "products_and_services": [
+    {
+      "category": "Consumer goods",
+      "examples": "Cigarettes and packaged foods"
+    },
+    {
+      "category": "Materials",
+      "examples": "Paperboards and packaging"
+    },
+    {
+      "category": "Agriculture",
+      "examples": "Agri commodities"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Consumer goods",
+      "what_it_does": "Cigarettes and packaged foods"
+    },
+    {
+      "name": "Materials",
+      "what_it_does": "Paperboards and packaging"
+    },
+    {
+      "name": "Agriculture",
+      "what_it_does": "Agri commodities"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Packaging and agricultural sourcing support consumer products."
+  ],
+  "business_risks": [
+    "Tobacco taxation can change cigarette demand."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/ITC_Limited"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "symbol": "ONGC",
+  "filings": [
+    {
+      "time": "2026-12-23T17:36:21",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/AIATOP_467_WebXMLFile_20261223_173620253.xml",
+      "text": "Oil & Natural Gas Corporation Limited has informed the Exchange about Action(s) taken or orders passed (sub-para 20) |SUBJECT: Actions initiated/taken or orders passed-XBRL"
+    },
+    {
+      "time": "2026-12-23T13:42:31",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/ONGC_23122026134133_ongcdiscovery23122026_SD.pdf",
+      "text": "Oil & Natural Gas Corporation Limited has informed the Exchange about New Pool Discoveries in Assam Arakan Basin |SUBJECT: General Updates"
+    },
+    {
+      "time": "2026-12-23T11:05:29",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/ONGC_23122026110350_taxlitigation23122026.pdf",
+      "text": "Oil & Natural Gas Corporation Limited has informed the Exchange about Disclosure of event or information under Regulation 30 of SEBI (LODR) Regulations, 2015 |SUBJECT: Action(s) taken or orders passed"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "symbol": "TMPV",
+  "isin": "INE155A01022",
+  "company_name": "Tata Motors Passenger Vehicles Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Sells passenger vehicles including electric models.",
+    "business_model": "Sells passenger vehicles including electric models.",
+    "how_it_makes_money": [],
+    "industry": "Automobile and Auto Components"
+  },
+  "products_and_services": [
+    {
+      "category": "Passenger vehicles",
+      "examples": "Cars, SUVs and battery electric vehicles"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Passenger vehicles",
+      "what_it_does": "Cars, SUVs and battery electric vehicles"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Passenger vehicles",
+      "companies": [
+        {
+          "symbol": "MARUTI",
+          "name": "Maruti Suzuki India Ltd.",
+          "relationship": "direct",
+          "competition": "Passenger vehicles"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Offers buyers a choice of powertrains."
+  ],
+  "business_risks": [
+    "Battery prices and charging availability influence electric vehicle demand."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/Tata_Motors_Passenger_Vehicles",
+      "https://www.marutisuzuki.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

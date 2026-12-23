@@ -1,0 +1,48 @@
+{
+  "symbol": "TRENT",
+  "isin": "INE849A01020",
+  "company_name": "Trent Ltd.",
+  "company_website": "https://trentlimited.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Runs fashion retail stores through brands including Westside and Zudio.",
+    "business_model": "Runs fashion retail stores through brands including Westside and Zudio.",
+    "how_it_makes_money": [],
+    "industry": "Consumer Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Fashion retail",
+      "examples": "Apparel and lifestyle merchandise"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Fashion retail",
+      "what_it_does": "Apparel and lifestyle merchandise"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Different store formats reach different price points."
+  ],
+  "business_risks": [
+    "Unsold seasonal stock can require heavy markdowns."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://trentlimited.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

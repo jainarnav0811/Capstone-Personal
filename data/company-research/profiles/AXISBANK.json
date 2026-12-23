@@ -1,0 +1,69 @@
+{
+  "symbol": "AXISBANK",
+  "isin": "INE238A01034",
+  "company_name": "Axis Bank Ltd.",
+  "company_website": "https://www.axis.bank.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Takes deposits and earns interest and service fees from retail and corporate banking.",
+    "business_model": "Takes deposits and earns interest and service fees from retail and corporate banking.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Banking",
+      "examples": "Deposit accounts and lending"
+    },
+    {
+      "category": "Payments",
+      "examples": "Cards and transfers"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Banking",
+      "what_it_does": "Deposit accounts and lending"
+    },
+    {
+      "name": "Payments",
+      "what_it_does": "Cards and transfers"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Banking",
+      "companies": [
+        {
+          "symbol": "HDFCBANK",
+          "name": "HDFC Bank Ltd.",
+          "relationship": "direct",
+          "competition": "Banking"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can serve a business and its employees through the same network."
+  ],
+  "business_risks": [
+    "Higher deposit costs can narrow lending spreads."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.axis.bank.in/",
+      "https://www.screener.in/company/HDFCBANK/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

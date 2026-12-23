@@ -1,0 +1,64 @@
+{
+  "symbol": "GRASIM",
+  "isin": "INE047A01021",
+  "company_name": "Grasim Industries Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Produces textile inputs, chemicals and decorative paints.",
+    "business_model": "Produces textile inputs, chemicals and decorative paints.",
+    "how_it_makes_money": [],
+    "industry": "Construction Materials"
+  },
+  "products_and_services": [
+    {
+      "category": "Fibres",
+      "examples": "Viscose staple fibre"
+    },
+    {
+      "category": "Chemicals",
+      "examples": "Caustic soda"
+    },
+    {
+      "category": "Paints",
+      "examples": "Birla Opus"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Fibres",
+      "what_it_does": "Viscose staple fibre"
+    },
+    {
+      "name": "Chemicals",
+      "what_it_does": "Caustic soda"
+    },
+    {
+      "name": "Paints",
+      "what_it_does": "Birla Opus"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Different industrial and household end markets diversify demand."
+  ],
+  "business_risks": [
+    "Plant energy costs can affect fibre and chemical margins."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/Grasim_Industries"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

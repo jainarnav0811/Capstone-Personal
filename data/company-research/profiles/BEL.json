@@ -1,0 +1,48 @@
+{
+  "symbol": "BEL",
+  "isin": "INE263A01024",
+  "company_name": "Bharat Electronics Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": 1954,
+  "business_overview": {
+    "description": "Supplies electronic equipment and systems for defence customers.",
+    "business_model": "Supplies electronic equipment and systems for defence customers.",
+    "how_it_makes_money": [],
+    "industry": "Capital Goods"
+  },
+  "products_and_services": [
+    {
+      "category": "Defence electronics",
+      "examples": "Electronic systems and equipment"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Defence electronics",
+      "what_it_does": "Electronic systems and equipment"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Specialisation can help meet demanding procurement requirements."
+  ],
+  "business_risks": [
+    "Defence procurement schedules can shift deliveries between periods."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.screener.in/company/BEL/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "symbol": "HINDALCO",
+  "isin": "INE038A01020",
+  "company_name": "Hindalco Industries Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Processes aluminium and copper and supplies downstream metal products.",
+    "business_model": "Processes aluminium and copper and supplies downstream metal products.",
+    "how_it_makes_money": [],
+    "industry": "Metals & Mining"
+  },
+  "products_and_services": [
+    {
+      "category": "Aluminium",
+      "examples": "Rolled products"
+    },
+    {
+      "category": "Copper",
+      "examples": "Copper products"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Aluminium",
+      "what_it_does": "Rolled products"
+    },
+    {
+      "name": "Copper",
+      "what_it_does": "Copper products"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Processing across the value chain broadens the customer base."
+  ],
+  "business_risks": [
+    "Power prices can materially affect smelting costs."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/Hindalco_Industries"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

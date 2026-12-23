@@ -1,0 +1,17 @@
+{
+  "symbol": "TATASTEEL",
+  "filings": [
+    {
+      "time": "2026-12-23T10:33:49",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/CLOSURE_TRADING_WINDOW_234_WebXMLFile_20261223_103348404.xml",
+      "text": "TATA STEEL LIMITED has informed the Exchange about Closure of Trading Window |SUBJECT: Trading Window-XBRL"
+    },
+    {
+      "time": "2026-12-23T10:26:16",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/NIDHIFADNAVIS_23122026102542_BSENSETWC.pdf",
+      "text": "Tata Steel Limited has informed the Exchange regarding the Trading Window closure pursuant to SEBI (Prohibition of Insider Trading) Regulations, 2015 |SUBJECT: Trading Window"
+    }
+  ]
+}

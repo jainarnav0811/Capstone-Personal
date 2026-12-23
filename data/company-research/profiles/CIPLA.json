@@ -1,0 +1,69 @@
+{
+  "symbol": "CIPLA",
+  "isin": "INE059A01026",
+  "company_name": "Cipla Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": 1935,
+  "business_overview": {
+    "description": "Develops, manufactures and markets medicines and pharmaceutical ingredients.",
+    "business_model": "Develops, manufactures and markets medicines and pharmaceutical ingredients.",
+    "how_it_makes_money": [],
+    "industry": "Healthcare"
+  },
+  "products_and_services": [
+    {
+      "category": "Medicines",
+      "examples": "Branded and generic formulations"
+    },
+    {
+      "category": "Ingredients",
+      "examples": "Active pharmaceutical ingredients"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Medicines",
+      "what_it_does": "Branded and generic formulations"
+    },
+    {
+      "name": "Ingredients",
+      "what_it_does": "Active pharmaceutical ingredients"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Medicines",
+      "companies": [
+        {
+          "symbol": "DRREDDY",
+          "name": "Dr. Reddy's Laboratories Ltd.",
+          "relationship": "direct",
+          "competition": "Medicines"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Participates in both ingredients and finished medicines."
+  ],
+  "business_risks": [
+    "Quality issues could delay medicine supply."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.screener.in/company/CIPLA/consolidated/",
+      "https://www.drreddys.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}
