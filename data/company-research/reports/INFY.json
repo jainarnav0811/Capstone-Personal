@@ -1,0 +1,17 @@
+{
+  "symbol": "INFY",
+  "filings": [
+    {
+      "time": "2026-12-23T21:40:39",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/xbrl/REG30_Restructuring_180_WebXMLFile_20261223_214038948.xml",
+      "text": "Infosys Limited has informed the Exchange regarding Amalgamation/ Merger |SUBJECT: Amalgamation OR Merger-XBRL"
+    },
+    {
+      "time": "2026-12-23T10:09:10",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/Infosys_23122026100625_Reg30Disclosure_Optimum_V4.pdf",
+      "text": "Infosys Limited has informed the Exchange about General Updates |SUBJECT: General Updates"
+    }
+  ]
+}

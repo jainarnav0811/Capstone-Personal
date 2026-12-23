@@ -1,0 +1,61 @@
+{
+  "symbol": "TATASTEEL",
+  "isin": "INE081A01020",
+  "company_name": "Tata Steel Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Processes raw materials into finished steel for industrial buyers.",
+    "business_model": "Processes raw materials into finished steel for industrial buyers.",
+    "how_it_makes_money": [],
+    "industry": "Metals & Mining"
+  },
+  "products_and_services": [
+    {
+      "category": "Steel",
+      "examples": "Integrated steel production and distribution"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Steel",
+      "what_it_does": "Integrated steel production and distribution"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Steel",
+      "companies": [
+        {
+          "symbol": "JSWSTEEL",
+          "name": "JSW Steel Ltd.",
+          "relationship": "direct",
+          "competition": "Steel"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Raw material operations can support steel production."
+  ],
+  "business_risks": [
+    "Steel demand depends on construction and industrial cycles."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.screener.in/company/TATASTEEL/consolidated/",
+      "https://www.jswsteel.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "symbol": "ICICIBANK",
+  "isin": "INE090A01021",
+  "company_name": "ICICI Bank Ltd.",
+  "company_website": "https://www.icici.bank.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Provides personal, business and corporate banking funded partly by customer deposits.",
+    "business_model": "Provides personal, business and corporate banking funded partly by customer deposits.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Banking",
+      "examples": "Accounts, loans and cards"
+    },
+    {
+      "category": "International banking",
+      "examples": "NRI banking services"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Banking",
+      "what_it_does": "Accounts, loans and cards"
+    },
+    {
+      "name": "International banking",
+      "what_it_does": "NRI banking services"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Banking",
+      "companies": [
+        {
+          "symbol": "AXISBANK",
+          "name": "Axis Bank Ltd.",
+          "relationship": "direct",
+          "competition": "Banking"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Different customer groups support varied deposit and loan products."
+  ],
+  "business_risks": [
+    "Corporate defaults can increase provisioning costs."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.icici.bank.in/",
+      "https://www.axis.bank.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

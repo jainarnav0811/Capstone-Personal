@@ -1,0 +1,56 @@
+{
+  "symbol": "LT",
+  "isin": "INE018A01030",
+  "company_name": "Larsen & Toubro Ltd.",
+  "company_website": "https://www.larsentoubro.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Executes engineering, procurement and construction contracts and manufactures specialised equipment.",
+    "business_model": "Executes engineering, procurement and construction contracts and manufactures specialised equipment.",
+    "how_it_makes_money": [],
+    "industry": "Construction"
+  },
+  "products_and_services": [
+    {
+      "category": "Engineering",
+      "examples": "Infrastructure projects"
+    },
+    {
+      "category": "Manufacturing",
+      "examples": "High technology equipment"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Engineering",
+      "what_it_does": "Infrastructure projects"
+    },
+    {
+      "name": "Manufacturing",
+      "what_it_does": "High technology equipment"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can coordinate design, procurement and construction within one contract."
+  ],
+  "business_risks": [
+    "Cost overruns can erode returns on fixed-price contracts."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.larsentoubro.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

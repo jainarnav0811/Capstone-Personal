@@ -1,0 +1,202 @@
+{
+  "ADANIENT": {
+    "isin": "INE423A01024",
+    "report": false
+  },
+  "ADANIPORTS": {
+    "isin": "INE742F01042",
+    "report": false
+  },
+  "APOLLOHOSP": {
+    "isin": "INE437A01024",
+    "report": false
+  },
+  "ASIANPAINT": {
+    "isin": "INE021A01026",
+    "report": false
+  },
+  "AXISBANK": {
+    "isin": "INE238A01034",
+    "report": true
+  },
+  "BSE": {
+    "isin": "INE118H01025",
+    "report": false
+  },
+  "BAJAJ-AUTO": {
+    "isin": "INE917I01010",
+    "report": false
+  },
+  "BAJFINANCE": {
+    "isin": "INE296A01032",
+    "report": false
+  },
+  "BAJAJFINSV": {
+    "isin": "INE918I01026",
+    "report": false
+  },
+  "BEL": {
+    "isin": "INE263A01024",
+    "report": true
+  },
+  "BHARTIARTL": {
+    "isin": "INE397D01024",
+    "report": false
+  },
+  "CIPLA": {
+    "isin": "INE059A01026",
+    "report": false
+  },
+  "COALINDIA": {
+    "isin": "INE522F01014",
+    "report": true
+  },
+  "DRREDDY": {
+    "isin": "INE089A01031",
+    "report": false
+  },
+  "EICHERMOT": {
+    "isin": "INE066A01021",
+    "report": true
+  },
+  "ETERNAL": {
+    "isin": "INE758T01015",
+    "report": true
+  },
+  "GRASIM": {
+    "isin": "INE047A01021",
+    "report": true
+  },
+  "HCLTECH": {
+    "isin": "INE860A01027",
+    "report": false
+  },
+  "HDFCBANK": {
+    "isin": "INE040A01034",
+    "report": false
+  },
+  "HDFCLIFE": {
+    "isin": "INE795G01014",
+    "report": false
+  },
+  "HINDALCO": {
+    "isin": "INE038A01020",
+    "report": false
+  },
+  "HINDUNILVR": {
+    "isin": "INE030A01027",
+    "report": true
+  },
+  "ICICIBANK": {
+    "isin": "INE090A01021",
+    "report": true
+  },
+  "ITC": {
+    "isin": "INE154A01025",
+    "report": false
+  },
+  "INFY": {
+    "isin": "INE009A01021",
+    "report": true
+  },
+  "INDIGO": {
+    "isin": "INE646L01027",
+    "report": false
+  },
+  "JSWSTEEL": {
+    "isin": "INE019A01038",
+    "report": false
+  },
+  "JIOFIN": {
+    "isin": "INE758E01017",
+    "report": false
+  },
+  "KOTAKBANK": {
+    "isin": "INE237A01036",
+    "report": false
+  },
+  "LT": {
+    "isin": "INE018A01030",
+    "report": true
+  },
+  "M&M": {
+    "isin": "INE101A01026",
+    "report": false
+  },
+  "MARUTI": {
+    "isin": "INE585B01010",
+    "report": false
+  },
+  "MAXHEALTH": {
+    "isin": "INE027H01010",
+    "report": false
+  },
+  "NTPC": {
+    "isin": "INE733E01010",
+    "report": true
+  },
+  "NESTLEIND": {
+    "isin": "INE239A01024",
+    "report": true
+  },
+  "ONGC": {
+    "isin": "INE213A01029",
+    "report": true
+  },
+  "POWERGRID": {
+    "isin": "INE752E01010",
+    "report": true
+  },
+  "RELIANCE": {
+    "isin": "INE002A01018",
+    "report": true
+  },
+  "SBILIFE": {
+    "isin": "INE123W01016",
+    "report": false
+  },
+  "SHRIRAMFIN": {
+    "isin": "INE721A01047",
+    "report": false
+  },
+  "SBIN": {
+    "isin": "INE062A01020",
+    "report": true
+  },
+  "SUNPHARMA": {
+    "isin": "INE044A01036",
+    "report": false
+  },
+  "TCS": {
+    "isin": "INE467B01029",
+    "report": true
+  },
+  "TATACONSUM": {
+    "isin": "INE192A01025",
+    "report": false
+  },
+  "TMPV": {
+    "isin": "INE155A01022",
+    "report": false
+  },
+  "TATASTEEL": {
+    "isin": "INE081A01020",
+    "report": true
+  },
+  "TECHM": {
+    "isin": "INE669C01036",
+    "report": true
+  },
+  "TITAN": {
+    "isin": "INE280A01028",
+    "report": true
+  },
+  "TRENT": {
+    "isin": "INE849A01020",
+    "report": false
+  },
+  "ULTRACEMCO": {
+    "isin": "INE481G01011",
+    "report": true
+  }
+}

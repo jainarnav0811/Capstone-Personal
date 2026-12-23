@@ -1,0 +1,64 @@
+{
+  "symbol": "ETERNAL",
+  "isin": "INE758T01015",
+  "company_name": "Eternal Ltd.",
+  "company_website": "https://www.eternal.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Connects users to restaurants and local retailers through digital platforms.",
+    "business_model": "Connects users to restaurants and local retailers through digital platforms.",
+    "how_it_makes_money": [],
+    "industry": "Consumer Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Food delivery",
+      "examples": "Zomato restaurant orders"
+    },
+    {
+      "category": "Quick commerce",
+      "examples": "Blinkit groceries"
+    },
+    {
+      "category": "Restaurant supply",
+      "examples": "Hyperpure"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Food delivery",
+      "what_it_does": "Zomato restaurant orders"
+    },
+    {
+      "name": "Quick commerce",
+      "what_it_does": "Blinkit groceries"
+    },
+    {
+      "name": "Restaurant supply",
+      "what_it_does": "Hyperpure"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Serves restaurants on both the ordering and supply sides."
+  ],
+  "business_risks": [
+    "Discounting and delivery costs can absorb order revenue."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.eternal.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

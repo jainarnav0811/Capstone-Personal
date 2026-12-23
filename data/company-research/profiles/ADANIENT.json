@@ -1,0 +1,56 @@
+{
+  "symbol": "ADANIENT",
+  "isin": "INE423A01024",
+  "company_name": "Adani Enterprises Ltd.",
+  "company_website": "https://www.adanienterprises.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Develops infrastructure and incubates businesses in energy and transport.",
+    "business_model": "Develops infrastructure and incubates businesses in energy and transport.",
+    "how_it_makes_money": [],
+    "industry": "Metals & Mining"
+  },
+  "products_and_services": [
+    {
+      "category": "Energy equipment",
+      "examples": "Solar and wind manufacturing"
+    },
+    {
+      "category": "Airports",
+      "examples": "Airport operations"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Energy equipment",
+      "what_it_does": "Solar and wind manufacturing"
+    },
+    {
+      "name": "Airports",
+      "what_it_does": "Airport operations"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Combines project development with manufacturing."
+  ],
+  "business_risks": [
+    "Delays in commissioning can tie up capital before projects earn revenue."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.adanienterprises.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

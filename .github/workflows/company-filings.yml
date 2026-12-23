@@ -1,0 +1,38 @@
+name: Refresh Nifty company filings
+on:
+  schedule:
+    - cron: "47 13 * * *" # 19:17 IST
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: write
+concurrency: company-filings
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Collect and validate
+        run: |
+          python scripts/sync_company_filings.py
+          node scripts/check_research.cjs
+      - name: Save new disclosures and request the normal Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/company-research/coverage.json data/company-research/reports
+          if ! git diff --cached --quiet; then
+            git config user.name "smartinvest-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git commit -m "Archive Nifty 50 filing notices"
+            git push origin HEAD:main
+            gh workflow run update.yml --ref main
+          fi

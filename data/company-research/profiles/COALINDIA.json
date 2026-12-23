@@ -1,0 +1,48 @@
+{
+  "symbol": "COALINDIA",
+  "isin": "INE522F01014",
+  "company_name": "Coal India Ltd.",
+  "company_website": "https://www.coalindia.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Mines and sells coal to power producers and industrial users.",
+    "business_model": "Mines and sells coal to power producers and industrial users.",
+    "how_it_makes_money": [],
+    "industry": "Oil Gas & Consumable Fuels"
+  },
+  "products_and_services": [
+    {
+      "category": "Mining",
+      "examples": "Coal supply"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Mining",
+      "what_it_does": "Coal supply"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Existing mines support large supply commitments."
+  ],
+  "business_risks": [
+    "A shift away from coal power could slow long-term demand."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.coalindia.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

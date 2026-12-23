@@ -1,0 +1,69 @@
+{
+  "symbol": "DRREDDY",
+  "isin": "INE089A01031",
+  "company_name": "Dr. Reddy's Laboratories Ltd.",
+  "company_website": "https://www.drreddys.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Manufactures medicines and supplies ingredients to other drug makers.",
+    "business_model": "Manufactures medicines and supplies ingredients to other drug makers.",
+    "how_it_makes_money": [],
+    "industry": "Healthcare"
+  },
+  "products_and_services": [
+    {
+      "category": "Medicines",
+      "examples": "Generic formulations"
+    },
+    {
+      "category": "Ingredients",
+      "examples": "Pharmaceutical ingredients"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Medicines",
+      "what_it_does": "Generic formulations"
+    },
+    {
+      "name": "Ingredients",
+      "what_it_does": "Pharmaceutical ingredients"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Medicines",
+      "companies": [
+        {
+          "symbol": "CIPLA",
+          "name": "Cipla Ltd.",
+          "relationship": "direct",
+          "competition": "Medicines"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can supply multiple stages of drug production."
+  ],
+  "business_risks": [
+    "Generic competition can lower selling prices."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.drreddys.com/",
+      "https://www.screener.in/company/CIPLA/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

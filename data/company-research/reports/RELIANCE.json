@@ -1,0 +1,57 @@
+{
+  "symbol": "RELIANCE",
+  "statements": [
+    {
+      "period": "Q2 FY2026-27",
+      "basis": "Consolidated",
+      "source": "https://www.ril.com/sites/default/files/2026-10/30102026_Media%20Release_RIL_Q2_FY2026-27_Financial_and_Operational_Performance.pdf",
+      "crore": {
+        "Gross revenue": 362268,
+        "Revenue from operations": 332861,
+        "Ebitda": 62409,
+        "Profit before tax": 38613,
+        "Profit after tax": 29550,
+        "Outstanding debt": 384952,
+        "Cash and cash equivalents": 267812,
+        "Net debt": 117140
+      }
+    },
+    {
+      "period": "FY 2025-26",
+      "basis": "Consolidated",
+      "source": "https://www.ril.com/ar2025-26/financial-performance-and-review.html",
+      "crore": {
+        "EBITDA": 207911,
+        "Profit after tax": 95754,
+        "Gross revenue": 1175919,
+        "Revenue from operations": 1075675
+      }
+    },
+    {
+      "period": "FY 2025-26",
+      "basis": "Standalone",
+      "source": "https://www.ril.com/ar2025-26/financial-performance-and-review.html",
+      "crore": {
+        "Revenue": 546852,
+        "EBITDA": 78085,
+        "Profit after tax": 43851
+      }
+    }
+  ],
+  "filings": [
+    {
+      "time": "2026-12-23T20:40:47",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/corporate/kavinavora_23122026203937_SE_23122026.pdf",
+      "text": "Pursuant to the inter-se transfer of 78,55,68,919 shares amongst the promoters, Network18 Media & Investments Limited has become a direct subsidiary of the Company. |SUBJECT: General Updates"
+    }
+  ],
+  "holdings": [
+    {
+      "period": "2026-09-30",
+      "promoter": 50.44,
+      "public": 49.56,
+      "source": "https://www.nseindia.in/companies-listing/corporate-filings-shareholding-pattern?symbol=RELIANCE"
+    }
+  ]
+}

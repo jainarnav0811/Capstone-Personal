@@ -1,0 +1,61 @@
+{
+  "symbol": "JIOFIN",
+  "isin": "INE758E01017",
+  "company_name": "Jio Financial Services Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Participates in financial services through specialist operating companies.",
+    "business_model": "Participates in financial services through specialist operating companies.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Financial services",
+      "examples": "Consumer finance, insurance broking and payment solutions"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Financial services",
+      "what_it_does": "Consumer finance, insurance broking and payment solutions"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Financial services",
+      "companies": [
+        {
+          "symbol": "BAJAJFINSV",
+          "name": "Bajaj Finserv Ltd.",
+          "relationship": "direct",
+          "competition": "Financial services"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Payments can provide a channel for related financial products."
+  ],
+  "business_risks": [
+    "Regulatory requirements can slow financial product launches."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.screener.in/company/JIOFIN/consolidated/",
+      "https://www.bajajfinserv.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

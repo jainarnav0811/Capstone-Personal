@@ -1,0 +1,61 @@
+{
+  "symbol": "HDFCBANK",
+  "isin": "INE040A01034",
+  "company_name": "HDFC Bank Ltd.",
+  "company_website": null,
+  "headquarters": "Mumbai, India",
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Accepts deposits and lends to households and companies, earning interest and banking fees.",
+    "business_model": "Accepts deposits and lends to households and companies, earning interest and banking fees.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Banking",
+      "examples": "Savings accounts, home loans and business credit"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Banking",
+      "what_it_does": "Savings accounts, home loans and business credit"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Banking",
+      "companies": [
+        {
+          "symbol": "ICICIBANK",
+          "name": "ICICI Bank Ltd.",
+          "relationship": "direct",
+          "competition": "Banking"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Combines household deposits with a range of lending products."
+  ],
+  "business_risks": [
+    "Competition for deposits can raise funding costs."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.screener.in/company/HDFCBANK/consolidated/",
+      "https://www.icici.bank.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

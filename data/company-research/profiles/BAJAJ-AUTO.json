@@ -1,0 +1,69 @@
+{
+  "symbol": "BAJAJ-AUTO",
+  "isin": "INE917I01010",
+  "company_name": "Bajaj Auto Ltd.",
+  "company_website": "https://www.bajajauto.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Manufactures and sells two-wheelers and commercial three-wheelers.",
+    "business_model": "Manufactures and sells two-wheelers and commercial three-wheelers.",
+    "how_it_makes_money": [],
+    "industry": "Automobile and Auto Components"
+  },
+  "products_and_services": [
+    {
+      "category": "Motorcycles",
+      "examples": "Motorbikes"
+    },
+    {
+      "category": "Urban mobility",
+      "examples": "Scooters and three-wheelers"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Motorcycles",
+      "what_it_does": "Motorbikes"
+    },
+    {
+      "name": "Urban mobility",
+      "what_it_does": "Scooters and three-wheelers"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Motorcycles",
+      "companies": [
+        {
+          "symbol": "EICHERMOT",
+          "name": "Eicher Motors Ltd.",
+          "relationship": "direct",
+          "competition": "Motorcycles"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Serves both personal and commercial transport."
+  ],
+  "business_risks": [
+    "Changing fuel and battery costs may shift demand between models."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.bajajauto.com/",
+      "https://en.wikipedia.org/wiki/Eicher_Motors"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "symbol": "HCLTECH",
+  "isin": "INE860A01027",
+  "company_name": "HCL Technologies Ltd.",
+  "company_website": "https://www.hcltech.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Provides technology consulting, cloud operations and engineering services.",
+    "business_model": "Provides technology consulting, cloud operations and engineering services.",
+    "how_it_makes_money": [],
+    "industry": "Information Technology"
+  },
+  "products_and_services": [
+    {
+      "category": "Technology services",
+      "examples": "Cloud migration and IT operations"
+    },
+    {
+      "category": "Engineering",
+      "examples": "Product engineering"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Technology services",
+      "what_it_does": "Cloud migration and IT operations"
+    },
+    {
+      "name": "Engineering",
+      "what_it_does": "Product engineering"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Technology services",
+      "companies": [
+        {
+          "symbol": "INFY",
+          "name": "Infosys Ltd.",
+          "relationship": "direct",
+          "competition": "Technology services"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can support both product design and ongoing technology operations."
+  ],
+  "business_risks": [
+    "Clients may defer engineering programmes when budgets tighten."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.hcltech.com/",
+      "https://www.infosys.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

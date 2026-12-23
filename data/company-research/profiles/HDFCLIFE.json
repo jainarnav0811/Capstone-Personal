@@ -1,0 +1,61 @@
+{
+  "symbol": "HDFCLIFE",
+  "isin": "INE795G01014",
+  "company_name": "HDFC Life Insurance Company Ltd.",
+  "company_website": "https://www.hdfclife.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Collects premiums for life protection and long-term savings plans.",
+    "business_model": "Collects premiums for life protection and long-term savings plans.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Life insurance",
+      "examples": "Term cover, savings and retirement plans"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Life insurance",
+      "what_it_does": "Term cover, savings and retirement plans"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Life insurance",
+      "companies": [
+        {
+          "symbol": "SBILIFE",
+          "name": "SBI Life Insurance Company Ltd.",
+          "relationship": "direct",
+          "competition": "Life insurance"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Serves different life stages through protection and savings products."
+  ],
+  "business_risks": [
+    "Early policy lapses can reduce future premium income."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.hdfclife.com/",
+      "https://www.sbilife.co.in/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

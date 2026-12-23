@@ -1,0 +1,48 @@
+{
+  "symbol": "INDIGO",
+  "isin": "INE646L01027",
+  "company_name": "InterGlobe Aviation Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Operates passenger flights and sells travel add-ons under the IndiGo brand.",
+    "business_model": "Operates passenger flights and sells travel add-ons under the IndiGo brand.",
+    "how_it_makes_money": [],
+    "industry": "Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Air travel",
+      "examples": "Flight tickets and ancillary services"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Air travel",
+      "what_it_does": "Flight tickets and ancillary services"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "A network of routes can support connecting traffic."
+  ],
+  "business_risks": [
+    "Jet fuel prices and aircraft availability affect route economics."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/IndiGo"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

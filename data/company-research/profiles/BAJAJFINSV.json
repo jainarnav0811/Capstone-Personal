@@ -1,0 +1,61 @@
+{
+  "symbol": "BAJAJFINSV",
+  "isin": "INE918I01026",
+  "company_name": "Bajaj Finserv Ltd.",
+  "company_website": "https://www.bajajfinserv.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Offers access to financial products through the Bajaj Finserv group.",
+    "business_model": "Offers access to financial products through the Bajaj Finserv group.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Financial services",
+      "examples": "Loans, cards, insurance and investments"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Financial services",
+      "what_it_does": "Loans, cards, insurance and investments"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Financial services",
+      "companies": [
+        {
+          "symbol": "JIOFIN",
+          "name": "Jio Financial Services Ltd.",
+          "relationship": "direct",
+          "competition": "Financial services"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can offer protection alongside borrowing products."
+  ],
+  "business_risks": [
+    "Weak loan demand may reduce opportunities to sell related services."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.bajajfinserv.in/",
+      "https://www.screener.in/company/JIOFIN/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

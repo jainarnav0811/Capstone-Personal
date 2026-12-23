@@ -1,0 +1,61 @@
+{
+  "symbol": "JSWSTEEL",
+  "isin": "INE019A01038",
+  "company_name": "JSW Steel Ltd.",
+  "company_website": "https://www.jswsteel.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Produces steel for manufacturing and construction customers.",
+    "business_model": "Produces steel for manufacturing and construction customers.",
+    "how_it_makes_money": [],
+    "industry": "Metals & Mining"
+  },
+  "products_and_services": [
+    {
+      "category": "Steel",
+      "examples": "Flat and long steel products"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Steel",
+      "what_it_does": "Flat and long steel products"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Steel",
+      "companies": [
+        {
+          "symbol": "TATASTEEL",
+          "name": "Tata Steel Ltd.",
+          "relationship": "direct",
+          "competition": "Steel"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can serve both infrastructure and industrial buyers."
+  ],
+  "business_risks": [
+    "Coking coal costs and steel selling prices may move in opposite directions."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.jswsteel.in/",
+      "https://www.screener.in/company/TATASTEEL/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

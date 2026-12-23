@@ -1,0 +1,61 @@
+{
+  "symbol": "KOTAKBANK",
+  "isin": "INE237A01036",
+  "company_name": "Kotak Mahindra Bank Ltd.",
+  "company_website": "https://www.kotak.bank.in/en/home.html",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Takes deposits and provides credit and transaction services to individuals and companies.",
+    "business_model": "Takes deposits and provides credit and transaction services to individuals and companies.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Banking",
+      "examples": "Personal, corporate and NRI accounts and loans"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Banking",
+      "what_it_does": "Personal, corporate and NRI accounts and loans"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Banking",
+      "companies": [
+        {
+          "symbol": "HDFCBANK",
+          "name": "HDFC Bank Ltd.",
+          "relationship": "direct",
+          "competition": "Banking"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Multiple customer segments provide different funding sources."
+  ],
+  "business_risks": [
+    "Rising funding costs may reduce interest earned after deposit expenses."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.kotak.bank.in/en/home.html",
+      "https://www.screener.in/company/HDFCBANK/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

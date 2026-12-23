@@ -1,0 +1,61 @@
+{
+  "symbol": "SUNPHARMA",
+  "isin": "INE044A01036",
+  "company_name": "Sun Pharmaceutical Industries Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Develops and markets medicines for domestic and overseas customers.",
+    "business_model": "Develops and markets medicines for domestic and overseas customers.",
+    "how_it_makes_money": [],
+    "industry": "Healthcare"
+  },
+  "products_and_services": [
+    {
+      "category": "Medicines",
+      "examples": "Specialty and generic pharmaceuticals"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Medicines",
+      "what_it_does": "Specialty and generic pharmaceuticals"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Medicines",
+      "companies": [
+        {
+          "symbol": "CIPLA",
+          "name": "Cipla Ltd.",
+          "relationship": "direct",
+          "competition": "Medicines"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Specialty medicines diversify exposure to generic pricing."
+  ],
+  "business_risks": [
+    "Regulatory inspections can interrupt product supply."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://en.wikipedia.org/wiki/Sun_Pharma",
+      "https://www.screener.in/company/CIPLA/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

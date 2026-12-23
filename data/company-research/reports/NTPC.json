@@ -1,0 +1,17 @@
+{
+  "symbol": "NTPC",
+  "filings": [
+    {
+      "time": "2026-12-23T13:06:34",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/content/debt/WDM/akshatjain_23122026130523_41_Delisting_Letter.pdf",
+      "text": "Updates |SUBJECT: Updates"
+    },
+    {
+      "time": "2026-12-23T13:01:22",
+      "feed": "Online_announcements",
+      "source": "https://nsearchives.nseindia.in/content/debt/WDM/akshatjain_23122026130039_41_Payment_Letter.pdf",
+      "text": "Confirmation of Redemption/Payment of Interest and Principal |SUBJECT: Confirmation of Redemption/Payment of Interest and Principal"
+    }
+  ]
+}

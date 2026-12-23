@@ -1,0 +1,61 @@
+{
+  "symbol": "TCS",
+  "isin": "INE467B01029",
+  "company_name": "Tata Consultancy Services Ltd.",
+  "company_website": "https://www.tcs.com/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Delivers technology consulting and managed IT services to enterprises.",
+    "business_model": "Delivers technology consulting and managed IT services to enterprises.",
+    "how_it_makes_money": [],
+    "industry": "Information Technology"
+  },
+  "products_and_services": [
+    {
+      "category": "Technology services",
+      "examples": "Software, infrastructure and business transformation"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Technology services",
+      "what_it_does": "Software, infrastructure and business transformation"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Technology services",
+      "companies": [
+        {
+          "symbol": "INFY",
+          "name": "Infosys Ltd.",
+          "relationship": "direct",
+          "competition": "Technology services"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Ongoing operations work can complement project fees."
+  ],
+  "business_risks": [
+    "Automation may change demand for labour-intensive contracts."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.tcs.com/",
+      "https://www.infosys.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

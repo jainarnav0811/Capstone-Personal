@@ -1,0 +1,61 @@
+{
+  "symbol": "SBILIFE",
+  "isin": "INE123W01016",
+  "company_name": "SBI Life Insurance Company Ltd.",
+  "company_website": "https://www.sbilife.co.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Provides life insurance and long-term savings plans in exchange for premiums.",
+    "business_model": "Provides life insurance and long-term savings plans in exchange for premiums.",
+    "how_it_makes_money": [],
+    "industry": "Financial Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Life insurance",
+      "examples": "Protection, savings and retirement products"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Life insurance",
+      "what_it_does": "Protection, savings and retirement products"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Life insurance",
+      "companies": [
+        {
+          "symbol": "HDFCLIFE",
+          "name": "HDFC Life Insurance Company Ltd.",
+          "relationship": "direct",
+          "competition": "Life insurance"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Can serve customers seeking protection as well as retirement income."
+  ],
+  "business_risks": [
+    "Changes in investment yields can affect long-term policy economics."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.sbilife.co.in/",
+      "https://www.hdfclife.com/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

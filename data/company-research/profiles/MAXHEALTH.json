@@ -1,0 +1,61 @@
+{
+  "symbol": "MAXHEALTH",
+  "isin": "INE027H01010",
+  "company_name": "Max Healthcare Institute Ltd.",
+  "company_website": "https://www.maxhealthcare.in/",
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Provides specialist care through a network of hospitals.",
+    "business_model": "Provides specialist care through a network of hospitals.",
+    "how_it_makes_money": [],
+    "industry": "Healthcare"
+  },
+  "products_and_services": [
+    {
+      "category": "Hospital care",
+      "examples": "Consultations, diagnostics and inpatient treatment"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Hospital care",
+      "what_it_does": "Consultations, diagnostics and inpatient treatment"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [
+    {
+      "segment": "Hospital care",
+      "companies": [
+        {
+          "symbol": "APOLLOHOSP",
+          "name": "Apollo Hospitals Enterprise Ltd.",
+          "relationship": "direct",
+          "competition": "Hospital care"
+        }
+      ]
+    }
+  ],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Multiple specialties support referrals within the network."
+  ],
+  "business_risks": [
+    "Specialist staffing costs may rise faster than patient revenue."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.maxhealthcare.in/",
+      "https://www.screener.in/company/APOLLOHOSP/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

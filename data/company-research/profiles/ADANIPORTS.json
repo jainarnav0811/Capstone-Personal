@@ -1,0 +1,48 @@
+{
+  "symbol": "ADANIPORTS",
+  "isin": "INE742F01042",
+  "company_name": "Adani Ports and Special Economic Zone Ltd.",
+  "company_website": null,
+  "headquarters": null,
+  "incorporation_year": null,
+  "business_overview": {
+    "description": "Develops and operates ports and related cargo infrastructure.",
+    "business_model": "Develops and operates ports and related cargo infrastructure.",
+    "how_it_makes_money": [],
+    "industry": "Services"
+  },
+  "products_and_services": [
+    {
+      "category": "Port services",
+      "examples": "Cargo handling and terminal operations"
+    }
+  ],
+  "business_segments": [
+    {
+      "name": "Port services",
+      "what_it_does": "Cargo handling and terminal operations"
+    }
+  ],
+  "geographical_presence": {},
+  "management": [],
+  "competitors": [],
+  "subsidiaries_and_associates": [],
+  "strengths": [
+    "Links port infrastructure with cargo services."
+  ],
+  "business_risks": [
+    "Changes in trade routes may reduce terminal utilisation."
+  ],
+  "industry_outlook": "Not available",
+  "recent_developments": [],
+  "metadata": {
+    "last_updated": "2026-12-23",
+    "sources": [
+      "https://www.niftyindices.com/IndexConstituent/ind_nifty50list.csv",
+      "https://www.screener.in/company/ADANIPORTS/consolidated/"
+    ],
+    "notes": [
+      "Initial coverage. Business lines describe products, not accounting segments. Strengths, risks and peer selection are interpretations. Empty fields have not been verified."
+    ]
+  }
+}

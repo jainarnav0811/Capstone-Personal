@@ -12,6 +12,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/update.yml'
+      - 'data/company-research/**'
+      - 'scripts/check_research.cjs'
       - 'scripts/build_html.py'
       - 'scripts/export_nse_site.py'
       - 'app/SmartInvest.template.html'
@@ -149,6 +151,12 @@ jobs:
         env:
           SMARTINVEST_GOOGLE_AUTH: ${{ vars.SMARTINVEST_GOOGLE_AUTH }}
         run: python scripts/build_html.py --all-nse
+      - name: Check generated scripts and company data before publication
+        if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
+        run: |
+          python -m pip install jsonschema
+          python scripts/validate_company_profiles.py
+          node scripts/check_research.cjs site/index.html site/heatmap.html site/previews/order-ticket.html
       - name: Publish company research data
         run: |
           mkdir -p site/data/company-research
