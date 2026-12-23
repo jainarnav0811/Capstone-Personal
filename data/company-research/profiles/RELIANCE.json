@@ -277,7 +277,6 @@
     ]
   }
 ],
-],
 
   "subsidiaries_and_associates": [
     {
@@ -334,7 +333,7 @@
     "financial_information_period": "FY 2025-26",
     "notes": [
       "Segment revenue figures are from the FY 2025-26 annual report.",
-      "Competitors have been left blank because Reliance operates across several different industries. Competitors should be added separately for each business.",
+      "Competitors are grouped by business segment because Reliance operates across several different industries. The listed companies may compete with only part of Reliance's operations; they are not direct competitors across the entire group.",
       "Financial and valuation ratios are intentionally excluded because they are maintained separately.",
       "Company profile information should be reviewed when material business changes occur."
     ],
