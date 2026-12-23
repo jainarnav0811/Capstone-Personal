@@ -5,6 +5,7 @@ from pathlib import Path
 from nse_final import load_snapshot, reconcile_bar_history
 
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--forecast-input", type=Path, help="Write aligned training inputs and exit")
 parser.add_argument("--all-nse", action="store_true", help="Build the Pages site from the expanded price cache")
 args = parser.parse_args()
 MIN_BARS = 300   # stocks with at least this many sessions are included, even if listed recently
@@ -16,6 +17,7 @@ if args.all_nse and not final:
 if final:
     prices = reconcile_bar_history(prices, final)
 adj = jl("data/adjustments.json", {})
+original = {}
 elig = {s: [dict(b) for b in v] for s, v in prices.items() if len(v) >= MIN_BARS}
 print("left out (almost no history):", sorted(set(prices) - set(elig)) or "none")
 for v in elig.values():                                          # repair impossible candles (high/low must contain open and close)
@@ -25,6 +27,7 @@ for s, items in adj.items():                                     # known corpora
     for it in items:
         v = elig[s]; i = bisect.bisect_left([b["date"] for b in v], it["before"]); f = it["factor"]
         if 0 < i < len(v) and abs(v[i - 1]["c"] / v[i]["o"] * f - 1) < 0.05:
+            original[s] = [v[i]["date"], [[b[k] for k in "ohlcv"] for b in v[:i]]]
             for b in v[:i]:
                 for k in "ohlc": b[k] = round(b[k] * f, 2)
                 b["v"] = int(b["v"] / f)
@@ -72,6 +75,12 @@ asof = fj.get("as_of"); label = "Yahoo Finance trailing figures" + (f" \u00b7 Sn
 t = Path("app/SmartInvest.template.html").read_text(encoding="utf-8")
 dump = lambda o: json.dumps(o, separators=(",", ":"), ensure_ascii=True).replace("<", "\\u003c")
 meta = {"fundLabel": label}
+if args.forecast_input:
+    args.forecast_input.write_text(dump([P, original]), encoding="ascii")
+    sys.exit(0)
+if model := jl("data/forecast-model.json", None):
+    meta["forecast"] = model
+    meta["beforeAdjustment"] = original
 if args.all_nse:
     fund_cache = jl(".nse-cache/fundamentals.json", {})
     cache_as_of = fund_cache.get("as_of") if isinstance(fund_cache, dict) else None
