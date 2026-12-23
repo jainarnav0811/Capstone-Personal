@@ -125,7 +125,159 @@
     }
   ],
 
-  "competitors": [],
+"competitors": [
+  {
+    "segment": "Oil refining and fuels",
+    "companies": [
+      {
+        "name": "Indian Oil Corporation",
+        "symbol": "IOC",
+        "competition": "Refining, fuel production and fuel retailing"
+      },
+      {
+        "name": "Bharat Petroleum Corporation",
+        "symbol": "BPCL",
+        "competition": "Refining and fuel retailing"
+      },
+      {
+        "name": "Hindustan Petroleum Corporation",
+        "symbol": "HINDPETRO",
+        "competition": "Refining and fuel retailing"
+      },
+      {
+        "name": "Nayara Energy",
+        "symbol": null,
+        "competition": "Refining and fuel retailing"
+      }
+    ]
+  },
+  {
+    "segment": "Petrochemicals and materials",
+    "companies": [
+      {
+        "name": "GAIL (India)",
+        "symbol": "GAIL",
+        "competition": "Polymers and petrochemical products"
+      },
+      {
+        "name": "Haldia Petrochemicals",
+        "symbol": null,
+        "competition": "Petrochemicals and polymers"
+      },
+      {
+        "name": "ONGC Petro additions",
+        "symbol": null,
+        "competition": "Petrochemicals and polymers"
+      },
+      {
+        "name": "Indian Oil Corporation",
+        "symbol": "IOC",
+        "competition": "Petrochemicals and related products"
+      }
+    ]
+  },
+  {
+    "segment": "Retail",
+    "companies": [
+      {
+        "name": "Avenue Supermarts (DMart)",
+        "symbol": "DMART",
+        "competition": "Grocery and everyday essentials"
+      },
+      {
+        "name": "Trent Limited",
+        "symbol": "TRENT",
+        "competition": "Fashion and lifestyle retail"
+      },
+      {
+        "name": "Aditya Birla Fashion and Retail",
+        "symbol": "ABFRL",
+        "competition": "Fashion and lifestyle retail"
+      },
+      {
+        "name": "Amazon India",
+        "symbol": null,
+        "competition": "Online retail and e-commerce"
+      },
+      {
+        "name": "Flipkart",
+        "symbol": null,
+        "competition": "Online retail and e-commerce"
+      }
+    ]
+  },
+  {
+    "segment": "Telecom and digital services",
+    "companies": [
+      {
+        "name": "Bharti Airtel",
+        "symbol": "BHARTIARTL",
+        "competition": "Mobile, broadband and digital services"
+      },
+      {
+        "name": "Vodafone Idea",
+        "symbol": "IDEA",
+        "competition": "Mobile and internet services"
+      },
+      {
+        "name": "Bharat Sanchar Nigam",
+        "symbol": null,
+        "competition": "Mobile and broadband services"
+      }
+    ]
+  },
+  {
+    "segment": "Media and entertainment",
+    "companies": [
+      {
+        "name": "Zee Entertainment Enterprises",
+        "symbol": "ZEEL",
+        "competition": "Television, films and streaming"
+      },
+      {
+        "name": "Sony Pictures Networks India",
+        "symbol": null,
+        "competition": "Television, sports and streaming"
+      },
+      {
+        "name": "Netflix",
+        "symbol": null,
+        "competition": "Digital streaming and entertainment"
+      },
+      {
+        "name": "Amazon Prime Video",
+        "symbol": null,
+        "competition": "Digital streaming and entertainment"
+      },
+      {
+        "name": "Sun TV Network",
+        "symbol": "SUNTV",
+        "competition": "Television and regional entertainment"
+      }
+    ]
+  },
+  {
+    "segment": "Oil and gas exploration",
+    "companies": [
+      {
+        "name": "Oil and Natural Gas Corporation",
+        "symbol": "ONGC",
+        "competition": "Oil and natural gas exploration and production"
+      },
+      {
+        "name": "Oil India Limited",
+        "symbol": "OIL",
+        "competition": "Oil and natural gas exploration and production"
+      },
+      {
+        "name": "Vedanta",
+        "symbol": "VEDL",
+        "competition": "Oil and gas exploration and production"
+      }
+    ]
+  }
+],
+],
 
   "subsidiaries_and_associates": [
     {
