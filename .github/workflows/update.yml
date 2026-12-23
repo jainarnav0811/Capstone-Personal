@@ -149,6 +149,10 @@ jobs:
         env:
           SMARTINVEST_GOOGLE_AUTH: ${{ vars.SMARTINVEST_GOOGLE_AUTH }}
         run: python scripts/build_html.py --all-nse
+      - name: Publish company research data
+        run: |
+          mkdir -p site/data/company-research
+          cp -R data/company-research/. site/data/company-research/
 
       - name: Save confirmed daily prices
         if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
