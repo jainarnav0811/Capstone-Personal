@@ -18,6 +18,7 @@ on:
       - 'scripts/build_html.py'
       - 'scripts/export_nse_site.py'
       - 'app/SmartInvest.template.html'
+      - 'app/backtest.js'
       - 'app/order-ticket.html'
       - 'app/heatmap.html'
       - 'data/heatmap-sectors.json'

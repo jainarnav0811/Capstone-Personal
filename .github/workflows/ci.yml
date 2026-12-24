@@ -58,6 +58,7 @@ jobs:
 
       - name: Validate inline JavaScript and build placeholders
         run: |
+          node --test tests/backtest.test.cjs
           node - <<'JS'
           const fs = require("fs");
           const files = [
