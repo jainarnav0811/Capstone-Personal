@@ -1,19 +1,20 @@
 // Daily, long-only strategy lab. The build inlines this file inside the app closure.
 const BacktestLab = makeBacktestLab();
 function makeBacktestLab(){
+const units={Daily:"D",Weekly:"W",Monthly:"M"};
 const rules = {
   SMA:["Simple moving average","Buy while the fast average is above the slow one. Exit when it falls to or below it.",["Fast",10],["Slow",30]],
   EMA:["Exponential moving average","Like SMA, with more weight on recent closes. Buy above the slow average and exit when the fast line loses its lead.",["Fast",12],["Slow",26]],
   RSI:["Relative strength index","Buy when Wilder RSI is at or below the lower threshold. Exit at or above the upper threshold. A weak stock can stay oversold.",["Period",14],["Buy ≤",30],["Sell ≥",65]],
   MACD:["Moving average convergence divergence","Buy when fast EMA minus slow EMA exceeds its signal EMA. Exit when it no longer does.",["Fast",12],["Slow",26],["Signal",9]],
   Bands:["Bollinger Bands","Buy below the lower band. Exit at the moving average. Band width uses the population standard deviation of closes.",["Period",20],["Std dev",2]],
-  VWAP:["Rolling VWAP · daily proxy","Buy above the volume-weighted typical price (high + low + close divided by three) and exit at or below it. Daily bars cannot reproduce intraday VWAP.",["Period",20]],
+  VWAP:["Rolling VWAP · price approximation","Buy above the volume-weighted typical price (high + low + close divided by three) and exit at or below it. Closing data cannot reproduce intraday VWAP.",["Period",20]],
   ATR:["Average true range","Buy above the EMA plus a multiple of Wilder ATR. Exit below the EMA. True range includes overnight gaps.",["Period",14],["ATR multiple",1.5]],
-  Breakout:["Support & resistance","Buy a close above the prior window’s highest high. Exit below the prior lowest low. False breakouts can trigger quick losses.",["High days",20],["Low days",10]],
+  Breakout:["Support & resistance","Buy a close above the prior window’s highest high. Exit below the prior lowest low. False breakouts can trigger quick losses.",["High",20],["Low",10]],
   Candle:["Engulfing candles","Buy when a green body covers the previous red body. Exit on the reverse pattern. Minimum body size is measured against the open.",["Min body %",0]]
 };
 const defaults = Object.fromEntries(Object.entries(rules).map(([k,v])=>[k,v.slice(2).map(x=>x[1])]));
-const initial={capital:100000,size:100,stop:8,target:16,fee:0.12,slip:0.05,volume:0,inflation:5};
+const initial={frame:"Daily",capital:100000,size:100,stop:8,target:16,fee:0.12,slip:0.05,volume:0,inflation:5};
 const examples={
   SMA:[[5,20],[20,50]],EMA:[[5,13],[20,50]],RSI:[[7,25,75],[21,40,60]],
   MACD:[[6,13,5],[19,39,9]],Bands:[[10,1.5],[30,2.5]],VWAP:[[5],[50]],
@@ -114,11 +115,36 @@ function signals(bars,key,[a,b,d]){
       case "Bands":buy=price<x-b*y;sell=price>=x;detail=pair("Lower / mid",x-b*y,x);break;
       default:buy=x>y;sell=!buy;detail=pair(key==="MACD"?"MACD / signal":"Fast / slow",x,y);
     }
-    return {buy,sell,detail};
+    return {buy,sell,detail,averages:key==="SMA"||key==="EMA"?[x,y]:undefined};
   });
 }
+// Weeks begin Monday. Dates are ISO exchange dates so grouping is independent of browser time zone.
+function aggregate(bars,frame="Daily"){
+  const buckets=[];
+  bars.forEach((b,i)=>{
+    const period=frame==="Monthly"?b.date.slice(0,7):frame==="Weekly"?
+      Math.floor((Date.parse(b.date)/86400000+3)/7):b.date;
+    const last=buckets.at(-1);
+    if(!last||last.period!==period)buckets.push({...b,period,first:b.date,endIndex:i});
+    else{
+      last.h=Math.max(last.h,b.h);last.l=Math.min(last.l,b.l);
+      last.c=b.c;last.date=b.date;last.v+=b.v;last.endIndex=i;
+    }
+  });
+  return buckets;
+}
+// A period signal may execute only at the next period's first available open.
+// Keeping daily execution preserves gap handling, stops, targets and daily risk metrics.
+function alignSignals(bars,groups,key,params){
+  if(!groups)return signals(bars,key,params);
+  const aligned=Array(bars.length).fill(null);
+  signals(groups,key,params).forEach((s,i)=>{
+    if(s)aligned[groups[i].endIndex]={...s,volume:groups[i].v};
+  });
+  return aligned;
+}
 function simulate(bars,start,key,params,cfg,series){
-  const hold=key==="Hold",sig=series??(hold?[]:signals(bars,key,params));
+  const hold=key==="Hold",sig=series??(hold?[]:alignSignals(bars,cfg.frame&&cfg.frame!=="Daily"?aggregate(bars,cfg.frame):null,key,params));
   const {capital,size,stop,target,volume}=cfg,fee=cfg.fee/100,slip=cfg.slip/100;
   let cash=capital,pos,peak=cash,costs=0,days=0,blocked=0,ready=hold;
   const trades=[],curve=[];
@@ -134,7 +160,7 @@ function simulate(bars,start,key,params,cfg,series){
     if(pos&&signal?.sell)sell(bar.o,"Rule exit");
     else if(!pos && (hold?i===start:signal?.buy)){
       const entry=bar.o*(1+slip),unit=entry*(1+fee),qty=Math.floor(cash*(hold?1:size/100)/unit);
-      if(!qty||(!hold&&prior.v<volume))blocked++;
+      if(!qty||(!hold&&(signal.volume??prior.v)<volume))blocked++;
       else{
         const cost=qty*unit;
         cash-=cost;costs+=cost-qty*bar.o;
@@ -152,7 +178,7 @@ function simulate(bars,start,key,params,cfg,series){
     }
     const value=cash+(pos?pos.qty*bar.c:0);
     peak=Math.max(peak,value);
-    curve.push({date:bar.date,value,dd:value/peak-1,close:bar.c,detail:sig[i]?.detail});
+    curve.push({date:bar.date,value,dd:value/peak-1,close:bar.c,detail:sig[i]?.detail,averages:sig[i]?.averages});
   }
   const returns=curve.map((p,i)=>p.value/(curve[i-1]?.value??capital)-1),vol=sd(returns);
   const duration=years(curve[0].date,curve.at(-1).date);
@@ -165,17 +191,20 @@ function simulate(bars,start,key,params,cfg,series){
 }
 // Cache one signal series and result per rule. Only changed curves cross the worker boundary.
 function createEngine(bars){
-  const cache=new Map();
+  const cache=new Map(),frames=new Map();
   return cfg=>{
     const {params,...settings}=cfg, sample=bars.filter(b=>b.date<=cfg.to);
+    const grouped=cfg.frame&&cfg.frame!=="Daily";
+    if(grouped&&frames.get(cfg.frame)?.to!==cfg.to)
+      frames.set(cfg.frame,{to:cfg.to,groups:aggregate(sample,cfg.frame)});
     const start=sample.findIndex(b=>b.date>=cfg.from),changed={};
     for(const k of [...Object.keys(rules),"Hold"]){
       const signature=JSON.stringify([params[k],k==="Hold"?
         [cfg.capital,cfg.fee,cfg.slip,cfg.from,cfg.to,cfg.inflation]:settings]);
       const prev=cache.get(k);
       if(prev?.signature===signature)continue;
-      const signalKey=JSON.stringify(params[k]);
-      const series=prev && prev.signalKey===signalKey?prev.series:k==="Hold"?[]:signals(bars,k,params[k]);
+      const signalKey=JSON.stringify([cfg.frame,grouped?cfg.to:null,params[k]]);
+      const series=prev && prev.signalKey===signalKey?prev.series:k==="Hold"?[]:alignSignals(grouped?sample:bars,frames.get(cfg.frame)?.groups,k,params[k]);
       cache.set(k,{signature,signalKey,series});
       changed[k]=simulate(sample,start,k,params[k],cfg,series);
     }
@@ -313,6 +342,20 @@ const css=`
 .bt .axis{min-width:72px}
 .bt .legend span{white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.bt button,.bt nav[aria-label=Strategy]::before{transition:none}.bt .ruleBox{animation:none}}
+.bt .priceChart{margin-top:12px}
+.bt .priceChart time{margin:0;font-size:12px;color:#d9cdee}
+.bt .priceChart button{padding:4px 10px}
+.bt .chartFrames{display:flex;gap:2px;padding:2px;border-radius:24px;background:#ffffff08;border:1px solid var(--line)}
+.bt .chartFrames button{width:32px;height:30px;padding:0;border:0;background:transparent;color:var(--muted)}
+.bt .chartFrames button[aria-pressed=true]{background:#8645d5;color:white}
+.bt .quotes,.bt .keys{justify-content:flex-start;gap:4px 14px;margin:8px 0;font-size:12px;color:var(--muted)}
+.bt .quotes output{color:#eeeafa}
+.bt .priceBody{display:flex;gap:10px}
+.bt .priceBody .surface{height:300px}
+.bt .scale{display:flex;flex-direction:column;justify-content:space-between;padding:15px 0 57px;text-align:right;color:var(--muted);font-size:11px;min-width:50px}
+.bt .priceChart .reading{min-height:44px;margin-top:8px}
+.bt .priceChart .cursor{background:#d9bcff60}
+@media(max-width:600px){.bt .priceBody .surface{height:235px}.bt .priceChart time{font-size:11px}.bt .quotes{gap:4px 9px}.bt .plot nav button{padding:7px 9px}.bt .priceChart .reading{min-height:62px}}
 @media(max-width:1080px){.bt .metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:800px){.bt{grid-template-columns:100%}.bt section,.bt aside{padding:14px}.bt .metrics section{padding:11px}.bt svg{height:200px}}
 `;
@@ -364,8 +407,124 @@ function raster(data,field,width,height,ratio){
       });
   return canvas;
 }
-function Chart({run,hold,pinned,results}){
-  const h=l.default.createElement,[mode,setMode]=l.useState("Equity");
+function PriceChart({bars,run,cfg,edit}){
+  const h=l.default.createElement,root=l.useRef(null),frame=cfg.frame;
+  const [span,setSpan]=l.useState(()=>window.innerWidth<700?32:72),[offset,seek]=l.useState(0);
+  const candles=l.useMemo(()=>{
+    const byDay=new Map(run.curve.map(p=>[p.date,p]));
+    const dates=bars.filter(b=>byDay.has(b.date));
+    const groups=aggregate(dates,frame);
+    const markers=new Map();
+    function mark(date,side,price,reason){
+      if(!markers.has(date))markers.set(date,[]);
+      markers.get(date).push({date,side,price,reason});
+    }
+    for(const t of run.trades){
+      mark(t.date,"Buy",t.entry,"");mark(t.end,"Sell",t.exit,t.reason);
+    }
+    let prev=0;
+    for(const b of groups){
+      b.fills=dates.slice(prev,b.endIndex+1).flatMap(d=>markers.get(d.date)||[]);
+      prev=b.endIndex+1;
+      const point=byDay.get(b.date);
+      b.detail=point.detail;
+      b.averages=point.averages;
+    }
+    return groups;
+  },[bars,run,frame]);
+  const count=Math.min(span,candles.length),maxOffset=candles.length-count;
+  const first=maxOffset-Math.min(offset,maxOffset),visible=candles.slice(first,first+count);
+  const averages=["SMA","EMA"].includes(run.key);
+  l.useLayoutEffect(()=>{
+    const panel=root.current,canvas=panel.querySelector("canvas"),ctx=canvas.getContext("2d");
+    const stamp=panel.querySelector("time"),outputs=panel.querySelectorAll("output");
+    const line=panel.querySelector(".cursor"),info=panel.querySelector(".reading");
+    const prices=visible.flatMap(b=>[b.h,b.l,...(b.averages||[])]);
+    const high=Math.max(...prices),low=Math.min(...prices),range=high-low||1;
+    const volume=Math.max(...visible.map(b=>b.v));
+    let width,height,step,idx=-1,raf,next;
+    function inspect(i){
+      if(idx===i)return;
+      idx=i;
+      const b=visible[i];
+      line.style.transform="translate3d("+((i+.5)*step)+"px,0,0)";
+      stamp.textContent=frame==="Daily"?b.date:b.first+" – "+b.date;
+      [b.o,b.h,b.l,b.c,b.v].forEach((v,j)=>outputs[j].textContent=j===4?rupees.format(v):v.toFixed(2));
+      outputs[3].style.color=b.c>=b.o?"#56dfba":"#ff829c";
+      info.textContent=(b.detail||"Indicator unavailable")+(frame!=="Daily"&&b===candles.at(-1)?" · Last candle may be partial":"")+
+        b.fills.map(t=>"  ·  "+t.side+" ₹"+t.price.toFixed(2)+" on "+t.date+(t.reason?" ("+t.reason+")":"")).join("");
+    }
+    function draw(){
+      const rect=canvas.getBoundingClientRect(),ratio=Math.min(2,devicePixelRatio||1);
+      if(!rect.width||!rect.height)return;
+      width=rect.width;height=rect.height;step=width/count;
+      canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);ctx.scale(ratio,ratio);
+      const plot=height-88,y=p=>23+(high-p)*plot/range,x=i=>(i+.5)*step;
+      ctx.font="11px system-ui";ctx.textAlign="right";
+      for(let j=0;j<5;j++){
+        const v=high-range*j/4,py=y(v);
+        ctx.fillStyle="#ffffff14";ctx.fillRect(0,py,width,1);
+        panel.querySelectorAll(".scale span")[j].textContent=v.toFixed(2);
+      }
+      const body=Math.max(.7,step*.68);
+      visible.forEach((b,i)=>{
+        const center=x(i),color=b.c>=b.o?"#56dfba":"#ff829c";
+        ctx.fillStyle=color;
+        ctx.fillRect(center-.55,y(b.h),1.1,Math.max(1,y(b.l)-y(b.h)));
+        ctx.fillRect(center-body/2,y(Math.max(b.o,b.c)),body,Math.max(1,Math.abs(y(b.c)-y(b.o))));
+        const vh=34*b.v/volume;
+        ctx.fillStyle=color+"65";ctx.fillRect(center-body/2,height-vh,body,vh);
+        for(const side of new Set(b.fills.map(t=>t.side))){
+          const up=side==="Buy",py=up?y(b.l)+5:y(b.h)-5,dir=up?1:-1;
+          ctx.fillStyle=up?"#8af9da":"#ffa2b8";ctx.beginPath();
+          ctx.moveTo(center,py);ctx.lineTo(center-4,py+dir*7);ctx.lineTo(center+4,py+dir*7);ctx.closePath();ctx.fill();
+        }
+      });
+      if(averages)for(let j=0;j<2;j++){
+        ctx.beginPath();ctx.strokeStyle=j?"#ffc973":"#b390ff";ctx.lineWidth=1.65;
+        visible.forEach((b,i)=>{if(b.averages)ctx.lineTo(x(i),y(b.averages[j]))});ctx.stroke();
+      }
+      idx=-1;inspect(count-1);
+    }
+    function move(e){
+      next=e.type==="pointerleave"?count-1:Math.max(0,Math.min(count-1,Math.floor(e.offsetX/step)));
+      if(!raf)raf=requestAnimationFrame(()=>{raf=0;inspect(next)});
+    }
+    function key(e){
+      if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+      e.preventDefault();inspect(Math.min(count-1,Math.max(0,idx+(e.key==="ArrowLeft"?-1:1))));
+    }
+    const observer=new ResizeObserver(draw);observer.observe(canvas);draw();
+    canvas.addEventListener("pointermove",move);canvas.addEventListener("pointerdown",move);canvas.addEventListener("pointerleave",move);canvas.addEventListener("keydown",key);
+    return ()=>{observer.disconnect();cancelAnimationFrame(raf);canvas.removeEventListener("pointermove",move);canvas.removeEventListener("pointerdown",move);canvas.removeEventListener("pointerleave",move);canvas.removeEventListener("keydown",key)};
+  },[candles,first,count]);
+  function zoom(n){setSpan(Math.max(8,Math.min(candles.length,n)));seek(Math.min(offset,Math.max(0,candles.length-n)))}
+  return h("div",{ref:root,className:"priceChart"},
+    h("div",{className:"row"},h("time"),h("div",{className:"row"},
+      h("button",{"aria-label":"Zoom out",disabled:count===candles.length,onClick:()=>zoom(count*2)},"−"),
+      h("div",{className:"chartFrames",role:"group","aria-label":"Chart timeframe"},
+        ...Object.keys(units).map(f=>h("button",{key:f,type:"button",title:f,"aria-pressed":frame===f,
+          onClick:()=>edit(prev=>prev.frame===f?prev:{...prev,frame:f})},units[f]))),
+      h("button",{"aria-label":"Zoom in",disabled:count<=8,onClick:()=>zoom(Math.ceil(count/2))},"+"))),
+    h("div",{className:"row quotes"},...["O","H","L","C","Vol"].map(t=>h("span",{key:t},t," ",h("output")))),
+    h("div",{className:"priceBody"},h("div",{className:"scale"},...[0,1,2,3,4].map(i=>h("span",{key:i}))),
+      h("div",{className:"surface"},h("canvas",{tabIndex:0,role:"img","aria-label":frame+" price candles with trade markers and volume. Use arrow keys to inspect."}),h("div",{className:"cursor"}))),
+    h("div",{className:"row"},h("small",null,visible[0].first),h("small",null,visible.at(-1).date)),
+    maxOffset>0&&h("input",{type:"range","aria-label":"Pan across candle history",min:0,max:maxOffset,value:first,onChange:e=>seek(maxOffset-Number(e.target.value)),style:{"--level":100*first/maxOffset+"%"}}),
+    h("div",{className:"row keys"},h("span",{className:"green"},"▲ Buy"),h("span",{className:"red"},"▼ Sell"),averages&&h("span",{className:"accent"},"━ "+run.key+" "+cfg.params[run.key][0]),averages&&h("span",{className:"gold"},"━ "+run.key+" "+cfg.params[run.key][1]),h("small",null,"Volume below")),
+    h("div",{className:"reading"}));
+}
+
+function Chart(props){
+  const h=l.default.createElement,[mode,setMode]=l.useState("Candles");
+  const {cfg,bars,run}=props;
+  return h("section",{className:"plot"},
+    h("div",{className:"row"},h("h3",null,mode==="Candles"?"Price · "+units[cfg.frame]:mode==="Equity"?"Portfolio value":"Decline from peak"),
+      h("nav",null,["Candles","Equity","Drawdown"].map(m=>h("button",{key:m,"aria-pressed":mode===m,onClick:()=>setMode(m)},m)))),
+    mode==="Candles"?h(PriceChart,{key:cfg.frame+cfg.from+cfg.to,cfg,bars,run,edit:props.edit}):h(ReturnChart,{...props,mode}));
+}
+function ReturnChart({run,hold,pinned,results,mode,cfg}){
+  const h=l.default.createElement;
   const root=l.useRef(null),field=mode==="Equity"?"value":"dd",fmt=field==="dd"?pct:money;
   const size=l.useRef(null);
   // A change in the benchmark, pinned result or chart mode invalidates every overlay.
@@ -410,7 +569,7 @@ function Chart({run,hold,pinned,results}){
       cursor.firstChild.style.transform="translate3d(0,"+y(p[field])+"px,0)";
       rows.forEach((r,j)=>legend[j].textContent=fmt(r.curve[i][field]));
       date.textContent=p.date;
-      readout.textContent="Close ₹"+p.close.toFixed(2)+" · "+(p.detail||"Warming up")+(events.get(p.date)?" · "+events.get(p.date):"");
+      readout.textContent="Close ₹"+p.close.toFixed(2)+" · "+(p.detail||(cfg.frame==="Daily"?"Warming up":"No indicator reading this session"))+(events.get(p.date)?" · "+events.get(p.date):"");
     }
     function draw(rect){
       const ratio=Math.min(window.devicePixelRatio||1,2);
@@ -448,8 +607,7 @@ function Chart({run,hold,pinned,results}){
       canvas.removeEventListener("keydown",step);
     };
   },[run,hold,pinned,field]);
-  return h("section",{ref:root,className:"plot"},
-    h("div",{className:"row"},h("h3",null,mode==="Equity"?"Portfolio value":"Decline from peak"),h("nav",null,["Equity","Drawdown"].map(m=>h("button",{key:m,"aria-pressed":mode===m,onClick:()=>setMode(m)},m)))),
+  return h("div",{ref:root},
     h("div",{className:"row legend"},...rows.map((r,j)=>h("span",{key:j,style:{color:colors[j]}},j===0?run.key:j===1?"Buy & hold":"Pinned"," ",h("output",{"aria-live":"off"}))),h("time")),
     h("div",{style:{display:"flex",gap:12,marginTop:14}},h("div",{className:"axis"},[max,(min+max)/2,min].map((v,j)=>h("small",{key:j},fmt(v)))),
       h("div",{className:"surface"},h("canvas",{tabIndex:0,role:"img","aria-label":mode+" compared with buy and hold. Use arrow keys to inspect dates."}),h("div",{className:"cursor"},h("i")))),
@@ -460,10 +618,10 @@ function ledger(r,start=0,end=r.trades.length){
   return r.trades.slice(start,end).map(t=>[t.signal,t.detail,t.date,t.entry.toFixed(2),t.qty,t.end,t.exit.toFixed(2),t.reason,t.pnl.toFixed(2)]);
 }
 const headers=["Signal","Reading","Bought","Entry ₹","Shares","Sold","Exit ₹","Reason","Net ₹"];
-function download(r,sym){
+function download(r,sym,frame){
   const csv=[headers,...ledger(r)].map(row=>row.map(v=>'"'+v+'"').join(",")).join("\r\n");
   const el=document.createElement("a");el.href=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv"}));
-  el.download=sym+"-"+r.key+"-"+r.curve.at(-1).date+".csv";el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000);
+  el.download=sym+"-"+r.key+"-"+frame+"-"+r.curve.at(-1).date+".csv";el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000);
 }
 function Lab({sym,idx}){
   const h=l.default.createElement;
@@ -559,9 +717,9 @@ function Workspace({sym,bars}){
       row(h("span",{className:"kicker"},"Strategy"),button("Reset",()=>{choose("SMA");edit(base);setTab("Compare")})),
       h("nav",{"aria-label":"Strategy",style:{"--col":Object.keys(rules).indexOf(key)%3,"--row":Math.floor(Object.keys(rules).indexOf(key)/3)}},Object.keys(rules).map(k=>button(k,()=>select(k),key===k))),
       h("div",{className:"ruleBox",ref:rulePanel},h("b",{className:"accent"},rule[0]),
-      h("p",null,"Drag or type a number. Results update automatically."),
+      h("p",null,"Drag or type to edit."),
       h("div",{className:"quick"},[examples[key][0],defaults[key],examples[key][1]].map((p,j)=>button(p.join(" / "),()=>setPeriods(p),p.join()===draft.params[key].join(),j))),
-      h("div",{className:"parameters"},...rule.slice(2).map(([name],i)=>input("param-"+i,name,i))),
+      h("div",{className:"parameters"},...rule.slice(2).map(([name],i)=>input("param-"+i,key==="Breakout"?name+" ("+units[draft.frame]+")":name,i))),
       h("p",null,rule[1])),
       h("span",{className:"kicker"},"Test period"),
       h("div",{className:"quick"},...[63,126,252,bars.length].map((n,i)=>button(["3M","6M","1Y","All"][i],()=>patch({from:bars.at(-Math.min(n,bars.length)).date,to:last}),draft.from===bars.at(-Math.min(n,bars.length)).date&&draft.to===last))),
@@ -573,13 +731,13 @@ function Workspace({sym,bars}){
         h("small",null,"Set either exit to 0 to disable it."),
         h("p",{className:"accent"},cfg.stop?"Planned first trade risk ≈ "+money(cfg.capital*cfg.size*cfg.stop/100)+(cfg.target?" · Reward / risk "+(cfg.target/cfg.stop).toFixed(2)+"×":""):"Stop-loss off")),
       h("details",null,h("summary",null,"Costs & filters"),fields(input("fee","Fee %"),input("slip","Slippage %")),
-        input("volume","Min. prior volume (shares)"),input("inflation","Annual inflation %"),h("p",null,"Fees and slippage apply to each side. These are editable assumptions.")),
+        input("volume","Min. previous "+units[draft.frame]+" volume (shares)"),input("inflation","Annual inflation %"),h("p",null,"Fees and slippage apply to each side. These are editable assumptions.")),
       h("button",{type:"button",className:"primary",onClick:e=>e.currentTarget.closest(".bt").querySelector("main").scrollIntoView({block:"start"})},"View results ↓")),
     h("main",{style:{scrollMarginTop:100}},
-      row(h("h3",null,key," ",cfg.params[key].join(" / ")," · ",sym),h("small",null,date0," — ",run.curve.at(-1).date)),
+      row(h("h3",null,key," ",cfg.params[key].join(" / ")," · ",sym," · ",units[cfg.frame]),h("small",null,date0," — ",run.curve.at(-1).date)),
       warning&&h("small",{className:"red"},"Showing last valid settings. ",warning),
       pin&&h("div",{className:"pin"},
-        row(h("b",{className:"gold"},"Pinned · ",pin.run.key," ",pin.cfg.params[pin.run.key].join(" / ")," · ",pct(pin.run.ret)),
+        row(h("b",{className:"gold"},"Pinned · ",units[pin.cfg.frame]," · ",pin.run.key," ",pin.cfg.params[pin.run.key].join(" / ")," · ",pct(pin.run.ret)),
           row(button("Restore",restore),button("Unpin",()=>setPin(null)))),
         h("small",null,money(pin.cfg.capital)," · ",pin.cfg.size,"% invested · ",pin.cfg.stop,"% stop · ",pin.cfg.target,"% target · ",pin.run.curve[0].date," — ",pin.run.curve.at(-1).date),
         sameWindow?h("p",null,"Change in return ",diff(run.ret-pin.run.ret)," · Change in drawdown depth ",diff(pin.run.dd-run.dd),!overlay?" · Match capital to overlay the chart.":""):h("p",null,"Match dates to compare these runs.")),
@@ -590,7 +748,8 @@ function Workspace({sym,bars}){
         metric("Ending value",money(run.cash),"From "+money(cfg.capital)),
         metric("Max drawdown",pct(run.dd),"Hold "+pct(hold.dd),"red"),
         metric("Win rate",pct(run.win),run.trades.length+" closed trades")),
-      h(Plot,{run,hold,results,pinned:overlay?pin.run:null}),
+      h(Plot,{bars,cfg,run,hold,results,edit,pinned:overlay?pin.run:null}),
+      cfg.frame!=="Daily"&&h("small",null,"Signals use "+(cfg.frame==="Weekly"?"Monday to Sunday weeks":"calendar months")+". Orders execute at the next period’s first traded open. Stops, targets and portfolio values stay daily. Edge candles show only dates inside the test and may be partial."),
       h("section",null,
         h("h3",null,!run.trades.length?"No completed trades":(edge>=0?"Ahead of":"Behind")+" buy & hold by "+Math.abs(edge*100).toFixed(2)+" pp"),
         h("p",null,run.trades.length?"Invested on "+pct(run.exposure)+" of sessions. Estimated fees and slippage total "+money(run.costs)+". ":"No fills in this window. Check the rule, capital and volume filter. ",
@@ -600,7 +759,7 @@ function Workspace({sym,bars}){
           table(["Strategy","Periods / levels","Return","Worst fall","Trades","Win rate"],Object.values(results).map(r=>[
             r===hold?"Buy & hold":button(r.key,()=>select(r.key),r.key===key),cfg.params[r.key]?.join(" / ")||"—",
             r.ready?h("b",{className:factor(r.ret)},pct(r.ret)):"Warming up",pct(r.dd),r.trades.length,pct(r.win)]))),
-        tab==="Trades"&&(run.trades.length?h("div",null,row(h("p",null,"Entries use the prior close signal. Prices include slippage. Net P&L includes fees."),button("Export CSV",()=>download(run,sym))),h(TradePages,{key,run,table})):h("p",null,"No trades to display.")),
+        tab==="Trades"&&(run.trades.length?h("div",null,row(h("p",null,"Entries use the previous completed candle. Prices include slippage. Net P&L includes fees."),button("Export CSV",()=>download(run,sym,units[cfg.frame]))),h(TradePages,{key,run,table})):h("p",null,"No trades to display.")),
         tab==="Risk & return"&&h("div",null,table(["Metric",key,"Buy & hold"],[
           ["Absolute return","ret",pct],["CAGR","cagr",pct],["Annual volatility","vol",pct],["Sharpe ratio","sharpe",v=>v==null?"—":v.toFixed(2)],["Maximum drawdown","dd",pct],["Time invested","exposure",pct],["Trading costs","costs",money],["Inflation-adjusted value","real",money]
         ].map(([name,k,fmt])=>[name,fmt(run[k]),fmt(hold[k])])),
@@ -609,13 +768,13 @@ function Workspace({sym,bars}){
           note("01 · Goals, inflation & compounding","Set a starting amount and horizon. Compare ending wealth with inflation-adjusted wealth in Risk & return. Gains are reinvested according to position size. Try halving it to see how much capital was at risk."),
           note("02 · Stocks & markets",sym+" represents equity in "+stock.name+" ("+stock.sector+"). These are secondary-market trades on NSE history. The benchmark owns this one company. Compare companies across sectors before drawing market-wide conclusions."),
           note("03 · Instruments & passive investing","Buy & hold makes a single purchase and sells at the end. A monthly SIP would add cash on multiple dates. This test excludes SIP contributions, bonds, funds and derivatives. A single stock can move very differently from a diversified ETF."),
-          note("04 · Orders & liquidity","Compare the same strategy at two slippage settings. Daily opens stand in for market orders. A gap can bypass a stop. Prior volume filters thin sessions but cannot establish available depth or guarantee a fill."),
+          note("04 · Orders & liquidity","Compare the same strategy at two slippage settings. Daily opens stand in for market orders. A gap can bypass a stop. Prior volume filters thin periods but cannot establish available depth or guarantee a fill."),
           note("05 · Company fundamentals","Use Research to compare P/E, ROE, leverage and cash flow against peers. Check the filing date before connecting a price move to earnings. Today’s ratios would leak future information into earlier signals, so they are excluded."),
           note("06 · Technical analysis","Compare SMA and EMA after a reversal. Use the chart readings and Trades to check the previous day’s signal. Try a wider breakout window or higher volume floor to investigate false breakouts. ATR measures range, not direction."),
           note("07 · Corporate actions & events","Investigate sharp jumps around ex-dates, earnings, splits, bonuses and demergers. The simulation inherits source price adjustments. It does not separately credit dividends, rights or other distributions. An unadjusted jump can distort signals and stops."),
           note("08 · Position sizing & risk", "At your settings, a full position stopped at the planned price would lose about "+(cfg.stop?money(cfg.capital*cfg.size*cfg.stop/100):"an undefined amount (stop disabled)")+" before rounding, gaps and costs. "+(cfg.stop&&cfg.target?"Target / stop is "+(cfg.target/cfg.stop).toFixed(2)+" to 1. ":"")+"Check the drawdown chart for cumulative losses."),
           note("09 · Portfolio evaluation","Compare return with drawdown and exposure. Cash reduces exposure but holding a single company leaves concentration risk. A diversified portfolio requires multiple holdings, correlations and rebalancing. Test the rule on a later, untouched period to check for overfitting.")),
-        note("Execution assumptions & data limits","Signals use completed daily bars, including earlier history for warm-up. Once ready, the first eligible state can enter at the next traded open. Zero-volume rows are skipped. Fixed stops and targets use entry fill, including on entry day. Opening exits take priority, then stops win ambiguous bars. Remaining shares sell at the final close. Whole shares only, no interest, taxes beyond the fee input, leverage or partial fills. Presets approximate months using 21 sessions. Historical simulations cannot predict future returns."))));
+        note("Execution assumptions & data limits","Signals use completed "+units[cfg.frame]+" candles, including earlier history for warm-up. Once ready, the first eligible state can enter at the next traded open. Zero-volume rows are skipped. Fixed stops and targets use entry fill, including on entry day. Opening exits take priority, then stops win ambiguous candles. Remaining shares sell at the final close. Whole shares only, no interest, taxes beyond the fee input, leverage or partial fills. Presets approximate months using 21 sessions. Historical simulations cannot predict future returns."))));
 }
-return {Lab,signals,simulate,defaults,initial,validate,createEngine};
+return {Lab,signals,simulate,defaults,initial,validate,createEngine,aggregate,alignSignals};
 }

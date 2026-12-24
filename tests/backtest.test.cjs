@@ -78,3 +78,37 @@ test("incremental worker results match independent runs after edits and date cha
    }
  }
 });
+const {aggregate,createEngine}=new Function(fs.readFileSync("app/backtest.js","utf8")+"\nreturn BacktestLab")();
+const make=(date,c)=>({date,o:c,h:c+1,l:c-1,c,v:100});
+test("week boundaries and month boundaries preserve OHLC and volume",()=>{
+ const prices=[make("2025-12-29",10),make("2025-12-31",12),make("2026-01-02",11),make("2026-01-05",14)];
+ const w=aggregate(prices,"Weekly"),m=aggregate(prices,"Monthly");
+ assert.equal(w.length,2);assert.equal(m.length,2);
+ assert.deepEqual([w[0].o,w[0].h,w[0].l,w[0].c,w[0].v],[10,13,9,11,300]);
+ assert.equal(m[0].date,"2025-12-31");assert.equal(m[1].o,11);assert.equal(m[1].v,200);
+});
+test("weekly signal waits for next week, checks daily stop, and uses prior weekly volume",()=>{
+ const prices=[make("2026-01-02",10),make("2026-01-05",11),make("2026-01-09",12),make("2026-01-12",14),make("2026-01-13",12),make("2026-01-14",14)];
+ const r=simulate(prices,0,"SMA",[1,2],{...cfg,frame:"Weekly",volume:150,stop:10});
+ assert.equal(r.trades.length,1);
+ assert.equal(r.trades[0].signal,"2026-01-09");assert.equal(r.trades[0].date,"2026-01-12");
+ assert.equal(r.trades[0].reason,"Gap stop");assert.equal(r.trades[0].end,"2026-01-13");
+});
+test("monthly strategy only enters in next month and daily benchmark stays unchanged",()=>{
+ const prices=[make("2026-01-30",10),make("2026-02-02",11),make("2026-02-27",12),make("2026-03-02",14),make("2026-03-03",13)];
+ const compute=createEngine(prices);
+ const options={...cfg,params:{...defaults,SMA:[1,2]},from:prices[0].date,to:prices.at(-1).date};
+ const d=compute(options),m=compute({...options,frame:"Monthly"});
+ assert.equal(m.SMA.trades[0].date,"2026-03-02");assert.equal(m.Hold,undefined);
+ assert.equal(d.SMA.trades[0].date,"2026-02-27");
+ assert.deepEqual(compute(options).SMA,d.SMA);
+});
+test("midweek test end uses only available bars and cannot fill an unfinished signal",()=>{
+ const prices=[make("2026-01-02",10),make("2026-01-05",11),make("2026-01-07",12),make("2026-01-09",22),make("2026-01-12",24)];
+ const compute=createEngine(prices);
+ const opts={...cfg,frame:"Weekly",params:{...defaults,SMA:[1,2]},from:prices[0].date,to:prices[2].date};
+ const result=compute(opts).SMA;
+ assert.deepEqual(result,simulate(prices.slice(0,3),0,"SMA",[1,2],opts));
+ assert.equal(result.trades.length,0);
+ assert.equal(compute({...opts,to:prices.at(-1).date}).SMA.trades[0].date,"2026-01-12");
+});
