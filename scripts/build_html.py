@@ -112,6 +112,7 @@ if args.all_nse:
     (output.parent / "heatmap.html").write_text(
         heatmap.replace('{"date":"","previous":"","stocks":[]}', dump(snapshot), 1), encoding="utf-8"
     )
+t = t.replace("/* INSERT_BACKTEST_LAB */", Path("app/backtest.js").read_text(encoding="utf-8-sig"), 1)
 t = t.replace("window.SI_PRICES=null;", data_script, 1)
 output.write_text(t, encoding="utf-8")
 print(f"built: {len(order)} stocks x {len(dates)} sessions, {dates[0]} -> {dates[-1]}, {len(t)/1e6:.1f} MB")
