@@ -6,7 +6,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from nse_final import EXCHANGE_TIME, FINAL_CHECK_TIME, MARKET_HOLIDAYS, fetch_report, load_snapshot
-from sync_all_nse import LISTINGS, SEED_LISTINGS, read_listing
+from sync_all_nse import CACHE, LISTINGS, SEED_LISTINGS, load_listings, read_listing
+from nse_research import listings as verified_listings
 
 
 def latest_session(day):
@@ -15,11 +16,17 @@ def latest_session(day):
     return day
 
 
-def snapshot(current, previous, published=None):
+def seed_catalogue():
     catalogue = {}
     for filename, board, series, _ in reversed(LISTINGS):
         source = (SEED_LISTINGS / filename).read_text(encoding="utf-8-sig")
         catalogue.update(read_listing(source, board, series))
+    return catalogue
+
+
+def snapshot(current, previous, published=None, catalogue=None):
+    if catalogue is None:
+        catalogue = seed_catalogue()
     sectors = json.loads(Path("data/heatmap-sectors.json").read_text(encoding="utf-8"))
     published = published or {}
     last_rows = {row[0]: row for row in published.get("stocks", [])}
@@ -68,7 +75,7 @@ def main():
         now = datetime.now(EXCHANGE_TIME)
         target = latest_session(now.date() - timedelta(days=now.time() < FINAL_CHECK_TIME))
         if published.get("date", "") > target.isoformat() or (
-                published.get("date") == target.isoformat() and "coverage" in published):
+                published.get("date") == target.isoformat() and published.get("listingSource") == "NSE"):
             print(f"Already published: {published['date']}")
             return
         current = saved if saved and saved["date"] == target.isoformat() else fetch_report(target)
@@ -85,7 +92,15 @@ def main():
             previous = fetch_report(prior_day)
     if not current or not previous or previous["date"] >= current["date"]:
         raise RuntimeError("Two verified NSE closing sessions are needed for the heatmap.")
-    data = snapshot(current, previous, published)
+    CACHE.mkdir(exist_ok=True)
+    stale = []
+    catalogue = load_listings(False, stale)
+    if set(verified_listings(CACHE)) != set(catalogue):
+        raise ValueError("Inconsistent NSE listing identities")
+    data = snapshot(current, previous, published, catalogue)
+    data["listingSource"] = "fallback" if stale else "NSE"
+    if stale:
+        print("::warning::Using saved listings for " + ", ".join(stale) + ". Will retry next poll.")
     args.output.mkdir(parents=True, exist_ok=True)
     for name, payload in (("nse-close.json", data), ("final-session.json", current)):
         path = args.output / name

@@ -2,7 +2,7 @@
 """Nifty 50 sync with Yahoo Finance history and the confirmed NSE daily close.
 Setup once:  python -m pip install yfinance      Run (any time):  python sync_yf.py"""
 import csv, io, json, os, sys, time, urllib.request, datetime as dt
-from nse_final import refresh_final_snapshot
+from nse_final import MARKET_HOLIDAYS, refresh_final_snapshot
 try:
     import yfinance as yf
 except ImportError:
@@ -65,9 +65,15 @@ final_date = final["date"]
 confirmed_day = dt.date.fromisoformat(final_date)
 recent_start = (confirmed_day - dt.timedelta(days=14)).isoformat()
 fundo = {k: v for k, v in jload("data/fundamentals.json", {}).get("data", {}).items() if isinstance(v, dict) and "pe" in v}   # keep only real stock entries
+recent_sessions = {
+    day.isoformat() for day in (confirmed_day - dt.timedelta(days=n) for n in range(1, 15))
+    if day.weekday() < 5 and day.isoformat() not in MARKET_HOLIDAYS
+}
 out, short = {}, []
 for n, (sym, meta) in enumerate(uni.items(), 1):
-    tk = sym + ".NS"; best = get(tk, final_date)
+    tk = sym + ".NS"
+    recent = {row["date"] for row in old.get(sym, [])}
+    best = [] if recent_sessions <= recent and sym in final["bars"] else get(tk, final_date)
     kept = {b["date"]: b for b in old.get(sym, []) if b["date"] < final_date}
     for b in best:
         if b["date"] < final_date and (b["date"] >= recent_start or b["date"] not in kept):

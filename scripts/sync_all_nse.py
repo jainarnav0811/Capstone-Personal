@@ -16,7 +16,7 @@ import re
 import time
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
-from nse_final import MARKET_HOLIDAYS, fetch_report_by_series, refresh_final_snapshot
+from nse_final import MARKET_HOLIDAYS, fetch_report_by_series, latest_expected_session, refresh_final_snapshot
 
 CACHE = Path(".nse-cache")
 HISTORY = CACHE / "history"
@@ -66,7 +66,7 @@ def read_listing(text, board, allowed_series):
     return rows
 
 
-def load_listings(use_saved):
+def load_listings(use_saved, stale=None):
     catalogue = {}
     for filename, board, series, urls in reversed(LISTINGS):
         path = CACHE / filename
@@ -77,11 +77,16 @@ def load_listings(use_saved):
                     request = Request(url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.nseindia.com/"})
                     with urlopen(request, timeout=25) as response:
                         text = response.read().decode("utf-8-sig")
-                    read_listing(text, board, series)
+                    records = read_listing(text, board, series)
+                    baseline = path if path.exists() else SEED_LISTINGS / filename
+                    if baseline.exists():
+                        prior = read_listing(baseline.read_text(encoding="utf-8-sig"), board, series)
+                        if len(records) < 0.95 * len(prior):
+                            raise ValueError(f"Unexpected drop in {board} listings")
                 except (OSError, ValueError) as error:
                     failures.append(str(error))
                 else:
-                    path.write_text(text, encoding="utf-8")
+                    path.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
                     break
             else:
                 fallback = path if path.exists() else SEED_LISTINGS / filename
@@ -89,7 +94,9 @@ def load_listings(use_saved):
                     raise RuntimeError(f"Could not load {board}: {'; '.join(failures)}. Save the official CSV as {path}.")
                 if fallback != path:
                     path.write_bytes(fallback.read_bytes())
-                print(f"{board}: refresh failed, using {fallback}")
+                if stale is not None:
+                    stale.append(board)
+                print(f"::warning::{board}: refresh failed, using {fallback}")
         records = read_listing(path.read_text(encoding="utf-8-sig"), board, series)
         catalogue.update(records)
         print(f"{board}: {len(records):,} listed stocks")
@@ -224,6 +231,35 @@ def report(catalogue, attempted, failures, unavailable, retry_symbols, unresolve
             stream.write(f"\n{note}\n")
 
 
+def prefer_official(jobs, catalogue, through, reports, failures, retries, final, now):
+    """Save verified rows for every symbol before Yahoo can interrupt a batch."""
+    outstanding = []
+    day = date.fromisoformat(through)
+    cutoff = day - timedelta(days=BHAVCOPY_LOOKBACK_DAYS)
+    for symbol, listed, backfill, bars in jobs:
+        old = {b[0]: b for b in bars if listed <= b[0] <= through}
+        last = max(old, default="")
+        series = catalogue[symbol]["series"]
+        added, _, _ = add_missing_bhavcopy_bars(old, symbol, series, max(cutoff, date.fromisoformat(listed)), day, reports)
+        close = final["bars"].get(symbol)
+        if close:
+            old[through] = [through, *close]
+        rows = sorted(old.values())
+        complete = (not any(d > last for d in failures) and not backfill and symbol not in retries and
+                    last >= cutoff.isoformat() and bool(close))
+        if added or close:
+            saved = load_history(symbol)
+            # A newly recovered close alone does not imply a full listing-date backfill.
+            saved.update(bars=rows, through=through if complete else saved.get("through"),
+                         checked=now.isoformat(timespec="seconds"))
+            atomic_json(HISTORY / f"{symbol}.json.gz", saved, compressed=True)
+        if not complete:
+            outstanding.append((symbol, listed, backfill, rows))
+    print(f"NSE first: {len(jobs)-len(outstanding)} histories current without Yahoo, "
+          f"{len(outstanding)} still queued.")
+    return outstanding
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--saved-listings", action="store_true", help="Use the downloaded NSE CSV files")
@@ -232,6 +268,7 @@ def main():
     parser.add_argument("--limit", type=int, help="Maximum number of Yahoo requests on this run")
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=4, help="Parallel Yahoo requests, from 1 to 4")
     parser.add_argument("--max-minutes", type=int, default=25, help="Stop starting download batches after this many minutes")
+    parser.add_argument("--nse-first", action="store_true", help="Apply verified NSE sessions before optional Yahoo lookups")
     parser.add_argument("--refresh", action="store_true", help="Recheck symbols already attempted today")
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
@@ -259,6 +296,9 @@ def main():
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
     final = refresh_final_snapshot(now)
     through = final["date"]
+    if args.nse_first and through < latest_expected_session(now).isoformat():
+        print("::warning::NSE close pending. Retaining the current cache for a later recovery slot.")
+        return 4
     end = (date.fromisoformat(through) + timedelta(days=1)).isoformat()
     if not args.symbols:
         def last_check(symbol):
@@ -308,6 +348,16 @@ def main():
             elif day.weekday() < 5 and day.isoformat() not in MARKET_HOLIDAYS:
                 bhavcopy_report_failures[day.isoformat()] = "no official archive found on either NSE host"
 
+    incremental = args.nse_first and not args.refresh and not args.symbols
+    if incremental:
+        jobs = prefer_official(jobs, catalogue, through, bhavcopy_reports, bhavcopy_report_failures,
+                               retry_symbols, final, now)
+        # Do not repeatedly query permanent misses on every retry within the same session.
+        missing_path = CACHE / "unresolved.json"
+        prior = json.loads(missing_path.read_text()) if missing_path.exists() else {}
+        deferred = set(prior["symbols"]) if prior.get("date") == through else set()
+        jobs = [job for job in jobs if job[0] not in deferred]
+
     def download(job):
         symbol, listed, backfill, bars = job
         old = {bar[0]: bar for bar in bars if listed <= bar[0] < through}
@@ -334,9 +384,13 @@ def main():
             ]
             if len(candidate_bars) > len(fresh):
                 fresh = candidate_bars
-        lookup_unresolved = not fresh and (timezone_error or len(ticker_symbols) > 1)
+        lookup_unresolved = not fresh and (timezone_error or len(ticker_symbols) > 1 or incremental)
         if yahoo_error is None:
-            old.update((bar[0], bar) for bar in fresh if listed <= bar[0] < through)
+            for bar in fresh:
+                if incremental:
+                    old.setdefault(bar[0], bar)
+                else:
+                    old[bar[0]] = bar
         bhavcopy_added, has_session_report, has_matching_bar = add_missing_bhavcopy_bars(
             old,
             symbol,
@@ -423,6 +477,12 @@ def main():
             if rate_limited:
                 break
             time.sleep(0.4)
+    if incremental:
+        review = deferred | unresolved_symbols
+        if review:
+            print(f"::warning::{len(review)} unresolved Yahoo symbols saved in unresolved.json. "
+                  "Verified NSE data retained. Retry on the next trading session.")
+        atomic_json(missing_path, {"date": through, "symbols": sorted(review)})
     retry_symbols.update(failed_symbols)
     retry_symbols.difference_update(resolved_symbols)
     retry_symbols.update(unresolved_symbols)
@@ -433,7 +493,7 @@ def main():
             bhavcopy_added_bars, bhavcopy_added_symbols, bhavcopy_no_matching_symbols,
             bhavcopy_report_failures,
         )
-        return 2
+        return 1 if failures else 2
     if time.monotonic() >= deadline:
         note = "The run reached its time budget. The next scheduled run will continue from the cache."
     elif failures:
@@ -445,7 +505,9 @@ def main():
         bhavcopy_added_bars, bhavcopy_added_symbols, bhavcopy_no_matching_symbols,
         bhavcopy_report_failures,
     )
-    return int(bool(failed_symbols))
+    if failed_symbols:
+        return 1
+    return 3 if args.nse_first and attempted < len(jobs) else 0
 
 
 if __name__ == "__main__":
