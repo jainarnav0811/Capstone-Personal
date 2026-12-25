@@ -1,6 +1,11 @@
 name: Sync expanded NSE data
 
 on:
+  # Primary 17:30 IST, then independent recovery slots. The saved state enforces cooldowns.
+  schedule:
+    - cron: '0,30 12 * * 1-5'
+    - cron: '15 13 * * 1-5'
+    - cron: '30 14,16,19 * * 1-5'
   workflow_call:
   workflow_dispatch:
   push:
@@ -8,6 +13,7 @@ on:
     paths:
       - '.github/workflows/sync-all-nse.yml'
       - 'scripts/sync_all_nse.py'
+      - 'scripts/recover_history.py'
       - 'scripts/sync_fundamentals.py'
       - 'requirements-nse.txt'
       - 'data/nse-listings/**'
@@ -100,21 +106,24 @@ jobs:
           tar -xf "$archive" -C .nse-cache
 
       - name: Update NSE listings and Yahoo Finance daily prices
-        run: python -u scripts/sync_all_nse.py --max-minutes 25
+        id: history
+        run: python -u scripts/recover_history.py
 
       - name: Refresh Yahoo Finance trailing fundamentals
+        if: steps.history.outputs.skip != 'true' && steps.history.outputs.partial != 'true'
         continue-on-error: true
         run: python -u scripts/sync_fundamentals.py --max-minutes 8
 
       - name: Save resumable data for the next run
-        if: ${{ always() && !cancelled() && hashFiles('.nse-cache/catalogue.json') != '' }}
+        id: saved
+        if: ${{ always() && !cancelled() && steps.history.outputs.skip != 'true' && hashFiles('.nse-cache/catalogue.json') != '' }}
         uses: actions/cache/save@v4
         with:
           path: .nse-cache
           key: nse-data-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Back up NSE cache to the rolling GitHub Release
-        if: ${{ always() && !cancelled() && hashFiles('.nse-cache/catalogue.json') != '' }}
+        if: ${{ always() && !cancelled() && steps.history.outputs.skip != 'true' && hashFiles('.nse-cache/catalogue.json') != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -139,6 +148,9 @@ jobs:
           PY
           archive="$RUNNER_TEMP/nse-cache.tar"
           archive_paths=(catalogue.json retry.json mainboard.csv sme.csv history)
+          for state in recovery.json unresolved.json; do
+            if [[ -f ".nse-cache/$state" ]]; then archive_paths+=("$state"); fi
+          done
           if [[ -s .nse-cache/fundamentals.json ]]; then
             archive_paths+=(fundamentals.json)
           fi
@@ -214,11 +226,11 @@ jobs:
           done <<< "$old_asset_ids"
 
       - name: Audit full NSE history
-        if: ${{ always() && !cancelled() }}
+        if: ${{ always() && !cancelled() && steps.history.outputs.skip != 'true' }}
         run: python -u scripts/audit_nse_history.py --json-out .nse-cache/nse-history-audit.json --summary-out "$GITHUB_STEP_SUMMARY"
 
       - name: Upload full NSE history audit
-        if: ${{ always() && !cancelled() && hashFiles('.nse-cache/nse-history-audit.json') != '' }}
+        if: ${{ always() && !cancelled() && steps.history.outputs.skip != 'true' && hashFiles('.nse-cache/nse-history-audit.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: nse-history-audit-${{ github.run_id }}-${{ github.run_attempt }}

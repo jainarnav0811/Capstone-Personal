@@ -25,6 +25,7 @@ on:
       - 'scripts/sync_yf.py'
       - 'scripts/nse_final.py'
       - 'scripts/verify_nse_publish.py'
+      - 'scripts/reconcile_listings.py'
       - 'requirements-nse.txt'
 
 permissions:
@@ -62,11 +63,17 @@ jobs:
 
       - name: Check whether the confirmed close is already live
         id: close-check
-        if: github.event_name == 'schedule' || github.event.workflow_run.name == 'Publish NSE close API'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_run'
         env:
+          GH_TOKEN: ${{ github.token }}
+          HISTORY_RUN: ${{ github.event.workflow_run.name == 'Sync expanded NSE data' && github.event.workflow_run.id || '' }}
           VERIFIED_CLOSE: ${{ github.event.workflow_run.name == 'Publish NSE close API' }}
         run: |
-          if [[ "$VERIFIED_CLOSE" == "true" ]]; then
+          if [[ -n "$HISTORY_RUN" ]]; then
+            # A cooldown/no-op sweep did not produce a new cache. Avoid a needless Pages rebuild.
+            saved="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$HISTORY_RUN/jobs" --jq '.jobs[].steps[] | select(.name == "Save resumable data for the next run") | .conclusion')"
+            if [[ "$saved" == "skipped" ]]; then echo "publish=false" >> "$GITHUB_OUTPUT"; fi
+          elif [[ "$VERIFIED_CLOSE" == "true" ]]; then
             fetched=false
             for attempt in 1 2 3; do
               if timeout 30 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 fetch --no-tags --depth=1 origin refs/heads/nse-close-data; then
@@ -80,6 +87,7 @@ jobs:
               echo "::error::Could not fetch refs/heads/nse-close-data after 3 attempts."
               exit 1
             fi
+            git show FETCH_HEAD:nse-close.json > "$RUNNER_TEMP/nse-close.json"
             git show FETCH_HEAD:final-session.json > "$RUNNER_TEMP/nse-final-session.json"
             python -u scripts/verify_nse_publish.py check-feed "$RUNNER_TEMP/nse-final-session.json" --seed
           else
@@ -152,7 +160,21 @@ jobs:
         if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         env:
           SMARTINVEST_GOOGLE_AUTH: ${{ vars.SMARTINVEST_GOOGLE_AUTH }}
-        run: python scripts/build_html.py --all-nse
+        run: |
+          set -euo pipefail
+          folder="$RUNNER_TEMP/listing-snapshot"
+          mkdir -p "$folder"
+          if git fetch --no-tags --depth=1 origin refs/heads/nse-close-data; then
+            git show FETCH_HEAD:nse-close.json > "$folder/nse-close.json"
+            if git cat-file -e FETCH_HEAD:sme.csv 2>/dev/null; then
+              for file in mainboard.csv sme.csv; do
+                git show "FETCH_HEAD:$file" > "$folder/$file"
+              done
+            fi
+          fi
+          python scripts/reconcile_listings.py prepare "$folder"
+          python scripts/build_html.py --all-nse
+          python scripts/reconcile_listings.py check "$folder"
       - name: Check generated scripts and company data before publication
         if: steps.close-check.outputs.publish != 'false' && steps.nse-poll.outputs.ready != 'false'
         run: |
@@ -264,13 +286,6 @@ jobs:
           else
             gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="$title" -f body="$body"
           fi
-
-  refresh-expanded-history:
-    if: (github.event_name == 'schedule' || github.event.workflow_run.name == 'Publish NSE close API') && needs.update.outputs.published == 'true'
-    needs: update
-    permissions:
-      contents: write
-    uses: ./.github/workflows/sync-all-nse.yml
 
   check-deadline:
     if: always() && !cancelled() && github.event_name == 'schedule'

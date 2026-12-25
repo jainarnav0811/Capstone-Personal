@@ -59,10 +59,34 @@ def read_close_api(snapshot_path=None):
     return snapshot
 
 
+def reconcile(api, pages, heatmap):
+    """Every freshly traded listing must have the same dated quote on both Pages surfaces."""
+    if api["date"] != pages["date"] or api["date"] != heatmap["date"]:
+        return ["session mismatch"]
+    prices = pages["stocks"]
+    heat = {row[0]: row for row in heatmap["stocks"]}
+    if len(heat) != len(heatmap["stocks"]):
+        return ["duplicate heatmap symbol"]
+    errors = []
+    seen = set()
+    for row in api["stocks"]:
+        symbol = row[0]
+        if symbol in seen or symbol not in heat or len(row) < 7:
+            errors.append(symbol)
+        elif row[6] == api["date"]:
+            current = prices.get(symbol)
+            item = heat[symbol]
+            if (not isinstance(current, list) or current[:2] != [api["date"], row[3]]
+                    or len(item) < 6 or (item[3], item[5]) != (row[3], row[5])):
+                errors.append(symbol)
+        seen.add(symbol)
+    return errors
+
+
 def _probe_feed(label, reader):
     try:
         snapshot = reader()
-        return {"label": label, "date": snapshot["date"], "count": len(snapshot["stocks"]), "error": None}
+        return {"snapshot": snapshot, "label": label, "date": snapshot["date"], "count": len(snapshot["stocks"]), "error": None}
     except (OSError, ValueError, KeyError) as error:
         return {"label": label, "date": None, "count": 0, "error": str(error)}
 
@@ -85,6 +109,11 @@ def evaluate_deadline(now, api_snapshot_path=None, alert_time=ALERT_TIME):
         all(feed["date"] and feed["date"] >= expected for feed in feeds.values())
         and pages_date == heatmap_date
     )
+    if all_current and feeds["api"]["snapshot"].get("listingSource"):
+        mismatch = reconcile(*(feeds[k]["snapshot"] for k in ("api", "pages", "heatmap")))
+        if mismatch:
+            all_current = False
+            feeds["pages"]["error"] = f"Reconciliation failed ({len(mismatch)}): " + ", ".join(mismatch[:20])
     if all_current:
         state = "ok"
     elif deadline_passed:
@@ -128,7 +157,7 @@ def should_publish(now):
     return should_publish_date(latest_expected_session(now).isoformat())
 
 
-def should_publish_date(day):
+def should_publish_date(day, api=None):
     try:
         live = read_published_close()
         heatmap = read_published_close("heatmap.json")
@@ -136,6 +165,11 @@ def should_publish_date(day):
         print(f"Could not verify the existing live close. Proceeding with the sync: {error}")
         return True
     if live["date"] >= day and heatmap["date"] == live["date"]:
+        if api and live["date"] == day:
+            missing = reconcile(api, live, heatmap)
+            if missing:
+                print(f"::warning::Rebuilding {len(missing)} discrepancies: {missing[:20]}")
+                return True
         print(f"Already live: NSE close for {live['date']} ({len(live['stocks']):,} symbols).")
         return False
     print(f"Pages still shows {live['date']}. Checking NSE for the {day} close.")
@@ -147,7 +181,9 @@ def check_feed(path, seed=False):
         print("No confirmed NSE feed is available yet.")
         return False
     snapshot = json.loads(path.read_text(encoding="ascii"))
-    publish = should_publish_date(snapshot["date"])
+    api_path = path.with_name("nse-close.json")
+    api = read_close_api(api_path) if api_path.is_file() else None
+    publish = should_publish_date(snapshot["date"], api)
     if publish and seed:
         saved = load_snapshot()
         if not saved or saved["date"] < snapshot["date"]:

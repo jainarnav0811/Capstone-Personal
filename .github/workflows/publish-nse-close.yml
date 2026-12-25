@@ -11,6 +11,8 @@ on:
     paths:
       - '.github/workflows/publish-nse-close.yml'
       - 'scripts/publish_nse_close.py'
+      - 'scripts/sync_all_nse.py'
+      - 'data/nse-listings/**'
       - 'scripts/verify_nse_publish.py'
 
 permissions:
@@ -59,6 +61,12 @@ jobs:
             git_net fetch --no-tags --depth=1 origin "$branch"
             git show "$previous:nse-close.json" > "$dest/nse-close.json"
             git show "$previous:final-session.json" > "$dest/final-session.json"
+            mkdir -p .nse-cache
+            for file in mainboard.csv sme.csv; do
+              if git cat-file -e "$previous:$file" 2>/dev/null; then
+                git show "$previous:$file" > ".nse-cache/$file"
+              fi
+            done
           fi
           python -u scripts/publish_nse_close.py "$dest"
           [[ -s "$dest/nse-close.json" ]] || exit 0
@@ -70,6 +78,10 @@ jobs:
           git update-index --add --cacheinfo "100644,$snapshot,nse-close.json"
           report=$(git hash-object -w "$dest/final-session.json")
           git update-index --add --cacheinfo "100644,$report,final-session.json"
+          for file in mainboard.csv sme.csv; do
+            blob=$(git hash-object -w ".nse-cache/$file")
+            git update-index --add --cacheinfo "100644,$blob,$file"
+          done
           tree=$(git write-tree)
           parents=()
           if [[ -n "$previous" ]]; then parents=(-p "$previous"); fi
